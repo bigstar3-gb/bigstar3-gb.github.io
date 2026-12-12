@@ -2,11 +2,11 @@
 // 유튜브 주소에서 youtu.be/ 뒤(또는 v= 뒤)의 11글자가 영상 ID입니다.
 
 // 대표 뮤직비디오 — 이 11글자만 바꾸면 큰 스크린 영상이 바뀝니다
-const FEATURED = "qDFtDJXYziM";
-
+const FEATURED = "X0hbnZnDCOI";
 
 // 첫째 줄: 뮤직비디오 필름 띠 — 추가할 때 한 줄을 더하고, 빼려면 그 줄을 지우면 됩니다
 const VIDEOS = [
+  { id: "qDFtDJXYziM", title: "" },
   { id: "VnAIH5G82k4", title: "" },
   { id: "BXIgLJosp-0", title: "" },
   { id: "uB2iqWKLcFE", title: "" },
@@ -24,7 +24,8 @@ const VIDEOS = [
   { id: "eY9SYHv2NpY", title: "" },
   { id: "u1w1PdF_2XY", title: "" },
   { id: "tqYatOGsMVs", title: "" },
-  { id: "QILfQXhb2Ws", title: "" },
+
+
 ];
 
 // 둘째 줄: 공모전 · 대회 출품작 필름 띠 — 쓰는 방법은 위와 같습니다
