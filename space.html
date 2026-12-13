@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>국단비 놀이터 | 우주 대작전</title>
+  <meta name="description" content="국단비 놀이터 — 떼 지어 날아와 내리꽂는 우주선을 물리쳐요. 빛줄기에 잡혀 간 하트를 구하면 쌍발!">
+  <link rel="icon" href="assets/img/etc/heart.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#3d2a23">
+  <link rel="apple-touch-icon" href="assets/img/app/apple-touch-icon.png">
+  <style>
+    :root{
+      --wood:#3d2a23; --wood-dark:#2b231f; --red:#c8102e; --accent:#f0a37b;
+      --muted:#e6dcd4; --line:rgba(255,255,255,.18); --green:#3f9b5a; --purple:#c9a4ff; --cream:#fffaf3;
+      --font:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+    }
+    *{margin:0;padding:0;box-sizing:border-box}
+    html,body{height:100%;overflow:hidden}
+    body{font-family:var(--font);background:var(--wood);color:#fff;display:flex;flex-direction:column;align-items:center;
+      -webkit-user-select:none;user-select:none;touch-action:none;-webkit-touch-callout:none}
+    a{color:inherit;text-decoration:none}
+    button{font-family:var(--font);cursor:pointer}
+
+    .top{width:100%;height:56px;flex:none;display:flex;align-items:center;justify-content:space-between;
+      padding:0 4vw;background:var(--wood-dark);border-bottom:1px solid var(--line);z-index:4}
+    .top .home{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px}
+    .top .home img{height:26px}
+    .top h1{font-size:18px;font-weight:700;color:var(--accent)}
+    .top .r{display:flex;gap:6px}
+    .sound,.pause{width:44px;height:38px;border-radius:10px;border:1px solid var(--line);background:none;color:#fff;font-size:20px}
+    .sound.on{border-color:var(--accent);background:rgba(240,163,123,.15)}
+
+    .stage{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;min-height:0;gap:6px}
+    canvas{display:block;border-radius:12px;border:2px solid #4b3a8a;touch-action:none;background:#05050f}
+    .fire{flex:none;width:100%;max-width:420px;height:64px;border-radius:32px;border:3px solid #ffb36b;background:#c8102e;color:#fff;
+      font-size:22px;font-weight:900;touch-action:none}
+    .fire.down{background:#ff5a3d}
+    .fire[hidden]{display:none}
+
+    .layer{position:fixed;inset:56px 0 0 0;z-index:5;background:rgba(20,16,30,.96);display:flex;flex-direction:column;align-items:center;
+      justify-content:center;text-align:center;padding:20px 5vw;gap:14px;overflow-y:auto}
+    .layer[hidden]{display:none}
+    .layer h2{font-size:clamp(24px,6vw,32px);color:var(--accent)}
+    .layer p{font-size:18px;color:var(--muted);line-height:1.7;word-break:keep-all}
+    .big{padding:16px 40px;border-radius:40px;border:none;background:var(--red);color:#fff;font-size:21px;font-weight:800}
+    .ghost{padding:12px 28px;border-radius:40px;border:1.5px solid #fff;background:none;color:#fff;font-size:17px;font-weight:700}
+
+    .intro{background:#1a1411;cursor:pointer}
+    .intro img{width:min(55vw,240px);animation:heartDrop 1.3s cubic-bezier(.3,0,.4,1) both;
+      -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 22%);mask-image:linear-gradient(to bottom,transparent 0,#000 22%)}
+    .intro .welcome{font-size:clamp(22px,5.5vw,30px);font-weight:800;line-height:1.5;color:#fff;opacity:0;animation:fadeUp .8s ease 1.2s forwards}
+    .intro .welcome b{color:var(--purple)}
+    .intro .skip{font-size:14px;color:var(--muted);opacity:0;animation:fadeUp .6s ease 1.8s forwards}
+    .intro.out{animation:fadeOut .5s ease forwards}
+    @keyframes heartDrop{0%{transform:translateY(-140%) rotate(-12deg);opacity:0}15%{opacity:1}60%{transform:translateY(0) rotate(0)}
+      75%{transform:translateY(-14%)}88%{transform:translateY(0)}94%{transform:translateY(-4%)}100%{transform:translateY(0)}}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+    @keyframes fadeOut{to{opacity:0}}
+
+    .howto{background:var(--wood-dark);border:1px solid var(--line);border-radius:14px;padding:14px 18px;text-align:left;max-width:470px}
+    .howto p{font-size:16.5px}
+    .opts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+    .opts button{padding:10px 16px;border-radius:12px;border:1.5px solid var(--line);background:none;color:var(--muted);font-size:17px;font-weight:700}
+    .opts button.on{background:var(--accent);border-color:var(--accent);color:var(--wood-dark)}
+    .lbl{font-size:16px!important;margin-bottom:-6px}
+    .record{font-size:16px;color:var(--muted)}
+    .prize{width:min(66vw,280px);border-radius:14px;overflow:hidden;border:2px solid var(--purple);background:var(--wood-dark);animation:pop .6s ease}
+    .prize img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
+    .prize figcaption{font-size:18px;font-weight:800;padding:8px 6px;color:#fff}
+    .prize[hidden]{display:none}
+    .btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding-bottom:10px}
+    .final{font-size:44px;font-weight:900;color:#ffd75e}
+    @keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.06)}100%{transform:scale(1)}}
+    @media (max-width:640px){ .top h1 .long{display:none} }
+  </style>
+</head>
+<body>
+
+<header class="top">
+  <a class="home" href="index.html#playground"><img src="assets/img/etc/heart.png" alt="">국단비</a>
+  <h1>🛸 <span class="long">국단비 놀이터 · </span>우주 대작전</h1>
+  <div class="r">
+    <button class="pause" id="pauseBtn" aria-label="잠깐 멈춤">⏸</button>
+    <button class="sound" id="soundBtn" aria-label="효과음 켜고 끄기">🔇</button>
+  </div>
+</header>
+
+<div class="stage" id="stage">
+  <canvas id="cv"></canvas>
+  <button class="fire" id="fireBtn" hidden>🔥 누르고 있으면 발사</button>
+</div>
+
+<!-- 환영 장면 -->
+<div class="layer intro" id="intro">
+  <img src="assets/img/etc/heart.png" alt="국단비 하트">
+  <p class="welcome"><b>국단비 놀이터</b>에<br>오신 것을 환영합니다</p>
+  <span class="skip">화면을 누르면 바로 시작</span>
+</div>
+
+<!-- 시작 화면 -->
+<div class="layer" id="start" hidden>
+  <h2>🛸 우주 대작전</h2>
+  <div class="howto">
+    <p>① 화면에 손가락을 대고 <b>좌우로 밀면</b> 내 <b style="color:#ffd75e">하트 비행기</b>가 움직여요.<br>
+       ② 우주선 떼가 날아와 줄을 서고, 몇 대씩 <b>빙글 돌며 내리꽂아요</b>. 총알을 피하며 맞히세요!<br>
+       ③ <b style="color:#7dff9a">초록 대장</b>은 두 번 맞혀야 해요. 대장이 쏘는 <b>빛줄기</b>에 닿으면 하트를 빼앗겨요.<br>
+       ④ 빼앗긴 하트를 데리고 <b>내려오는 대장</b>을 맞히면 하트를 구해 <b style="color:#ffd75e">쌍발</b>로 쏴요!<br>
+       ⑤ 우주선을 다 없애면 다음 판. 3판마다 <b>보너스 판</b>!<br>
+       맥북: 마우스·← → 로 움직이기, 스페이스로 발사</p>
+  </div>
+  <p class="lbl">빠르기</p>
+  <div class="opts" id="spdOpt">
+    <button data-s="1">느리게</button><button data-s="2">보통</button><button data-s="3">빠르게</button>
+  </div>
+  <p class="lbl">발사</p>
+  <div class="opts" id="fireOpt">
+    <button data-f="auto">저절로 쏘기</button><button data-f="btn">버튼 눌러 쏘기 (옛날처럼)</button>
+  </div>
+  <button class="big" id="startBtn">출격하기</button>
+  <p class="record" id="record"></p>
+</div>
+
+<!-- 잠깐 멈춤 -->
+<div class="layer" id="paused" hidden>
+  <h2>⏸ 잠깐 멈춤</h2>
+  <p>화면을 누르면 계속합니다</p>
+  <button class="ghost" id="quitBtn">그만하고 처음으로</button>
+</div>
+
+<!-- 끝 화면 -->
+<div class="layer" id="done" hidden>
+  <h2>GAME OVER</h2>
+  <div class="final" id="finalScore">0</div>
+  <p id="doneText"></p>
+  <figure class="prize" id="prize"><img id="prizeImg" alt=""><figcaption id="prizeName"></figcaption></figure>
+  <div class="btns">
+    <button class="big" id="againBtn">다시 출격</button>
+    <button class="ghost" id="setBtn">빠르기·발사 바꾸기</button>
+    <a class="ghost" href="index.html#playground">놀이터로</a>
+  </div>
+</div>
+
+<script src="assets/js/flowers.js"></script>
+<script>
+/* ===== 설정 (주인님이 고치기 쉬운 곳) ===== */
+const SPEEDS = { 1: { mul: .7, name: '느리게' }, 2: { mul: .9, name: '보통' }, 3: { mul: 1.15, name: '빠르게' } };
+const LIVES = 3;                      // 처음 비행기 수
+const MAX_SHOTS = 2;                  // 화면에 동시에 있을 수 있는 내 총알 (옛날 그대로 2발, 쌍발이면 2쌍)
+const EXTRA_AT = 20000;               // 이 점수에 비행기 하나 더
+const BONUS_EVERY = 3;                // 3판마다 보너스 판
+const GIFT_STAGE = 3;                 // 이 판까지 가면(2판 깨면) 꽃 선물
+const PTS = { bee: [50, 100], fly: [80, 160], boss: [150, 400] };   // [줄 서 있을 때, 내리꽂을 때]
+const IMG_DIR = 'assets/img/flowers/';
+
+/* ===== 저장 ===== */
+function load(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
+function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+let spd = Number(load('gukdanbi-space-speed', 1)); if (!SPEEDS[spd]) spd = 1;
+let fireMode = load('gukdanbi-space-fire', 'auto') === 'btn' ? 'btn' : 'auto';
+const bestKey = () => 'gukdanbi-space-best-' + spd;
+
+/* ===== 효과음 ===== */
+let soundOn = load('gukdanbi-sound', 'off') === 'on', actx = null, noiseBuf = null;
+const soundBtn = document.getElementById('soundBtn');
+function showSoundBtn() { soundBtn.textContent = soundOn ? '🔊' : '🔇'; soundBtn.classList.toggle('on', soundOn); }
+showSoundBtn();
+soundBtn.onclick = () => { soundOn = !soundOn; save('gukdanbi-sound', soundOn ? 'on' : 'off'); showSoundBtn(); soundBtn.blur(); if (soundOn) sfx('rescue'); };
+function ac() {
+  actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+  if (actx.state === 'suspended') actx.resume();
+  if (!noiseBuf) { noiseBuf = actx.createBuffer(1, actx.sampleRate * .7, actx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  return actx;
+}
+let beamOsc = null;
+function sfx(name) {
+  if (!soundOn) return;
+  try {
+    const a = ac(), t = a.currentTime;
+    if (name === 'shot') {
+      const o = a.createOscillator(), g = a.createGain();
+      o.type = 'square'; o.frequency.setValueAtTime(1400, t); o.frequency.exponentialRampToValueAtTime(500, t + .07);
+      g.gain.setValueAtTime(.04, t); g.gain.exponentialRampToValueAtTime(.001, t + .07);
+      o.connect(g).connect(a.destination); o.start(t); o.stop(t + .08); return;
+    }
+    if (name === 'boom' || name === 'die') {
+      const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), d = name === 'die' ? .7 : .22;
+      s.buffer = noiseBuf; f.type = 'lowpass'; f.frequency.value = name === 'die' ? 600 : 1800;
+      g.gain.setValueAtTime(name === 'die' ? .45 : .2, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+      s.connect(f).connect(g).connect(a.destination); s.start(t); s.stop(t + d); return;
+    }
+    if (name === 'dive') {
+      const o = a.createOscillator(), g = a.createGain();
+      o.frequency.setValueAtTime(1200, t); o.frequency.exponentialRampToValueAtTime(400, t + .5);
+      g.gain.setValueAtTime(.05, t); g.gain.exponentialRampToValueAtTime(.001, t + .5);
+      o.connect(g).connect(a.destination); o.start(t); o.stop(t + .5); return;
+    }
+    if (name === 'beam') {
+      const o = a.createOscillator(), l = a.createOscillator(), lg = a.createGain(), g = a.createGain();
+      o.type = 'triangle'; o.frequency.value = 500; l.frequency.value = 9; lg.gain.value = 120;
+      l.connect(lg).connect(o.frequency); g.gain.setValueAtTime(.07, t); g.gain.setValueAtTime(.07, t + 2.6); g.gain.exponentialRampToValueAtTime(.001, t + 3);
+      o.connect(g).connect(a.destination); o.start(t); l.start(t); o.stop(t + 3); l.stop(t + 3); return;
+    }
+    const seq = { hit: [[700, .04]], rescue: [[523, .08], [659, .08], [784, .08], [1047, .25]], stage: [[392, .12], [523, .12], [659, .12], [784, .3]], cap: [[600, .15], [500, .15], [400, .15], [300, .3]], extra: [[1047, .08], [1319, .08], [1047, .08], [1319, .2]] }[name];
+    let tt = t;
+    seq.forEach(([fq, d]) => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = fq; g.gain.setValueAtTime(.14, tt); g.gain.exponentialRampToValueAtTime(.001, tt + d); o.connect(g).connect(a.destination); o.start(tt); o.stop(tt + d); tt += d; });
+  } catch (e) {}
+}
+
+/* ===== 화면 크기 ===== */
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d'), stageEl = $('stage');
+const W = 360; let H = 640, scale = 1;
+function resize() {
+  const fireH = fireMode === 'btn' ? 70 : 0;
+  const aw = stageEl.clientWidth - 12, ah = stageEl.clientHeight - 12 - fireH;
+  H = Math.max(540, Math.min(720, W * ah / aw));
+  scale = Math.min(aw / W, ah / H);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.style.width = W * scale + 'px'; cv.style.height = H * scale + 'px';
+  cv.width = Math.round(W * scale * dpr); cv.height = Math.round(H * scale * dpr);
+  ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+  $('fireBtn').style.maxWidth = W * scale + 'px';
+  if (player) player.y = H - 60;
+}
+
+/* ===== 길(경로) 만들기 ===== */
+function bez(p0, p1, p2, p3, n = 24) {
+  const out = [];
+  for (let i = 1; i <= n; i++) {
+    const t = i / n, u = 1 - t;
+    out.push([u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0],
+              u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1]]);
+  }
+  return out;
+}
+function circ(cx, cy, r, a0, a1, n = 28) {
+  const out = [];
+  for (let i = 1; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; out.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
+  return out;
+}
+const mir = pts => pts.map(([x, y]) => [W - x, y]);
+// 들어오는 길 4가지: 위 왼쪽 / 위 오른쪽 / 옆 왼쪽 / 옆 오른쪽
+function entryPath(kind) {
+  let p;
+  if (kind === 'TL' || kind === 'TR') {
+    p = [[W * .44, -20], ...bez([W * .44, -20], [W * .44, H * .22], [W * .1, H * .25], [W * .12, H * .5]),
+         ...circ(W * .25, H * .5, W * .13, Math.PI, Math.PI * 2.9)];
+    return kind === 'TL' ? p : mir(p);
+  }
+  p = [[-20, H * .78], ...bez([-20, H * .78], [W * .2, H * .78], [W * .32, H * .7], [W * .42, H * .55]),
+       ...circ(W * .42 + W * .12, H * .55, W * .12, Math.PI, -Math.PI * .9)];
+  return kind === 'SL' ? p : mir(p);
+}
+// 보너스 판 길: 들어와서 빙글 돌고 밖으로 나감
+function bonusPath(kind, k) {
+  const p = entryPath(kind);
+  const [x, y] = p[p.length - 1], side = (kind === 'TL' || kind === 'SL') ? 1 : -1;
+  return [...p, ...bez([x, y], [x + side * 90, y - 140], [W / 2 + side * 140, -60 + k * 6], [W / 2 + side * 260, -80])];
+}
+
+/* ===== 줄 자리 (5줄: 대장 4, 빨강 8+8, 파랑 10+10) ===== */
+const COLS = 10, GX = 31, GY = 30;
+function slotPos(r, c) {
+  const breathe = Math.sin(formT * 1.1) * (bossOnly ? 0 : 1);
+  const x = W / 2 + (c - 4.5) * (GX + breathe * 1.6) + Math.sin(formT * .7) * 14;
+  return [x, 74 + r * GY + (r ? 4 : 0)];
+}
+
+/* ===== 게임 상태 ===== */
+let player, shots, foes, ebul, parts, stars, rescue;
+let score, lives, stageNo, isBonus, bonusHits, bonusTotal, queue, stageT, formT, diveT, running = false, over = false, last = 0;
+let banner = { t: 0, txt: '', sub: '' }, nextExtra, bossOnly = false, capOwner = null, shotsFired = 0, hitsCount = 0, firing = false;
+const mul = () => SPEEDS[spd].mul * (1 + Math.min(stageNo - 1, 8) * .06);
+
+function newPlayer() { return { x: W / 2, y: H - 60, dead: false, respawn: 0, inv: 1.5, dual: false, fireCd: 0, caught: null }; }
+function reset() {
+  player = newPlayer(); shots = []; foes = []; ebul = []; parts = []; rescue = null;
+  stars = [...Array(90)].map(() => ({ x: Math.random() * W, y: Math.random() * 760, s: .4 + Math.random() * 1.4, c: ['#fff', '#ffd', '#9cf', '#f9c', '#cfc'][Math.floor(Math.random() * 5)], tw: Math.random() * 6 }));
+  score = 0; lives = LIVES; stageNo = 0; nextExtra = EXTRA_AT; capOwner = null; shotsFired = 0; hitsCount = 0;
+  nextStage();
+}
+
+function nextStage() {
+  stageNo++; isBonus = stageNo % BONUS_EVERY === 0; bonusHits = 0; bonusTotal = 0;
+  foes = []; ebul = []; stageT = 0; formT = 0; diveT = 3; queue = []; bossOnly = false;
+  if (capOwner) capOwner = null;              // 판이 바뀌면 잡혀 간 비행기는 사라짐
+  // 무리 짓기
+  const S = [];
+  const add = (type, r, c) => S.push({ type, r, c });
+  [3, 4, 5, 6].forEach(c => add('fly', 1, c)); [3, 4, 5, 6].forEach(c => add('bee', 3, c));
+  [3, 4, 5, 6].forEach(c => add('boss', 0, c)); [3, 4, 5, 6].forEach(c => add('fly', 2, c));
+  [1, 2, 7, 8].forEach(c => { add('fly', 1, c); add('fly', 2, c); });
+  [0, 1, 2, 7, 8, 9].forEach(c => add('bee', 3, c)); add('bee', 4, 0); add('bee', 4, 9);
+  [1, 2, 3, 4, 5, 6, 7, 8].forEach(c => add('bee', 4, c));
+  const groups = [S.slice(0, 8), S.slice(8, 16), S.slice(16, 24), S.slice(24, 32), S.slice(32, 40)];
+  const paths = [['TL', 'TR'], ['SL', 'SL'], ['SR', 'SR'], ['TL', 'TL'], ['TR', 'TR']];
+  const m = SPEEDS[spd].mul;
+  groups.forEach((g, gi) => g.forEach((f, k) => {
+    const two = gi === 0;                     // 첫 무리는 양쪽에서 동시에
+    const kind = two ? paths[0][k % 2] : paths[gi][0];
+    const order = two ? Math.floor(k / 2) : k;
+    queue.push({ t: 1.4 + gi * 2.6 / m + order * .15 / m, f, kind, k });
+  }));
+  if (isBonus) bonusTotal = queue.length;
+  banner = { t: 2.4, txt: isBonus ? '✨ 보너스 판 ✨' : `${stageNo}판`, sub: isBonus ? '우주선이 쏘지 않아요. 많이 맞혀 보세요!' : '' };
+  sfx('stage');
+}
+
+function spawn(q) {
+  const { type, r, c } = q.f;
+  const pts = isBonus ? bonusPath(q.kind, q.k) : entryPath(q.kind);
+  foes.push({ type, r, c, x: pts[0][0], y: pts[0][1], pts: pts.slice(1), mode: isBonus ? 'pass' : 'enter', hp: type === 'boss' ? 2 : 1,
+    ang: Math.PI / 2, shots: 0, t: Math.random() * 6, cap: false });
+}
+
+/* ===== 움직이기 ===== */
+function follow(e, d) {
+  while (d > 0 && e.pts.length) {
+    const [tx, ty] = e.pts[0], dx = tx - e.x, dy = ty - e.y, dist = Math.hypot(dx, dy);
+    if (dist > .01) e.tang = Math.atan2(dy, dx);
+    if (dist <= d) { e.x = tx; e.y = ty; e.pts.shift(); d -= dist; }
+    else { e.x += dx / dist * d; e.y += dy / dist * d; d = 0; }
+  }
+}
+function turn(e, target, dt) {
+  let da = target - e.ang;
+  while (da > Math.PI) da -= Math.PI * 2; while (da < -Math.PI) da += Math.PI * 2;
+  e.ang += da * Math.min(1, dt * 10);
+}
+
+function update(dt) {
+  const m = mul();
+  stageT += dt; formT += dt;
+  stars.forEach(s => { s.y += 30 * s.s * dt; s.tw += dt * 4; if (s.y > H) { s.y = 0; s.x = Math.random() * W; } });
+  if (banner.t > 0) banner.t -= dt;
+
+  // 나오기
+  while (queue.length && !queue[0].wait && queue[0].t <= stageT) spawn(queue.shift());
+
+  // 내 비행기
+  const p = player;
+  if (p.dead) {
+    p.respawn -= dt;
+    const beaming = foes.some(f => f.mode === 'beam' || f.mode === 'beamGo' || f.mode === 'haul');
+    if (p.respawn <= 0 && !beaming && lives > 0 && !over) {
+      Object.assign(p, newPlayer());
+      ebul = [];
+      banner = { t: 1.2, txt: '출격!', sub: '' };
+    }
+  } else {
+    const kv = 230;
+    if (keys.ArrowLeft) p.x -= kv * dt; if (keys.ArrowRight) p.x += kv * dt;
+    p.x = Math.max(16, Math.min(W - (p.dual ? 38 : 16), p.x));
+    if (p.inv > 0) p.inv -= dt;
+    p.fireCd -= dt;
+    const want = fireMode === 'auto' || firing || keys[' '];
+    const limit = MAX_SHOTS * (p.dual ? 2 : 1);
+    if (want && p.fireCd <= 0 && shots.length + (p.dual ? 2 : 1) <= limit) {
+      p.fireCd = .14;
+      shots.push({ x: p.x, y: p.y - 16 });
+      if (p.dual) shots.push({ x: p.x + 22, y: p.y - 16 });
+      shotsFired += p.dual ? 2 : 1;
+      sfx('shot');
+    }
+  }
+  shots.forEach(s => s.y -= 560 * dt);
+  shots = shots.filter(s => s.y > -12 && !s.dead);
+
+  // 다 줄 섰는지
+  const allIn = !queue.length && foes.every(f => f.mode !== 'enter' && f.mode !== 'toSlot');
+  bossOnly = foes.length && foes.every(f => f.type === 'boss');
+
+  // 내리꽂기 고르기
+  if (!isBonus && !queue.length && !p.dead && !over) {
+    diveT -= dt;
+    const left = foes.filter(f => f.mode === 'form');
+    const diving = foes.filter(f => f.mode !== 'form' && f.mode !== 'enter' && f.mode !== 'toSlot').length;
+    const maxDive = Math.min(2 + Math.floor(stageNo / 2), 5) + (foes.length <= 8 ? 2 : 0);
+    if (diveT <= 0 && left.length && diving < maxDive) {
+      diveT = (foes.length <= 8 ? 1 : 2.2 - Math.min(stageNo, 6) * .15) / m * (.7 + Math.random() * .6);
+      startDive(left);
+    }
+  }
+
+  // 적 움직이기
+  foes.forEach(e => {
+    e.t += dt;
+    const sp = (e.mode === 'enter' || e.mode === 'pass' ? 230 : e.mode === 'toSlot' ? 160 : 190) * m;
+    if (e.mode === 'enter' || e.mode === 'dive' || e.mode === 'pass' || e.mode === 'beamGo') {
+      follow(e, sp * dt);
+      if (!e.pts.length) {
+        if (e.mode === 'enter') e.mode = 'toSlot';
+        else if (e.mode === 'pass') e.gone = true;
+        else if (e.mode === 'beamGo') { e.mode = 'beam'; e.beamT = 0; sfx('beam'); }
+        else if (e.retreat) { e.mode = 'toSlot'; e.retreat = false; }
+        else { e.x = slotPos(e.r, e.c)[0]; e.y = -30; e.mode = 'toSlot'; e.shots = 0; }   // 아래로 빠지면 위에서 다시
+      }
+      if (e.tang !== undefined) turn(e, e.tang, dt);
+      // 내리꽂으며 총 쏘기
+      if (e.mode === 'dive' && !isBonus && e.y > H * .25 && e.y < H * .62 && e.shots < (stageNo > 2 ? 2 : 1) && Math.random() < dt * 1.6 * m && !player.dead) {
+        e.shots++;
+        const ang = Math.atan2(player.y - e.y, player.x - e.x) + (Math.random() - .5) * .25;
+        const v = 200 * m;
+        ebul.push({ x: e.x, y: e.y + 8, vx: Math.cos(ang) * v * .6, vy: Math.max(140 * m, Math.sin(ang) * v) });
+      }
+    } else if (e.mode === 'toSlot') {
+      const [sx, sy] = slotPos(e.r, e.c), dx = sx - e.x, dy = sy - e.y, dist = Math.hypot(dx, dy);
+      if (dist < sp * dt + 1) { e.x = sx; e.y = sy; e.mode = 'form'; e.escort = false; }
+      else { e.x += dx / dist * sp * dt; e.y += dy / dist * sp * dt; turn(e, Math.atan2(dy, dx), dt); }
+    } else if (e.mode === 'form') {
+      [e.x, e.y] = slotPos(e.r, e.c); turn(e, Math.PI / 2, dt);
+    } else if (e.mode === 'beam') {
+      e.beamT += dt; turn(e, Math.PI / 2, dt);
+      const full = e.beamT > .7 && e.beamT < 3;
+      if (full && !player.dead && !player.dual && !capOwner && Math.abs(player.x - e.x) < 30) capture(e);
+      if (e.beamT > 3.3) { e.pts = bez([e.x, e.y], [e.x, e.y - 120], [slotPos(e.r, e.c)[0], 200], slotPos(e.r, e.c)); e.mode = 'dive'; e.retreat = true; }
+    } else if (e.mode === 'haul') {          // 잡은 비행기를 끌고 올라감
+      e.haulT += dt;
+      const [sx, sy] = slotPos(e.r, e.c);
+      e.y -= 70 * dt; turn(e, -Math.PI / 2, dt);
+      if (e.y <= sy + 2 || e.haulT > 6) { e.mode = 'toSlot'; }
+    }
+  });
+  foes = foes.filter(f => !f.dead && !f.gone);
+
+  // 적 총알
+  ebul.forEach(b => { b.x += b.vx * dt; b.y += b.vy * dt; });
+  ebul = ebul.filter(b => b.y < H + 10 && b.x > -10 && b.x < W + 10 && !b.dead);
+  parts.forEach(q => { q.x += q.vx * dt; q.y += q.vy * dt; q.life -= dt; });
+  parts = parts.filter(q => q.life > 0);
+
+  // 구조된 비행기 내려오기
+  if (rescue) {
+    const tx = player.dead ? W / 2 : player.x + 22, ty = H - 60;
+    const dx = tx - rescue.x, dy = ty - rescue.y, d = Math.hypot(dx, dy);
+    rescue.ang += dt * 8;
+    if (d < 6 || rescue.t > 4) { rescue = null; if (!player.dead) { player.dual = true; banner = { t: 1.6, txt: '🎉 쌍발!', sub: '구한 하트와 함께 쏴요' }; sfx('rescue'); } }
+    else { rescue.x += dx / d * 220 * dt; rescue.y += dy / d * 220 * dt; rescue.t += dt; }
+  }
+
+  // 맞히기
+  shots.forEach(s => {
+    for (const e of foes) {
+      if (e.dead) continue;
+      // 잡혀 간 비행기를 맞힘
+      if (e.cap && Math.abs(s.x - e.x) < 11 && Math.abs(s.y - (e.y - 26)) < 11 && e.mode !== 'haul') {
+        s.dead = true; e.cap = false; capOwner = null; sparks(e.x, e.y - 26, 20, '#ffb3b3');
+        sfx('boom'); banner = { t: 1.8, txt: '앗!', sub: '잡혀 간 내 하트를 맞혔어요' }; break;
+      }
+      if (Math.abs(s.x - e.x) < 13 && Math.abs(s.y - e.y) < 13) {
+        s.dead = true; hitsCount++;
+        e.hp--;
+        if (e.hp > 0) { e.flash = .12; sfx('hit'); }
+        else killFoe(e);
+        break;
+      }
+    }
+  });
+  // 다 없애면 다음 판
+  if (!queue.length && !foes.length && !over) {
+    if (isBonus) {
+      const bonus = bonusHits === bonusTotal ? 10000 : bonusHits * 100;
+      score += bonus;
+      banner = { t: 3, txt: `명중 ${bonusHits} / ${bonusTotal}`, sub: bonusHits === bonusTotal ? '🌟 전부 맞혔어요! 보너스 10,000점' : `보너스 ${bonus.toLocaleString()}점` };
+      isBonus = false; queue = [{ t: stageT + 3, wait: true }];
+    } else if (!queue.length) {
+      queue = [{ t: stageT + 2, wait: true }];
+      banner = { t: 2, txt: '👏 판을 깼어요!', sub: '' };
+    }
+  }
+  if (queue.length === 1 && queue[0].wait && queue[0].t <= stageT) { queue = []; nextStage(); }
+  if (over) return;
+  // 내가 맞기
+  if (!p.dead && p.inv <= 0) {
+    const ships = p.dual ? [p.x, p.x + 22] : [p.x];
+    for (const b of ebul) {
+      const i = ships.findIndex(x => Math.abs(b.x - x) < 9 && Math.abs(b.y - p.y) < 12);
+      if (i >= 0) { b.dead = true; hitShip(i); break; }
+    }
+    if (!p.dead) for (const e of foes) {
+      if (e.mode === 'form') continue;
+      const i = ships.findIndex(x => Math.abs(e.x - x) < 18 && Math.abs(e.y - p.y) < 18);
+      if (i >= 0) { killFoe(e, true); hitShip(i); break; }
+    }
+  }
+  if (score >= nextExtra) { nextExtra += EXTRA_AT * 2; lives++; banner = { t: 1.6, txt: '💜 하트 하나 더!', sub: '' }; sfx('extra'); }
+}
+
+function startDive(left) {
+  const m = mul();
+  const bosses = left.filter(f => f.type === 'boss');
+  let e;
+  const beamOK = !player.dual && !capOwner && !foes.some(f => f.mode === 'beam' || f.mode === 'beamGo' || f.mode === 'haul');
+  if (bosses.length && Math.random() < .3) e = bosses[Math.floor(Math.random() * bosses.length)];
+  else e = left[Math.floor(Math.random() * left.length)];
+  const side = e.x < W / 2 ? -1 : 1;
+  const loop = circ(e.x + side * 22, e.y, 22, side < 0 ? 0 : Math.PI, side < 0 ? -Math.PI : Math.PI * 2, 14);
+  const [lx, ly] = loop[loop.length - 1];
+  if (e.type === 'boss' && !e.cap && beamOK && Math.random() < .55) {
+    // 빛줄기 쏘러 내려감
+    const tx = Math.max(40, Math.min(W - 40, player.x));
+    e.pts = [...loop, ...bez([lx, ly], [lx, ly + 120], [tx, H - 360], [tx, H - 250])];
+    e.mode = 'beamGo'; sfx('dive'); return;
+  }
+  const px = player.x + (Math.random() - .5) * 80;
+  const end = [Math.max(10, Math.min(W - 10, px + side * -60 + (Math.random() - .5) * 120)), H + 40];
+  const path = [...loop, ...bez([lx, ly], [lx + side * 40, ly + 140], [px, H * .55], [px, H * .72]), ...bez([px, H * .72], [px, H * .85], end, end, 10)];
+  e.pts = path; e.mode = 'dive'; e.shots = 0; e.retreat = false; sfx('dive');
+  // 대장은 빨강 둘을 데리고
+  if (e.type === 'boss') {
+    left.filter(f => f.type === 'fly' && f.r === 1 && Math.abs(f.c - e.c) <= 1).slice(0, 2).forEach((f, i) => {
+      const off = i ? 24 : -24;
+      f.pts = path.map(([x, y]) => [x + off, y + 8]); f.mode = 'dive'; f.shots = 0; f.escort = true;
+    });
+  }
+}
+
+function capture(e) {
+  player.dead = true; player.respawn = 4; lives--;
+  e.cap = true; capOwner = e; e.mode = 'haul'; e.haulT = 0;
+  banner = { t: 2.6, txt: '앗! 하트를 빼앗겼어요', sub: lives > 0 ? '대장이 하트를 데리고 내려올 때 대장을 맞히면 구해요' : '' };
+  sfx('cap');
+  if (lives <= 0) { over = true; setTimeout(gameOver, 2200); }
+}
+function killFoe(e, crash) {
+  e.dead = true;
+  const diving = e.mode !== 'form';
+  let pts = PTS[e.type][diving ? 1 : 0];
+  if (e.type === 'boss' && diving && foes.some(f => f.escort && f.mode === 'dive' && !f.dead)) pts = 800;
+  if (isBonus) { bonusHits++; pts = 100; }
+  score += pts;
+  sparks(e.x, e.y, e.type === 'boss' ? 30 : 18, null);
+  sfx('boom');
+  if (pts >= 400) popText('+' + pts, e.x, e.y);
+  if (e.cap) {
+    capOwner = null;
+    if (diving && e.mode !== 'haul') { rescue = { x: e.x, y: e.y - 26, ang: 0, t: 0 }; banner = { t: 1.8, txt: '🛟 하트를 구했어요!', sub: '' }; }
+    else banner = { t: 2, txt: '빼앗긴 하트가 날아가 버렸어요', sub: '다음엔 내려올 때 맞혀 보세요' };
+  }
+}
+function hitShip(i) {
+  const p = player;
+  sparks(p.x + i * 22, p.y, 40, null, 200); sfx('die');
+  try { navigator.vibrate && navigator.vibrate(150); } catch (e) {}
+  if (p.dual) {                                // 쌍발이면 한 대만 잃음
+    p.dual = false; if (i === 1) {} else p.x += 22; p.inv = 1.2;
+    banner = { t: 1.4, txt: '한 대를 잃었어요', sub: '' }; return;
+  }
+  p.dead = true; p.respawn = 2.2; lives--;
+  if (lives <= 0) { over = true; setTimeout(gameOver, 1800); }
+}
+function sparks(x, y, n, color, sp = 150) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, v = 30 + Math.random() * sp;
+    parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: .25 + Math.random() * .5, c: color || ['#fff', '#ffe066', '#ff8c3a', '#ff4d4d', '#7fd3ff'][Math.floor(Math.random() * 5)], r: 1.2 + Math.random() * 2.6 });
+  }
+}
+const pops = [];
+function popText(t, x, y) { pops.push({ t, x, y, life: 1 }); }
+
+/* ===== 그리기 ===== */
+function draw() {
+  ctx.fillStyle = '#05050f'; ctx.fillRect(0, 0, W, H);
+  stars.forEach(s => { if (s.y > H) return; ctx.globalAlpha = .4 + .6 * Math.abs(Math.sin(s.tw)); ctx.fillStyle = s.c; ctx.fillRect(s.x, s.y, s.s, s.s * 1.6); });
+  ctx.globalAlpha = 1;
+  // 빛줄기
+  foes.forEach(e => {
+    if (e.mode !== 'beam') return;
+    const grow = Math.min(1, e.beamT / .7), fade = e.beamT > 3 ? Math.max(0, 1 - (e.beamT - 3) / .3) : 1;
+    const len = 210 * grow, half = 34 * grow;
+    for (let i = 0; i < 6; i++) {
+      const y0 = e.y + 14 + len * i / 6, y1 = e.y + 14 + len * (i + .7) / 6;
+      const w0 = 8 + (half - 8) * i / 6, w1 = 8 + (half - 8) * (i + .7) / 6;
+      ctx.fillStyle = `rgba(${120 + 80 * Math.sin(e.beamT * 10 + i)},${200},255,${.5 * fade})`;
+      ctx.beginPath(); ctx.moveTo(e.x - w0, y0); ctx.lineTo(e.x + w0, y0); ctx.lineTo(e.x + w1, y1); ctx.lineTo(e.x - w1, y1); ctx.fill();
+    }
+  });
+  foes.forEach(drawFoe);
+  if (rescue) drawShip(rescue.x, rescue.y, '#f4f7ff', rescue.ang);
+  // 내 총알
+  ctx.fillStyle = '#ffef5a';
+  shots.forEach(s => { ctx.fillRect(s.x - 1.5, s.y - 7, 3, 12); ctx.fillStyle = '#ff6b3d'; ctx.fillRect(s.x - 1.5, s.y + 3, 3, 3); ctx.fillStyle = '#ffef5a'; });
+  // 적 총알
+  ebul.forEach(b => { ctx.fillStyle = '#ff4d6d'; ctx.beginPath(); ctx.arc(b.x, b.y, 3.5, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(b.x, b.y, 1.5, 0, 7); ctx.fill(); });
+  // 내 비행기
+  const p = player;
+  if (!p.dead && !(p.inv > 0 && Math.floor(p.inv * 10) % 2)) { drawShip(p.x, p.y, '#f4f7ff'); if (p.dual) drawShip(p.x + 22, p.y, '#f4f7ff'); }
+  parts.forEach(q => { ctx.globalAlpha = Math.min(1, q.life * 2.5); ctx.fillStyle = q.c; ctx.fillRect(q.x - q.r / 2, q.y - q.r / 2, q.r, q.r); });
+  ctx.globalAlpha = 1;
+  for (let i = pops.length - 1; i >= 0; i--) { const q = pops[i]; q.life -= 1 / 60; q.y -= .4; if (q.life <= 0) pops.splice(i, 1); }
+  ctx.textAlign = 'center'; ctx.font = '800 14px "Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+  pops.forEach(q => { ctx.globalAlpha = Math.min(1, q.life * 2); ctx.fillStyle = '#7fd3ff'; ctx.fillText(q.t, q.x, q.y); });
+  ctx.globalAlpha = 1;
+  // 위·아래 정보
+  ctx.font = '800 17px "Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+  ctx.fillStyle = '#ff4d4d'; ctx.textAlign = 'left'; ctx.fillText('점수', 10, 22);
+  ctx.fillStyle = '#fff'; ctx.fillText(score.toLocaleString(), 50, 22);
+  ctx.textAlign = 'right'; ctx.fillStyle = '#ffd75e'; ctx.fillText(isBonus ? '보너스' : `${stageNo}판`, W - 10, 22);
+  for (let i = 0; i < Math.min(lives - (p.dead ? 0 : 1), 6); i++) drawShip(16 + i * 20, H - 14, '#f4f7ff', 0, .55);
+  if (banner.t > 0) {
+    ctx.globalAlpha = Math.min(1, banner.t * 1.5); ctx.textAlign = 'center';
+    ctx.font = '900 26px "Apple SD Gothic Neo","Noto Sans KR",sans-serif'; ctx.fillStyle = '#7fd3ff'; ctx.fillText(banner.txt, W / 2, H * .5);
+    if (banner.sub) { ctx.font = '700 15px "Apple SD Gothic Neo","Noto Sans KR",sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(banner.sub, W / 2, H * .5 + 28); }
+    ctx.globalAlpha = 1;
+  }
+}
+// 내 비행기 = 국단비 하트(heart.png). 그림을 못 불러오면 흰 비행기로 그림
+const HEART = new Image(); HEART.src = 'assets/img/etc/heart.png';
+const heartOK = () => HEART.complete && HEART.naturalWidth > 0;
+function drawShip(x, y, body, spin = 0, s = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(spin); ctx.scale(s, s);
+  if (heartOK()) { ctx.drawImage(HEART, -17, -14, 34, 24); ctx.restore(); return; }
+  ctx.fillStyle = '#c8102e';
+  ctx.beginPath(); ctx.moveTo(-13, 6); ctx.lineTo(-13, -2); ctx.lineTo(-9, 2); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(13, 6); ctx.lineTo(13, -2); ctx.lineTo(9, 2); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#3a6fe0';
+  ctx.beginPath(); ctx.moveTo(-12, 6); ctx.lineTo(0, -4); ctx.lineTo(12, 6); ctx.lineTo(0, 3); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = body;
+  ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(4, -2); ctx.lineTo(4, 9); ctx.lineTo(-4, 9); ctx.lineTo(-4, -2); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#c8102e'; ctx.fillRect(-1.5, -6, 3, 4);
+  ctx.restore();
+}
+// 적 우주선 (국단비 그림): 파랑 꼬마 접시 / 빨강 날개선 / 초록 대장 접시(외계인이 탐)
+const RIM = ['#ffe066', '#ff6bb5', '#6bf0ff', '#9dff6b'];
+function rimLights(n, rx, y, t, r = 1.6) {
+  for (let i = 0; i < n; i++) {
+    const x = -rx + rx * 2 * (i + .5) / n;
+    ctx.fillStyle = RIM[(i + Math.floor(t * 6)) % RIM.length];
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  }
+}
+function disc(rx, ry, cTop, cMid, cBot, white) {
+  const g = ctx.createLinearGradient(0, -ry, 0, ry);
+  g.addColorStop(0, white ? '#fff' : cTop); g.addColorStop(.5, white ? '#fff' : cMid); g.addColorStop(1, white ? '#fff' : cBot);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.ellipse(-rx * .35, -ry * .45, rx * .35, ry * .22, 0, 0, 7); ctx.fill();
+}
+function dome(r, y, c1, c2, white) {
+  const g = ctx.createRadialGradient(-r * .35, y - r * .5, 1, 0, y, r);
+  g.addColorStop(0, '#ffffff'); g.addColorStop(.35, white ? '#fff' : c1); g.addColorStop(1, white ? '#fff' : c2);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, y, r, Math.PI, 0); ctx.closePath(); ctx.fill();
+}
+function drawFoe(e) {
+  ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(e.ang - Math.PI / 2);
+  const white = e.flash > 0; if (e.flash > 0) e.flash -= 1 / 60;
+  if (e.type === 'bee') {
+    // 은빛 꼬마 접시 + 하늘색 유리 지붕
+    ctx.fillStyle = 'rgba(110,200,255,.18)'; ctx.beginPath(); ctx.ellipse(0, 1, 16, 9, 0, 0, 7); ctx.fill();
+    dome(6.5, -1, '#8fe9ff', '#1f86c8', white);
+    ctx.translate(0, 2); disc(13, 4.6, '#f2f7ff', '#9db8de', '#3f5c94', white);
+    rimLights(5, 9.5, 1.2, e.t + e.c, 1.4);
+  } else if (e.type === 'fly') {
+    // 빨강 날개선: 날개가 파닥이듯 접혔다 펴짐
+    const w = 10 + Math.sin(e.t * 9) * 2.5;
+    const g = ctx.createLinearGradient(-w - 4, 0, w + 4, 0);
+    g.addColorStop(0, white ? '#fff' : '#ff9a3d'); g.addColorStop(.5, white ? '#fff' : '#ff2e4d'); g.addColorStop(1, white ? '#fff' : '#ff9a3d');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.moveTo(0, -3); ctx.quadraticCurveTo(-w - 4, -12, -w - 3, 2); ctx.quadraticCurveTo(-w * .5, 1, 0, 6);
+    ctx.quadraticCurveTo(w * .5, 1, w + 3, 2); ctx.quadraticCurveTo(w + 4, -12, 0, -3); ctx.fill();
+    ctx.strokeStyle = 'rgba(90,0,20,.5)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = '#fff3a0'; ctx.beginPath(); ctx.arc(-w - 2, 0, 1.6, 0, 7); ctx.arc(w + 2, 0, 1.6, 0, 7); ctx.fill();
+    const bg = ctx.createLinearGradient(-3, 0, 3, 0); bg.addColorStop(0, '#d9dde8'); bg.addColorStop(.5, '#ffffff'); bg.addColorStop(1, '#b8bfd0');
+    ctx.fillStyle = white ? '#fff' : bg; ctx.beginPath(); ctx.ellipse(0, 1, 3.6, 9.5, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#6bd6ff'; ctx.beginPath(); ctx.ellipse(0, 4.5, 2, 3, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = Math.sin(e.t * 20) > 0 ? '#ffb347' : '#ff6a3d'; ctx.beginPath(); ctx.ellipse(0, -9.5, 1.8, 2.6, 0, 0, 7); ctx.fill();
+  } else {
+    // 대장 접시: 유리 지붕 안에 눈 큰 외계인
+    const hurt = e.hp === 1;
+    ctx.fillStyle = hurt ? 'rgba(190,140,255,.22)' : 'rgba(120,255,160,.2)'; ctx.beginPath(); ctx.ellipse(0, 2, 22, 13, 0, 0, 7); ctx.fill();
+    // 외계인
+    ctx.fillStyle = white ? '#fff' : hurt ? '#c9a4ff' : '#8dff8a';
+    ctx.beginPath(); ctx.ellipse(0, -4, 5.5, 5, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#1a1a2e';
+    const blink = Math.sin(e.t * 2.3) > .96;
+    ctx.beginPath(); ctx.ellipse(-2.2, -4.2, 1.6, blink ? .3 : 2.2, -.3, 0, 7); ctx.ellipse(2.2, -4.2, 1.6, blink ? .3 : 2.2, .3, 0, 7); ctx.fill();
+    if (!blink) { ctx.fillStyle = '#fff'; ctx.fillRect(-2.6, -5.6, .9, .9); ctx.fillRect(1.8, -5.6, .9, .9); }
+    // 유리 지붕
+    const gg = ctx.createRadialGradient(-3, -8, 1, 0, -3, 9);
+    gg.addColorStop(0, 'rgba(255,255,255,.75)'); gg.addColorStop(.4, 'rgba(180,240,255,.25)'); gg.addColorStop(1, 'rgba(120,200,255,.35)');
+    ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(0, -1, 9, Math.PI, 0); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = .8; ctx.beginPath(); ctx.arc(0, -1, 9, Math.PI, 0); ctx.stroke();
+    ctx.translate(0, 3);
+    if (hurt) disc(18, 6, '#efe2ff', '#a77bff', '#4b2a9a', white); else disc(18, 6, '#eaffef', '#3fd36b', '#13713a', white);
+    rimLights(7, 14, 1.8, e.t, 1.7);
+    ctx.fillStyle = 'rgba(255,240,150,.9)'; ctx.beginPath(); ctx.ellipse(0, 5.6, 5, 1.6, 0, 0, 7); ctx.fill();
+  }
+  ctx.restore();
+  if (e.cap) drawCapShip(e.x, e.y - 26);
+}
+function drawCapShip(x, y) {    // 잡혀 간 내 하트 (거꾸로, 빛바랜 색)
+  ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI);
+  if (heartOK()) { ctx.globalAlpha = .75; ctx.filter = 'grayscale(.7) brightness(1.1)'; ctx.drawImage(HEART, -17, -12, 34, 24); ctx.filter = 'none'; ctx.globalAlpha = 1; ctx.restore(); return; }
+  ctx.fillStyle = '#ff6b6b';
+  ctx.beginPath(); ctx.moveTo(-12, 6); ctx.lineTo(0, -4); ctx.lineTo(12, 6); ctx.lineTo(0, 3); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#ffd0d0';
+  ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(4, -2); ctx.lineTo(4, 9); ctx.lineTo(-4, 9); ctx.lineTo(-4, -2); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+/* ===== 고리 ===== */
+function loop(t) {
+  if (!running) return;
+  const dt = Math.min(.05, (t - last) / 1000 || 0); last = t;
+  update(dt); draw();
+  requestAnimationFrame(loop);
+}
+
+/* ===== 손가락·마우스 ===== */
+let drag = null;
+cv.addEventListener('pointerdown', e => {
+  drag = { id: e.pointerId, x: e.clientX, px: player ? player.x : 0 };
+  try { cv.setPointerCapture(e.pointerId); } catch (er) {}
+});
+cv.addEventListener('pointermove', e => {
+  if (!player || player.dead) return;
+  if (drag && drag.id === e.pointerId) player.x = drag.px + (e.clientX - drag.x) / scale * 1.25;
+  else if (e.pointerType === 'mouse') { const b = cv.getBoundingClientRect(); player.x = (e.clientX - b.left) / scale; }
+});
+const endDrag = e => { if (drag && drag.id === e.pointerId) drag = null; };
+cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+const fireBtn = $('fireBtn');
+fireBtn.addEventListener('pointerdown', e => { firing = true; fireBtn.classList.add('down'); try { fireBtn.setPointerCapture(e.pointerId); } catch (er) {} });
+const stopFire = () => { firing = false; fireBtn.classList.remove('down'); };
+fireBtn.addEventListener('pointerup', stopFire); fireBtn.addEventListener('pointercancel', stopFire);
+fireBtn.addEventListener('contextmenu', e => e.preventDefault());
+const keys = {};
+document.addEventListener('keydown', e => {
+  if (e.key.startsWith('Arrow') || e.key === ' ') { keys[e.key] = true; e.preventDefault(); }
+  if (!introDone) { if (e.key === 'Enter' || e.key === ' ') endIntro(); return; }
+  if (!$('start').hidden || !$('done').hidden) { if (e.key === 'Enter') startGame(); return; }
+  if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') pauseGame();
+});
+document.addEventListener('keyup', e => { keys[e.key] = false; });
+
+/* ===== 시작·멈춤·끝 ===== */
+function startGame() {
+  $('start').hidden = true; $('done').hidden = true; $('paused').hidden = true;
+  fireBtn.hidden = fireMode !== 'btn';
+  resize(); reset(); over = false;
+  running = true; last = performance.now(); requestAnimationFrame(loop);
+  try { soundOn && ac(); } catch (e) {}
+}
+function pauseGame() { if (!running || over) return; running = false; $('paused').hidden = false; }
+$('pauseBtn').onclick = pauseGame;
+$('paused').onclick = e => { if (e.target.id === 'quitBtn') return; $('paused').hidden = true; running = true; last = performance.now(); requestAnimationFrame(loop); };
+$('quitBtn').onclick = () => { $('paused').hidden = true; showStart(); };
+function gameOver() {
+  running = false;
+  const prev = Number(load(bestKey(), 0)), better = score > prev;
+  if (better) save(bestKey(), score);
+  const acc = shotsFired ? Math.round(hitsCount / shotsFired * 100) : 0;
+  $('finalScore').textContent = score.toLocaleString() + '점';
+  $('doneText').innerHTML = `${SPEEDS[spd].name} · <b>${stageNo}판</b>까지 · 명중률 ${acc}%<br>`
+    + (better ? (prev ? '🏆 새 최고 점수입니다!' : '첫 기록이 저장되었습니다.') : `최고 점수 ${prev.toLocaleString()}점`)
+    + (stageNo >= GIFT_STAGE ? '' : `<br>${GIFT_STAGE}판까지 가면 꽃 선물이 있어요`);
+  if (stageNo >= GIFT_STAGE) {
+    const g = FLOWERS[Math.floor(Math.random() * FLOWERS.length)];
+    $('prizeImg').src = IMG_DIR + g.file; $('prizeImg').alt = g.name;
+    $('prizeName').textContent = '🎁 국단비님의 선물 · 🌸 ' + g.name;
+    $('prize').hidden = false;
+  } else $('prize').hidden = true;
+  $('done').hidden = false;
+}
+function showStart() {
+  running = false;
+  document.querySelectorAll('#spdOpt button').forEach(b => b.classList.toggle('on', Number(b.dataset.s) === spd));
+  document.querySelectorAll('#fireOpt button').forEach(b => b.classList.toggle('on', b.dataset.f === fireMode));
+  const b = Number(load(bestKey(), 0));
+  $('record').textContent = b ? `${SPEEDS[spd].name} 최고 점수 ${b.toLocaleString()}점` : '처음이시면 느리게 · 저절로 쏘기부터 해 보세요';
+  $('start').hidden = false;
+  fireBtn.hidden = true; resize(); if (!player) reset(); draw();
+}
+document.querySelectorAll('#spdOpt button').forEach(b => b.onclick = () => { spd = Number(b.dataset.s); save('gukdanbi-space-speed', spd); showStart(); });
+document.querySelectorAll('#fireOpt button').forEach(b => b.onclick = () => { fireMode = b.dataset.f; save('gukdanbi-space-fire', fireMode); showStart(); });
+$('startBtn').onclick = startGame;
+$('againBtn').onclick = startGame;
+$('setBtn').onclick = () => { $('done').hidden = true; showStart(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); });
+window.addEventListener('resize', () => { resize(); if (!running && player) draw(); });
+
+/* ===== 환영 장면 ===== */
+const intro = $('intro');
+let introDone = false;
+function endIntro() {
+  if (introDone) return;
+  introDone = true; intro.classList.add('out');
+  setTimeout(() => { intro.hidden = true; showStart(); }, 450);
+}
+intro.onclick = endIntro;
+setTimeout(endIntro, 3500);
+</script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
