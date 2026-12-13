@@ -1,10 +1,10 @@
 // 국단비 놀이터 앱 — 저장 담당(서비스 워커)
 // 파일 목록을 바꾸면 아래 버전 숫자를 하나 올립니다.
-const VERSION = 'gukdanbi-play-v28';
+const VERSION = 'gukdanbi-play-v29';
 const FILES = [
-  'play.html', 'game.html', 'flower.html', 'brick.html', 'omok.html', 'diag.html', 'match.html', 'number.html', 'proverb.html', 'word.html', 'idiom.html', 'cross.html', 'sudoku.html', 'hwatu.html', 'fortune.html', 'gostop.html', 'chunja.html', 'button.html', 'nonsense.html', 'mine.html', 'pang.html', 'shoot.html', 'space.html', 'chess.html', 'janggi.html', 'baduk.html',
+  'play.html', 'game.html', 'flower.html', 'brick.html', 'omok.html', 'diag.html', 'match.html', 'number.html', 'proverb.html', 'word.html', 'idiom.html', 'cross.html', 'sudoku.html', 'hwatu.html', 'fortune.html', 'gostop.html', 'chunja.html', 'button.html', 'nonsense.html', 'mine.html', 'pang.html', 'shoot.html', 'space.html', 'jungle.html', 'chess.html', 'janggi.html', 'baduk.html',
   'manifest.webmanifest', 'assets/css/style.css', 'assets/js/app.js', 'assets/js/flowers.js', 'assets/js/proverbs.js', 'assets/js/words.js', 'assets/js/idioms.js', 'assets/js/crosswords.js', 'assets/js/hwatu.js', 'assets/js/chunja.js', 'assets/js/buttons.js', 'assets/js/nonsense.js',
-  'assets/img/etc/heart.png', 'assets/img/etc/omok-lose.jpg', 'assets/img/etc/samgwang.png', 'assets/img/etc/janggi-han.png', 'assets/img/etc/baduk-icon.png',
+  'assets/img/etc/heart.png', 'assets/img/etc/cosmos-boy.png', 'assets/img/etc/violet-girl.png', 'assets/img/etc/omok-lose.jpg', 'assets/img/etc/samgwang.png', 'assets/img/etc/janggi-han.png', 'assets/img/etc/baduk-icon.png',
   'assets/img/app/icon-192.png', 'assets/img/app/icon-512.png',
   'assets/engine/chess.js', 'assets/engine/stockfish-19-lite-single.js', 'assets/engine/stockfish-19-lite-single.wasm',
   'assets/img/chess/wK.svg', 'assets/img/chess/wQ.svg', 'assets/img/chess/wR.svg', 'assets/img/chess/wB.svg', 'assets/img/chess/wN.svg', 'assets/img/chess/wP.svg', 'assets/img/chess/bK.svg', 'assets/img/chess/bQ.svg', 'assets/img/chess/bR.svg', 'assets/img/chess/bB.svg', 'assets/img/chess/bN.svg', 'assets/img/chess/bP.svg',
