@@ -345,6 +345,145 @@
     .s-ytc .rec{margin:10px 12px 0;font-weight:800;font-size:15px}
     .s-ytc .thumb2{margin:6px 12px;aspect-ratio:16/9;border-radius:12px;background:linear-gradient(135deg,#f6c44a,#e08a2a 50%,#b85bd6)}
     .s-ytc .ytnav{margin-top:auto;display:flex;justify-content:space-around;align-items:center;border-top:1px solid #222;padding:2px 0}
+
+    /* 빠른 설정 (갤럭시 S26, One UI 8.5) */
+    .s-qs{background:linear-gradient(170deg,#6d6a55,#a4935a 45%,#7c7a62)!important;color:#fff!important}
+    .s-qs .qs-hd{padding:0 6px 0 12px}.s-qs .qs-hd b{font-size:22px;font-weight:600;margin-right:6px}.s-qs .qs-hd .dt{font-size:11px}
+    .s-qs .qs-hd .pb{width:38px;height:38px}
+    .qs-big{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:2px 10px 4px}
+    .qb{display:flex;align-items:center;gap:6px;border:none;border-radius:26px;background:rgba(255,255,255,.18);color:#fff;padding:5px;font-size:13px;font-weight:700;text-align:left}
+    .qb small{display:block;font-size:10px;font-weight:500;opacity:.85}
+    .qb .qc{background:#fff;color:#222}
+    .qs-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 2px;margin:0 8px;padding:8px 2px;background:rgba(255,255,255,.12);border-radius:22px;justify-items:center}
+    .qt{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;color:#fff;font-size:10.5px;font-weight:600;line-height:1.2;padding:2px;border-radius:12px;width:100%;word-break:keep-all}
+    .qc{width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.28);color:#eee;display:flex;align-items:center;justify-content:center;flex:none}
+    .qc svg{width:22px;height:22px}
+    .qt.on .qc{background:#fff;color:#222}
+    .qs-sl{display:flex;align-items:center;gap:8px;margin:8px 10px 0}
+    .qs-sl .bar{flex:1;height:44px;border-radius:22px;background:rgba(255,255,255,.25);overflow:hidden}
+    .qs-sl .fill{display:flex;align-items:center;height:100%;background:#f4f4f4;border-radius:22px;color:#222;padding-left:4px;min-width:52px}
+    .qs-sl .pb.side{width:46px;height:46px;background:rgba(0,0,0,.25)}.qs-sl .pb.side.on{background:#fff;color:#222}
+    .fakeic{pointer-events:none}
+    .qs-media{display:block;width:calc(100% - 20px);margin:8px 10px 0;height:44px;border:none;border-radius:22px;background:rgba(0,0,0,.3);color:#fff;font-size:14px;font-weight:800;text-align:left;padding-left:16px}
+    .qs-pills{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 10px 0}
+    .qp{display:flex;align-items:center;gap:6px;border:none;border-radius:26px;background:rgba(0,0,0,.25);color:#fff;padding:4px;font-size:12px;font-weight:700;text-align:left}
+    .qp small{display:block;font-size:10px;font-weight:500;opacity:.85}
+    .qp .qc{width:36px;height:36px}
+
+    /* 카메라 (갤럭시 S26) */
+    .s-cam .view.gray{background:linear-gradient(180deg,#a9a9b3,#8e95a3)}
+    .s-cam .view.gray::after{display:none}
+    .s-cam .cmodes{display:flex;justify-content:center;gap:12px;font-size:13px;font-weight:700;color:#bbb;padding:6px 0}
+    .s-cam .cmodes .sel{color:#fff}
+    .s-cam .tab{color:#bbb}
+    .s-cam .pb.gold{color:#e8b93a}.s-cam .fake.gold{color:#e8b93a}
+    .s-cam .fake{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px}
+    .s-cam .fake svg{width:25px;height:25px}
+    .s-cam .fake.shutterBtn svg{width:66px;height:66px}
+    .pb.roundbg{background:#333}
+    .czoom{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 0 0}
+    .zp{display:flex;align-items:center;gap:2px;background:#2a2a2a;border-radius:20px;padding:2px 6px;font-size:13px;font-weight:700}
+    .zp span{padding:6px 7px}.zp .on{background:#555;border-radius:50%}
+    .zp .txtb{font-size:13px;padding:6px 7px}
+    .cm-bar{display:flex;align-items:center;justify-content:space-around;background:#2a2a2a;border-radius:24px;margin:6px 8px 0;padding:2px}
+    .cm-bar .pb{width:36px;height:36px}.cm-bar .pb svg{width:21px;height:21px}
+    .cm-bar .fake{width:30px}.cm-bar .txtb{font-size:13px;padding:6px 3px}
+    .facering{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;border:2px solid #eee;border-radius:50%}
+    .hint{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.35);border-radius:10px;padding:4px 10px;font-size:11px;white-space:nowrap}
+    .effects{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);display:flex;gap:8px;background:none;border:none;padding:4px;border-radius:24px}
+    .effects i{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle,#fff 0 28%,#555 30%);border:1.5px solid #ccc}
+    .effects i.g{background:radial-gradient(circle,#fff 0 28%,#9ac07a 30%,#e3c56a)}.effects i.w{background:radial-gradient(circle,#fff 0 28%,#ddd 30%)}
+    .effects i.on{border:3px solid #fff;background:radial-gradient(circle,#fff 0 30%,#333 32%)}
+    .porbar{display:flex;align-items:center;gap:10px;justify-content:center;margin:6px 10px 0;background:#2a2a2a;border:none;border-radius:20px;color:#fff;font-size:12px;padding:6px 10px}
+    .porbar .ticks{letter-spacing:2px;color:#ccc}.porbar b{color:#f0c419}
+    .vsize{position:absolute;left:8%;right:8%;top:14%;background:rgba(80,80,80,.92);border-radius:16px;padding:8px 10px;font-size:13px}
+    .vsize .pb{width:32px;height:32px}
+    .vrow{display:flex;align-items:center;justify-content:space-between;padding:3px 0}
+    .vrow small{color:#ccc;width:30px}.vrow span,.vrow .txtb{padding:5px 8px;font-weight:700;font-size:13px}
+    .vrow .on{background:#444;border-radius:14px;color:#f0c419}
+    .editpill{background:#555!important;border-radius:18px!important;padding:6px 16px!important}
+    .mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 6px;background:rgba(80,80,80,.85);border-radius:18px;padding:10px 6px;width:92%}
+    .mm{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;color:#fff;font-size:11px;font-weight:700;padding:3px;border-radius:12px}
+    .mm i{font-style:normal;width:34px;height:34px;border:1.5px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px}
+
+    /* 갤러리 (One UI 8.5, 밝은 화면) */
+    .s-gal{background:#f7f7fb!important;color:#222!important}
+    .gpill{display:inline-flex;background:#fff;border-radius:24px;box-shadow:0 1px 4px rgba(0,0,0,.12);margin:2px}
+    .gpic{flex:1;margin:8px 0;background:radial-gradient(circle at 50% 45%,#f6d7c4 0 18%,#8a5a3c 19% 30%,#c9a6e6 31% 55%,#fbf3e4 56%)}
+    .gpic.short{flex:none;height:46%;position:relative;margin:0}
+    .gstrip{display:flex;gap:4px;padding:0 6px;overflow:hidden}.gstrip i{flex:none;width:34px;height:40px;border-radius:4px;background:#d9c7ea}
+    .gbar{display:flex;justify-content:space-around;margin:8px 10px 6px;background:#fff;border-radius:26px;box-shadow:0 1px 4px rgba(0,0,0,.12);padding:2px}
+    .gbar .pb.red{color:#d9464e}
+    .gmenu1{position:absolute;right:10px;top:52px;width:62%;background:#fff;border-radius:22px;box-shadow:0 4px 16px rgba(0,0,0,.2);z-index:5;padding:6px 0}
+    .gmenu1 button{display:block;width:100%;border:none;background:none;text-align:left;padding:10px 18px;font-size:14px;font-weight:700;color:#222}
+    .remaster{position:absolute;left:10px;bottom:10px;border:none;border-radius:16px;background:rgba(40,40,40,.75);color:#fff;font-size:12px;font-weight:700;padding:7px 12px}
+    .ginfo{padding:12px 16px;font-size:13px}.gsub{color:#888;font-size:12px;line-height:1.5;margin-top:4px}
+    .txtb.blue{color:#2f6fe0}
+    .tagb{margin-top:12px;border:1.5px solid #bbb;border-radius:18px;background:#fff;padding:6px 14px;font-weight:700;font-size:12px}
+    .gbanner{margin:6px 10px;background:#eceaf2;border-radius:18px;padding:12px}
+    .gthumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}.gthumbs i{aspect-ratio:1;background:#d9c7ea}.gthumbs i:nth-child(even){background:#bbb}
+    .gtabs{margin:auto 10px 6px;display:flex;justify-content:space-around;background:#fff;border-radius:26px;box-shadow:0 1px 4px rgba(0,0,0,.12);padding:4px}
+    .gt{display:flex;flex-direction:column;align-items:center;border:none;background:none;color:#222;font-size:11px;font-weight:700;padding:4px 10px;border-radius:18px}
+    .gt svg{width:22px;height:22px}.gt.on{background:#e6e6ec}
+    .galb{display:flex;align-items:center;gap:10px;padding:5px 14px;font-size:13px}.galb i{width:50px;height:50px;border-radius:12px;background:#e3a28a}.galb i.b{background:#c9c4dc}.galb i.c{background:#d4b86a}
+    .gmenu{position:absolute;left:8px;right:8px;bottom:6px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px 2px;background:#f0f0f2;border-radius:22px;padding:12px 4px;box-shadow:0 -2px 12px rgba(0,0,0,.15)}
+    .mt{display:flex;flex-direction:column;align-items:center;gap:4px;border:none;background:none;color:#222;font-size:11px;font-weight:700;padding:3px;border-radius:12px}
+    .mt i{width:42px;height:42px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}.mt svg{width:21px;height:21px}
+    /* 카카오톡 */
+    .s-chat .inp .pb{width:38px;height:38px}
+    .pb.kfw{width:32px;height:32px;background:rgba(255,255,255,.35)}.pb.kfw svg{width:20px;height:20px}
+    .kplus{background:#fff;border-radius:20px 20px 0 0;padding:6px 10px 2px}
+    .kp-strip{display:flex;gap:6px;margin-bottom:4px}.kp-strip i{flex:1;height:36px;border-radius:10px;background:#d5dbe6}
+    .kplus hr{border:none;border-top:1px solid #eee;margin:2px 0}
+    .kpi{display:flex;align-items:center;gap:12px;width:100%;border:none;background:none;color:#222;font-size:13px;font-weight:700;padding:2px 6px;border-radius:10px;text-align:left}
+    .kpi i{font-style:normal;width:26px;height:26px;border-radius:8px;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px}
+    .s-kl{background:#fff!important;color:#222!important}
+    .phone .fake{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px}.phone .fake svg{width:24px;height:24px}
+    .kchips{gap:6px;padding:4px 10px}.kchips span,.kchips .txtb{background:#eee;border-radius:18px;padding:6px 12px;font-size:12px;font-weight:800}.kchips .on{background:#222;color:#fff}
+    .krow{display:flex;align-items:center;gap:10px;padding:7px 12px;font-size:12px;color:#888}.krow b{color:#222;font-size:14px}.krow i{width:44px;height:44px;border-radius:16px;background:#d8d4ea}
+    .ktabs{margin-top:auto;display:flex;justify-content:space-around;padding:2px 0;color:#aaa}.ktabs .pb.on{color:#222}.ktabs .fake{display:inline-flex;width:44px;height:44px;align-items:center;justify-content:center;opacity:.6}.ktabs .fake svg{width:24px}
+    .ktiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:14px 8px;border-bottom:1px solid #eee}
+    .ktiles.four{grid-template-columns:repeat(4,1fr)}
+    .kt{display:flex;flex-direction:column;align-items:center;gap:6px;border:none;background:none;color:#222;font-size:12px;font-weight:700;padding:6px 2px;border-radius:12px}
+    .kt i{font-style:normal;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:22px}.kt svg{width:28px;height:28px}
+    .knear{display:flex;gap:10px;align-items:center;border:none;background:none;text-align:left;padding:12px;font-size:11px;color:#555;border-radius:12px;margin:4px}
+    .knear b{font-size:14px;color:#222}.knear i{font-style:normal;font-size:24px}
+    .kqrcard{margin:18px auto 8px;width:62%;background:#fbecc8;border-radius:20px;padding:12px;text-align:center}
+    .qrbox{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#fff;padding:10px;border-radius:10px}.qrbox i{aspect-ratio:1;background:repeating-linear-gradient(45deg,#333 0 3px,#fff 3px 6px)}
+    .pb.kqs{display:inline-flex;width:52px;height:52px;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.2)}
+
+    /* 네이버 지도 */
+    .s-nmap{background:#fff!important;color:#222!important}
+    .nmap{flex:1;position:relative;min-height:0;background:linear-gradient(90deg,transparent 46%,#fff 46% 49%,transparent 49%),linear-gradient(0deg,transparent 55%,#f6e2b0 55% 58%,transparent 58%),linear-gradient(35deg,transparent 64%,#4cc461 64% 66%,transparent 66%),radial-gradient(circle at 30% 30%,#cfe6c4 0 20%,transparent 21%),radial-gradient(ellipse at 40% 95%,#a9d3f2 0 25%,transparent 26%),#f1f0ec}
+    .nsb{position:absolute;top:6px;left:8px;right:62px;height:44px;border-radius:22px;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.2);display:flex;align-items:center;padding-right:2px}
+    .nsbox{flex:1;display:flex;align-items:center;gap:6px;border:none;background:none;font-size:14px;font-weight:700;color:#333;padding-left:12px;height:40px;border-radius:20px;text-align:left}
+    .nsbox i{font-style:normal}
+    .pb.ngo-btn{position:absolute;top:2px;right:6px;width:52px;height:52px;background:#1e64f0;color:#fff}
+    .nchips{position:absolute;top:58px;left:8px;right:0;display:flex;gap:6px;overflow:hidden}
+    .nchip{flex:none;border:1.5px solid #e3e3e3;background:#fff;border-radius:20px;padding:6px 11px;font-size:12px;font-weight:800;color:#222}
+    .nchip.blue{border-color:#1e64f0;color:#1e64f0}
+    .ncol{position:absolute;right:10px;display:flex;flex-direction:column;gap:8px}
+    .nfab{width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.2)}
+    .pb.nfab.blue{color:#1e64f0}
+    .nsheet{background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -2px 8px rgba(0,0,0,.1);padding:8px 0 4px;max-height:52%;overflow:hidden}
+    .nseg{display:flex;margin:4px 10px;background:#eef0f4;border-radius:22px;padding:3px}.nseg span{flex:1;text-align:center;padding:8px;font-size:13px;font-weight:800;color:#999;border-radius:20px}.nseg .on{background:#fff;color:#222}
+    .ntabs{display:flex;justify-content:space-around;margin:0 8px 4px;background:#fff;border-radius:24px;box-shadow:0 1px 6px rgba(0,0,0,.15);padding:2px}
+    .ntab{display:flex;flex-direction:column;align-items:center;border:none;background:none;color:#333;font-size:10px;font-weight:700;padding:3px 8px;border-radius:16px}
+    .ntab svg{width:20px;height:20px}.ntab.on{background:#e8ebf2;color:#1e64f0}
+    .ntype{background:#fff;border-radius:18px 18px 0 0;padding:10px 12px;flex:none}
+    .pb.ngray{background:#eee}
+    .nt3,.nt4{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 10px}.nt4{grid-template-columns:repeat(4,1fr)}
+    .ntt{display:flex;flex-direction:column;align-items:center;gap:4px;border:none;background:none;font-size:11px;font-weight:700;color:#222;padding:2px;border-radius:12px}
+    .ntt i{font-style:normal;width:100%;aspect-ratio:1;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:16px;border:3px solid transparent}
+    .ntt.on i{border-color:#1e64f0}.ntt.on{color:#1e64f0}
+    .ntt .m1{background:linear-gradient(#e9f2e1 30%,#a9d3f2 30% 70%,#e9f2e1 70%)}.ntt .m2{background:linear-gradient(#36453a 30%,#24333f 30% 70%,#4a5a48 70%)}.ntt .m3{background:linear-gradient(#cfe0c8 30%,#a9d3f2 30% 70%,#d8d8cc 70%)}
+    .ntt .a1{background:linear-gradient(45deg,#e33 40%,#f80 40% 60%,#a9d3f2 60%)}.ntt .a2{background:#f6dcae}.ntt .a3{background:#d8efd4}.ntt .a4{background:linear-gradient(135deg,#d8efd4 45%,#6aa83a 45% 55%,#d8efd4 55%)}.ntt .a5{background:#eef27a}.ntt .a6{background:#e6e6f0}
+    .ngo{display:flex;gap:4px;padding:4px 8px;overflow:hidden}
+    .ngi{flex:none;width:62px;display:flex;flex-direction:column;align-items:center;gap:3px;border:none;background:none;font-size:10px;font-weight:700;color:#222;padding:2px;border-radius:12px}
+    .ngi i{font-style:normal;width:46px;height:46px;border-radius:14px;background:#f2f3f6;display:flex;align-items:center;justify-content:center;font-size:20px}
+    .nmy{display:flex;align-items:center;gap:10px;border:none;background:none;width:100%;text-align:left;padding:6px 12px;font-size:12px;color:#888;border-radius:12px}
+    .nmy b{color:#222;font-size:14px}.nmy i{font-style:normal;width:38px;height:38px;border-radius:50%;background:#1ec45a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px}
+    .nnew{display:block;margin:2px 12px 4px auto;border:none;border-radius:22px;background:#1e64f0;color:#fff;font-size:13px;font-weight:800;padding:9px 16px}
     @media (max-height:720px){ .phone{width:min(80vw,300px)} }
   </style>
 </head>
@@ -421,7 +560,7 @@ const MODES = [
   ['which', '👆 어떤 버튼일까?', '하는 일을 읽고 버튼 그림을 고릅니다'],
   ['mix', '🎲 섞어서', '세 가지가 골고루 나옵니다'],
 ];
-const CATS = ['모두', '기본 화면', '빠른 설정', '카메라', '갤러리', '유튜브', '카카오톡', 'AI·검색', '지도', '전화'];
+const CATS = ['모두', '기본 화면', '빠른 설정', '카메라', '갤러리', '유튜브', '카카오톡', '지도'];
 const TITLES = [[10, '🎓 버튼 박사'], [8, '🏅 버튼 달인'], [5, '🌱 버튼 새싹'], [0, '💪 다시 도전!']];
 
 /* ===== 폰 화면 그림 =====  B(버튼) — 문제 버튼은 모두 data-b 를 가짐 */
@@ -430,6 +569,34 @@ const SB = '<div class="sb"><span>10:30</span><span>📶 🔋</span></div>';
 const NAV = `<div class="nav">${B('recent')}${B('home')}${B('back')}</div>`;
 const APP = (id, name, color) => `<button class="app" data-b="${id}"><span class="ic" style="background:${color}">${ICON[id]}</span>${name}</button>`;
 const FAKE = (name, color, ch) => `<span class="app" style="pointer-events:none"><span class="ic" style="background:${color};font-size:20px">${ch}</span>${name}</span>`;
+const QT = (id, name, on) => `<button class="qt${on ? ' on' : ''}" data-b="${id}"><span class="qc">${ICON[id]}</span>${name}</button>`;
+const QBIG = (id, name, sub) => `<button class="qb" data-b="${id}"><span class="qc">${ICON[id]}</span><span>${name}${sub ? `<small>${sub}</small>` : ''}</span></button>`;
+const CZOOM = menu => `<div class="czoom">${menu ? B('cammenu', 'roundbg') : ''}<span class="zp"><button class="txtb" data-b="zoomw">.6</button><span class="on">1x</span><span>2</span><span>3</span><span>5</span><button class="txtb" data-b="zoom10">10</button></span></div>`;
+const MM = (id, ic, name) => `<button class="mm" data-b="${id}"><i>${ic}</i>${name}</button>`;
+const GPHOTO = menu => `<div class="phone s-gal">${SB}<div class="body">
+    <div class="row" style="padding:0 6px"><span class="gpill">${B('back')}</span><span class="sp"></span><span class="gpill">${B('smartview')}${B('more')}</span></div>
+    ${menu ? `<div class="gmenu1"><button data-b="ginfo">상세정보</button><button data-b="gcopy">클립보드에 복사</button><button data-b="gwall">배경화면으로 설정</button><button data-b="gprivate">비공개 앨범으로 이동</button><button data-b="gprint">인쇄</button></div>` : ''}
+    <div class="gpic"></div><div class="gstrip">${'<i></i>'.repeat(8)}</div>
+    <div class="gbar">${menu ? `<span class="fake">${ICON.heart}</span><span class="fake">${ICON.edit}</span><span class="fake">${ICON.aiedit}</span><span class="fake">${ICON.share}</span><span class="fake">${ICON.trash}</span>` : `${B('heart', 'red')}${B('edit')}${B('aiedit')}${B('share')}${B('trash')}`}</div>
+    </div>${NAV}</div>`;
+const GT = (id, ic, name) => `<button class="mt" data-b="${id}"><i>${ICON[ic]}</i>${name}</button>`;
+const KROOM = plus => `<div class="phone s-chat">${SB}<div class="body">
+    <div class="row bar">${B('ytback')}<b>큰딸</b><span class="sp"></span>${B('search')}${B('kdrawer')}${B('menu')}</div>
+    <div class="msgs"><div class="bub">엄마~ 어제 찍은 꽃 사진 좀 보내 줘요 🌸</div>
+      <div class="row" style="justify-content:flex-end;gap:4px">${plus ? '' : `<button class="pb kfw" data-b="kforward">${ICON.kforward}</button>`}<div class="bub me">알았다. 잠깐만 기다려라</div></div></div>
+    ${plus ? `<div class="kplus"><div class="kp-strip">${'<i></i>'.repeat(3)}</div>
+      ${KP('kphoto', '#2bb673', '🖼', '사진')}${KP('kgift', '#f0606a', '🎁', '선물하기')}<hr>
+      ${KP('kmap', '#3d8df5', '📍', '지도')}<span class="kpi"><i style="background:#2bb673">♫</i>뮤직</span><span class="kpi"><i style="background:#f0606a">🎮</i>미니게임</span>${KP('kvote', '#8a63e8', '☑', '공개투표')}<hr>
+      ${KP('kfile', '#8b94a3', '📄', '파일')}${KP('kcontactsend', '#2bb673', '👤', '연락처')}${KP('kvoicemsg', '#f0606a', '〰', '음성메시지')}</div>`
+      : `<div class="inp">${B('plus')}<div class="box">메시지 입력</div>${B('emoji')}${B('ksharp')}${B('kvoice')}</div>`}
+    </div>${NAV}</div>`;
+const KP = (id, c, ic, name) => `<button class="kpi" data-b="${id}"><i style="background:${c}">${ic}</i>${name}</button>`;
+const NMAP = (over, sheet, tab, typeSheet) => `<div class="phone s-nmap">${SB}<div class="body"><div class="nmap">
+    <div class="nsb"><button class="nsbox" data-b="nsearch"><i>📍</i>네이버지도 …</button>${B('nscan')}<span class="fake" style="color:#3aa6e0">✦</span></div>${B('nroute', 'ngo-btn')}
+    ${over}<div class="me"></div></div>
+    ${typeSheet ? sheet : `<div class="nsheet">${sheet}</div>`}
+    ${typeSheet ? '' : `<div class="ntabs">${[['find', 'location', '발견', 'ntabfind'], ['book', 'calendar', '예약', 'ntabbook'], ['go', 'nroute', '이동', 'ntabgo'], ['save', 'star', '저장', 'ntabsave'], ['my', 'ytme', 'MY', 'ntabmy']].map(([k, ic, n, id]) => k === tab ? `<span class="ntab on">${ICON[ic] || ''}<small>${n}</small></span>` : `<button class="ntab" data-b="${id}">${ICON[ic] || ''}<small>${n}</small></button>`).join('')}</div>`}
+    </div>${NAV}</div>`;
 const SCREENS = {
   home: { cat: '기본 화면', name: '첫 화면', html: () => `<div class="phone s-home">${SB}<div class="body">
     <div class="sbar"><span class="sp">앱 검색</span>${B('search')}</div>
@@ -437,24 +604,87 @@ const SCREENS = {
     <div class="apps">${FAKE('시계', '#4d5d7a', '⏰')}${FAKE('달력', '#e07a3c', '31')}${FAKE('계산기', '#3a9a6a', '±')}${APP('settings', '설정', '#6d7480')}
       ${APP('phoneapp', '전화', '#3fae5a')}${APP('msgapp', '메시지', '#3c7fe0')}${APP('cameraapp', '카메라', '#e2574c')}${APP('gallery', '갤러리', '#d9548f')}</div>
     </div>${NAV}</div>` },
-  quick: { cat: '빠른 설정', name: '빠른 설정 창(위에서 아래로 쓸어내림)', html: () => `<div class="phone dark s-quick">${SB}<div class="body">
-    <div class="row" style="padding:2px 8px"><span style="padding-left:6px;font-weight:700">11월 23일 (월)</span><span class="sp"></span>${B('settings')}${B('power')}</div>
-    <div class="tiles2"><button class="tile" data-b="wifi">${ICON.wifi}<span>와이파이<small>집_인터넷</small></span></button>
-      <button class="tile off" data-b="bt">${ICON.bt}<span>블루투스<small>꺼짐</small></span></button></div>
-    <div class="grid">${B('sound', 'on')}${B('rotate')}${B('plane')}${B('torch')}${B('moon')}${B('location', 'on')}${B('hotspot')}<span style="width:52px"></span></div>
-    <div class="bright">${B('brightness')}<div class="bar"></div></div>
-    <div style="margin:8px 14px;background:#2a2d33;border-radius:16px;padding:10px 12px;font-size:12px;color:#bbb">🔔 알림<div class="ln"></div><div class="ln" style="width:60%"></div></div>
+  quick: { cat: '빠른 설정', name: '빠른 설정 창(위에서 아래로 쓸어내림)', html: () => `<div class="phone s-qs">${SB}<div class="body">
+    <div class="row qs-hd"><b>10:06</b><span class="dt">12월 13일 일요일</span><span class="sp"></span>${B('qsedit')}${B('power')}${B('settings')}</div>
+    <div class="qs-big">${QBIG('wifi', 'Wi-Fi', 'KT_GiGA_30')}${QBIG('bt', '블루투스', '')}</div>
+    <div class="qs-grid">${QT('torch', '손전등')}${QT('screenrec', '화면 녹화')}${QT('nfc', 'NFC', 1)}${QT('mobiledata', '모바일 데이터', 1)}
+      ${QT('qr', 'QR 코드 스캔')}${QT('wbat', '무선 배터리')}${QT('hotspot', '모바일 핫스팟')}${QT('plane', '비행기 탑승 모드')}
+      ${QT('location', '위치', 1)}${QT('aod', 'Always On', 1)}${QT('quickshare', '퀵 셰어', 1)}${QT('interpret', '통역')}
+      ${QT('multictrl', '멀티 컨트롤', 1)}${QT('dnd', '방해 금지')}${QT('sync', '동기화', 1)}${QT('rotate', '자동 회전', 1)}</div>
     </div>${NAV}</div>` },
-  camera: { cat: '카메라', name: '카메라', html: () => `<div class="phone dark s-cam">${SB}<div class="body">
-    <div class="row" style="justify-content:space-around;padding:0 6px">${B('settings')}${B('flashcam')}${B('timer')}<span style="font-weight:700">3:4</span></div>
-    <div class="view"></div>
-    <div class="cmodes"><span>인물</span><span class="sel">사진</span><button class="tab" data-b="videotab">동영상</button><span>더보기</span></div>
-    <div class="shut"><button class="thumb" data-b="thumb" aria-label="버튼"></button>${B('shutter', 'shutterBtn')}${B('switchcam')}</div>
-    </div></div>` },
-  photo: { cat: '갤러리', name: '갤러리 — 사진 한 장 보기', html: () => `<div class="phone dark s-photo">${SB}<div class="body">
-    <div class="row" style="padding:0 6px">${B('back')}<span style="font-size:12px;opacity:.8">11월 20일 오후 3:12</span><span class="sp"></span>${B('more')}</div>
-    <div class="pic"><div></div></div>
-    <div class="row" style="justify-content:space-around;padding:6px 0 10px">${B('heart')}${B('edit')}${B('share')}${B('trash')}</div>
+  quick2: { cat: '빠른 설정', name: '빠른 설정 창 — 아래로 더 내린 부분', html: () => `<div class="phone s-qs">${SB}<div class="body">
+    <div class="qs-grid">${QT('musicshare', '뮤직 셰어', 1)}${QT('securefolder', '보안 폴더', 1)}<span class="qt"><span class="qc" style="font-weight:900;font-size:15px">DD</span>Dolby Atmos</span><span class="qt"><span class="qc">${ICON.call}</span>1에서도 전화</span>
+      ${QT('screencap', '화면 캡처')}${QT('camuse', '카메라 사용', 1)}${QT('audiocast', '오디오 방송')}</div>
+    <div class="qs-sl"><span class="bar"><span class="fill" style="width:32%">${B('brightness')}</span></span>${B('moon', 'side')}</div>
+    <div class="qs-sl"><span class="bar"><span class="fill" style="width:72%"><span class="pb fakeic">${ICON.sound}</span></span></span>${B('sound', 'side on')}</div>
+    <button class="qs-media" data-b="mediaplay">▶ 마지막 곡 재생</button>
+    <div class="qs-pills"><button class="qp" data-b="smartview"><span class="qc">${ICON.smartview}</span><span>스마트 뷰<small>화면 미러링</small></span></button>
+      <button class="qp" data-b="modes"><span class="qc">${ICON.modes}</span><span>모드</span></button>
+      <button class="qp" data-b="nearby"><span class="qc">${ICON.nearby}</span><span>주변 기기 연결</span></button>
+      <button class="qp" data-b="things"><span class="qc">${ICON.things}</span><span>스마트싱스<small>기기 제어</small></span></button></div>
+    </div>${NAV}</div>` },
+  camera: { cat: '카메라', name: '카메라 — 사진 찍는 첫 화면', html: () => `<div class="phone dark s-cam">${SB}<div class="body">
+    <div class="row" style="justify-content:space-around;padding:0 6px">${B('flashcam')}<button class="txtb" data-b="res12">12M</button>${B('motion')}${B('filter', 'gold')}</div>
+    <div class="view gray"></div>
+    ${CZOOM(true)}
+    <div class="shut"><button class="thumb" data-b="thumb" aria-label="버튼"></button>${B('shutter', 'shutterBtn')}${B('switchcam', 'roundbg')}</div>
+    <div class="cmodes"><button class="tab" data-b="tabportrait">인물 사진</button><span class="sel">사진</span><button class="tab" data-b="videotab">동영상</button><button class="tab" data-b="tabmore">더보기</button></div>
+    </div>${NAV}</div>` },
+  camopts: { cat: '카메라', name: '카메라 — ⁘ 를 누른 메뉴', html: () => `<div class="phone dark s-cam">${SB}<div class="body">
+    <div class="row" style="justify-content:space-around;padding:0 6px"><span class="fake">${ICON.flashcam}</span><b>12M</b><span class="fake">${ICON.motion}</span><span class="fake gold">${ICON.filter}</span></div>
+    <div class="view gray"></div>
+    <div class="cm-bar">${B('close', 'roundbg')}<span class="fake">${ICON.motion}</span>${B('exposure')}<button class="txtb" data-b="res12">12M</button><button class="txtb" data-b="ratio">4:3</button>${B('timer')}${B('flashcam')}${B('settings')}</div>
+    <div class="shut"><span class="thumb"></span><span class="fake shutterBtn">${ICON.shutter}</span><span class="fake">${ICON.switchcam}</span></div>
+    <div class="cmodes"><span>인물 사진</span><span class="sel">사진</span><span>동영상</span><span>더보기</span></div>
+    </div>${NAV}</div>` },
+  campor: { cat: '카메라', name: '카메라 — 인물 사진', html: () => `<div class="phone dark s-cam">${SB}<div class="body">
+    <div class="row" style="justify-content:space-around;padding:0 6px"><span class="fake">${ICON.flashcam}</span><span class="fake">${ICON.filter}</span>${B('porlight', 'gold')}</div>
+    <div class="view gray"><div class="facering"></div><div class="hint">원 안에 얼굴을 맞추세요.</div>
+      <button class="effects" data-b="poreffect"><i></i><i class="g"></i><i class="on"></i><i class="w"></i><i></i></button></div>
+    <button class="porbar" data-b="porlevel"><span>효과 강도</span><span class="ticks">| | | | <b>3</b> | | |</span></button>
+    <div class="shut"><span class="thumb"></span><span class="fake shutterBtn">${ICON.shutter}</span><span class="fake">${ICON.switchcam}</span></div>
+    <div class="cmodes"><span class="sel">인물 사진</span><span>사진</span><span>동영상</span><span>더보기</span></div>
+    </div>${NAV}</div>` },
+  camvid: { cat: '카메라', name: '카메라 — 동영상(「FHD 30」을 누른 모습)', html: () => `<div class="phone dark s-cam">${SB}<div class="body">
+    <div class="row" style="justify-content:space-around;padding:0 6px"><span class="fake">${ICON.flashcam}</span>${B('steady')}<b style="font-size:11px;text-align:center">FHD<br>30</b></div>
+    <div class="view gray"><div class="vsize"><div class="row"><b>동영상 크기</b><span class="sp"></span>${B('close')}</div>
+      <div class="vrow"><small>크기</small><span>8K</span><button class="txtb" data-b="uhd">UHD</button><span class="on">FHD</span><span>HD</span></div>
+      <div class="vrow"><small>FPS</small><button class="txtb" data-b="fps60">60</button><span class="on">30</span></div>
+      <div style="font-size:11px;border-top:1px solid #777;padding-top:6px;margin-top:4px">Full HD 해상도</div></div></div>
+    ${CZOOM(false)}
+    <div class="shut"><span class="thumb"></span>${B('record', 'shutterBtn')}<span class="fake">${ICON.switchcam}</span></div>
+    <div class="cmodes"><span>인물 사진</span><span>사진</span><span class="sel">동영상</span><span>더보기</span></div>
+    </div>${NAV}</div>` },
+  cammore: { cat: '카메라', name: '카메라 — 더보기', html: () => `<div class="phone dark s-cam">${SB}<div class="body">
+    <div class="view gray" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px">
+      <button class="txtb editpill" data-b="medit">편집</button>
+      <div class="mgrid">${MM('mnight', '🌙', '야간')}${MM('mhyper', '⏩', '하이퍼랩스')}<span></span>
+        <span class="mm"><i>▶</i>프로 동영상</span>${MM('mslow', '◐', '슬로우 모션')}<span></span>
+        ${MM('mpro', '◎', '프로')}${MM('mpano', '⌒', '파노라마')}${MM('msingle', '◉', '싱글테이크')}
+        <span class="mm"><i style="font-size:10px">RAW</i>EXPERT RAW</span>${MM('mfood', '🍴', '음식')}${MM('mporvid', '👤', '인물 동영상')}</div></div>
+    <div class="cmodes"><span>인물 사진</span><span>사진</span><span>동영상</span><span class="sel">더보기</span></div>
+    </div>${NAV}</div>` },
+  photo: { cat: '갤러리', name: '갤러리 — 사진 한 장 보기', html: () => GPHOTO(false) },
+  gmenu1: { cat: '갤러리', name: '갤러리 — 사진 보기에서 ⋮ 를 누른 메뉴', html: () => GPHOTO(true) },
+  ginfo: { cat: '갤러리', name: '갤러리 — 상세정보(사진을 위로 밀어 올림)', html: () => `<div class="phone s-gal">${SB}<div class="body">
+    <div class="gpic short"><button class="remaster" data-b="remaster">✦ 리마스터</button></div>
+    <div class="ginfo"><div class="row"><b>2026년 12월 12일 토요일 · 오후 2:21</b><span class="sp"></span><button class="txtb blue" data-b="gdateedit">편집</button></div>
+      <div class="gsub">file_0000…ad.png<br>/내장 저장공간/Pictures</div>
+      <b style="display:block;margin-top:10px">이미지 정보</b><div class="gsub">2.80MB | 1254x1254 | 2MP</div>
+      <button class="tagb" data-b="gtag"># 태그 추가</button></div>
+    </div>${NAV}</div>` },
+  ghome: { cat: '갤러리', name: '갤러리 — 첫 화면', html: () => `<div class="phone s-gal">${SB}<div class="body">
+    <div class="row" style="justify-content:flex-end;padding:0 6px">${B('gcloud')}${B('search')}${B('more')}</div>
+    <div class="gbanner"><b>소중한 추억을 안전하게 보관</b><div class="ln"></div><div class="ln" style="width:70%"></div></div>
+    <div style="padding:6px 12px;font-weight:800">오늘</div>
+    <div class="gthumbs">${'<i></i>'.repeat(6)}</div>
+    <div class="gtabs"><span class="gt on">${ICON.gallery}<small>사진</small></span><button class="gt" data-b="gtabalbum">${ICON.albumic}<small>앨범</small></button><button class="gt" data-b="gtabcollect">${ICON.savelist}<small>컬렉션</small></button><button class="gt" data-b="gtabmenu">${ICON.menu}<small>메뉴</small></button></div>
+    </div>${NAV}</div>` },
+  gmenu2: { cat: '갤러리', name: '갤러리 — 앨범 화면에서 「메뉴」를 누른 모습', html: () => `<div class="phone s-gal">${SB}<div class="body">
+    <div class="row" style="padding:0 6px"><b style="font-size:17px;padding-left:8px">모든 앨범</b><span class="sp"></span>${B('albumadd')}${B('search')}${B('more')}</div>
+    <div class="galb"><i></i><span><b>카메라</b><br>85</span></div><div class="galb"><i class="b"></i><span><b>스크린샷</b><br>471</span></div><div class="galb"><i class="c"></i><span><b>다운로드</b><br>149</span></div>
+    <div class="gmenu">${GT('gvideo', 'playsq', '동영상')}${GT('gfav', 'heart', '즐겨찾기')}${GT('grecent', 'timer', '최근 항목')}${GT('gtype', 'cameraapp', '사진 유형')}
+      ${GT('gprivatealb', 'ytlock', '비공개 앨범')}${GT('gtrash', 'trash', '휴지통')}<button class="mt" data-b="settings"><i>${ICON.settings}</i>설정</button>${GT('gstudio', 'edit', '스튜디오')}</div>
     </div>${NAV}</div>` },
   video: { cat: '유튜브', name: '유튜브 — 가로 전체 화면(화면을 한 번 톡 친 모습)', html: () => `<div class="phone land"><div class="yv">
     <button class="zone L" data-b="dblL" aria-label="화면 왼쪽"><span class="z">⏪ 10초</span></button><button class="zone R" data-b="dblR" aria-label="화면 오른쪽"><span class="z">10초 ⏩</span></button>
@@ -487,37 +717,40 @@ const SCREENS = {
     <div style="margin:0 12px"><div class="ln"></div><div class="ln" style="width:60%"></div></div>
     <div class="ytnav">${B('ythome')}<button class="txtb" data-b="ytshorts">Shorts</button>${B('ytcreate')}${B('ytme')}</div>
     </div>${NAV}</div>` },
-  chat: { cat: '카카오톡', name: '카카오톡 — 대화방', html: () => `<div class="phone s-chat">${SB}<div class="body">
-    <div class="row bar">${B('back')}<b>큰딸</b><span class="sp"></span>${B('call')}${B('search')}${B('menu')}</div>
-    <div class="msgs"><div class="bub">엄마~ 어제 찍은 꽃 사진 좀 보내 줘요 🌸</div><div class="bub me">알았다. 잠깐만 기다려라</div><div class="bub">네 ㅎㅎ</div></div>
-    <div class="inp">${B('plus')}<div class="box">메시지 입력</div>${B('emoji')}${B('send', 'send')}</div>
+  chat: { cat: '카카오톡', name: '카카오톡 — 대화방', html: () => KROOM(false) },
+  chatplus: { cat: '카카오톡', name: '카카오톡 — 대화방에서 + 를 누른 모습', html: () => KROOM(true) },
+  chatlist: { cat: '카카오톡', name: '카카오톡 — 채팅 목록', html: () => `<div class="phone s-kl">${SB}<div class="body">
+    <div class="row" style="padding:0 6px"><b style="font-size:20px;padding-left:8px">채팅</b><span class="sp"></span>${B('search')}${B('kchatadd')}${B('settings')}</div>
+    <div class="row kchips"><span class="on">전체</span><span>😊</span><span>💳</span><button class="txtb" data-b="kunread">안읽음</button></div>
+    ${['조용한 채팅방|10개의 채팅방', '가족 4|결론은 멀쩡 이상없음', '큰딸|사진 잘 받았어요', '동호회|내일 10시에 만나요'].map(t => { const [n, m] = t.split('|'); return `<div class="krow"><i></i><span><b>${n}</b><br>${m}</span></div>`; }).join('')}
+    <div class="ktabs">${B('kfriends')}${B('kchats', 'on')}<span class="fake">${ICON.kchats}</span>${B('kshop')}<button class="pb" data-b="kmore">${ICON.morehz}</button></div>
     </div>${NAV}</div>` },
-  ai: { cat: 'AI·검색', name: 'AI 앱(제미나이·챗GPT 등)', html: () => `<div class="phone s-ai">${SB}<div class="body">
-    <div class="row" style="padding:0 4px">${B('menu')}<b style="font-size:15px">AI 도우미</b><span class="sp"></span>${B('newchat')}</div>
-    <div class="q1">봄에 피는 들꽃 알려 줘</div>
-    <div class="ans"><p>봄에 피는 들꽃으로는 제비꽃, 민들레, 할미꽃, 냉이꽃 등이 있어요. 🌼</p><div class="ln"></div><div class="ln" style="width:80%"></div>
-      <div class="row" style="margin-left:-8px">${B('copy')}${B('regen')}</div></div>
-    <div class="ask"><div class="ph">무엇이든 물어보세요</div><div class="row">${B('plus')}<span class="sp"></span>${B('mic')}${B('live', 'livebtn')}</div></div>
+  chatnew: { cat: '카카오톡', name: '카카오톡 — 새로운 채팅', html: () => `<div class="phone s-kl">${SB}<div class="body">
+    <div class="row" style="padding:0 6px">${'<span class="fake">' + ICON.ytback + '</span>'}<b style="font-size:17px">새로운 채팅</b></div>
+    <div class="ktiles"><button class="kt" data-b="kgeneral"><i>${ICON.msgapp}</i>일반채팅</button><button class="kt" data-b="kteam"><i>⚑</i>팀채팅</button><button class="kt" data-b="ksecret"><i>${ICON.ytlock}</i>비밀채팅</button></div>
+    <button class="knear" data-b="knearby"><i>📡</i><span><b>주변 친구와 채팅하기</b><br>카톡 친구가 아니어도 주변 친구와 채팅할 수 있어요.</span></button>
     </div>${NAV}</div>` },
-  google: { cat: 'AI·검색', name: '검색 앱', html: () => `<div class="phone s-google">${SB}<div class="body">
-    <div class="logo">검 색</div>
-    <div class="sbar">${B('search')}<span class="sp">검색어 입력</span>${B('mic')}${B('lens')}</div>
-    <div class="sc"><span class="c">${B('translate')}</span><span class="c"><span class="fake">☀</span></span><span class="c"><span class="fake">📰</span></span><span class="c"><span class="fake">🎵</span></span></div>
-    <div class="feed"><div class="ln"></div><div class="ln" style="width:80%"></div><div style="height:90px;border-radius:12px;background:#e8eef7;margin-top:10px"></div></div>
+  kadd: { cat: '카카오톡', name: '카카오톡 — 친구 추가', html: () => `<div class="phone s-kl">${SB}<div class="body">
+    <div class="row" style="padding:0 6px"><span class="fake">${ICON.ytback}</span><b style="font-size:17px">친구 추가</b></div>
+    <div class="ktiles four"><button class="kt" data-b="kqr"><i>${ICON.qr}</i>QR 코드</button><button class="kt" data-b="kcontact"><i>${ICON.phoneapp}</i>연락처</button><button class="kt" data-b="kid"><i style="font-size:13px;font-weight:800">ID</i>카카오톡 ID</button><button class="kt" data-b="krecommend"><i>${ICON.ytme}</i>추천친구</button></div>
+    <div class="kqrcard"><div class="qrbox">${'<i></i>'.repeat(9)}</div><small>내 QR 코드</small></div>
+    <div style="text-align:center"><button class="pb kqs" data-b="kqrshare">${ICON.kforward}</button></div>
     </div>${NAV}</div>` },
-  map: { cat: '지도', name: '지도 앱', html: () => `<div class="phone s-map">${SB}<div class="body"><div class="map">
-    <div class="msearch">${B('search')}<span class="sp">장소·주소 검색</span>${B('mic')}</div>
-    <div class="col" style="top:60px"><span class="fab">${B('layers')}</span></div>
-    <div class="me"></div>
-    <div class="col" style="bottom:90px"><span class="fab">${B('mylocation')}</span><span class="fab" style="display:flex;flex-direction:column">${B('mapplus')}${B('mapminus')}</span></div>
-    <div style="position:absolute;left:10px;bottom:14px" class="fab">${B('star')}</div>
-    <div style="position:absolute;right:10px;bottom:14px">${B('route', 'go')}</div>
-    </div></div>${NAV}</div>` },
-  callscr: { cat: '전화', name: '전화 — 통화 중', html: () => `<div class="phone s-call">${SB}<div class="body">
-    <div class="who"><div class="av">👩</div><b>큰딸</b><span style="opacity:.8">01:42</span></div>
-    <div class="keys">${B('spk')}${B('micoff')}${B('keypad')}${B('videocall')}<span class="fake">녹음</span><span class="fake">추가</span></div>
-    ${B('hangup', 'end')}
-    </div></div>` },
+  map: { cat: '지도', name: '네이버 지도 — 첫 화면(발견)', html: () => NMAP(`<div class="nchips"><button class="nchip" data-b="nchipfood">🍴 음식점</button><span class="nchip">☕ 카페</span><span class="nchip">🛒 편의점</span></div>
+      <div class="ncol" style="top:110px">${B('layers', 'nfab')}${B('star', 'nfab')}<span class="nfab fake">${ICON.location}</span></div>
+      <div class="ncol" style="bottom:12px">${B('mylocation', 'nfab')}</div>`, `<div class="nseg"><span>📍 서울 중구</span><span class="on">🔥 전국 트렌드</span></div>`, 'find') },
+  maptype: { cat: '지도', name: '네이버 지도 — 지도 유형(겹친 종이 버튼)', html: () => NMAP('', `<div class="ntype"><div class="row"><b style="font-size:16px">지도 유형</b><span class="sp"></span>${B('close', 'ngray')}</div>
+      <div class="nt3"><span class="ntt on"><i class="m1"></i>일반</span><button class="ntt" data-b="msat"><i class="m2"></i>위성</button><button class="ntt" data-b="mterrain"><i class="m3"></i>지형</button></div>
+      <b style="font-size:13px">지도 추가 정보</b>
+      <div class="nt4"><button class="ntt on" data-b="mtraffic"><i class="a1"></i>교통정보</button><button class="ntt" data-b="mcctv"><i class="a2">📹</i>CCTV</button><button class="ntt" data-b="mbike"><i class="a3">🚲</i>자전거</button><button class="ntt" data-b="mhike"><i class="a4"></i>등산로</button>
+      <button class="ntt" data-b="mcadastral"><i class="a5"></i>지적편집도</button><button class="ntt" data-b="mindoor"><i class="a6"></i>실내지도</button></div></div>`, '', true) },
+  mapgo: { cat: '지도', name: '네이버 지도 — 이동 탭', html: () => NMAP(`<div class="ncol" style="left:10px;right:auto;top:60px">${B('nwalk', 'nfab')}</div>
+      <div class="ncol" style="top:60px">${B('nbus', 'nfab blue')}</div>`, `<div class="ngo"><button class="ngi" data-b="nsubway"><i>🚇</i>지하철노선도</button><button class="ngi" data-b="nsafe"><i>⏲</i>안전운행</button><span class="ngi"><i style="color:#2f6fe0;font-weight:900;font-size:14px">100</i>운전점수</span><span class="ngi"><i>🚶</i>도보라이프</span><button class="ngi" data-b="ntrain"><i>🚆</i>기차</button></div>
+      <b style="display:block;margin:8px 12px 4px;font-size:15px">어디로 갈까요?</b><div class="row" style="gap:6px;padding:0 10px"><button class="nchip blue" data-b="nhome">🏠 집</button><span class="nchip">🏢 회사</span><span class="nchip">⚑ 천축사</span></div>`, 'go') },
+  mapsave: { cat: '지도', name: '네이버 지도 — 저장 탭', html: () => NMAP(`<div class="nchips"><span class="nchip">크린토피아 ↗</span><button class="nchip blue" data-b="nnearsave">⭐ 이 주변 저장 장소</button></div>`, `<div class="nseg"><span class="on">📍 장소</span><span>길찾기</span><span>코스</span></div>
+      <div class="row" style="gap:6px;padding:4px 10px;font-size:12px"><span class="nchip">최신순 ▾</span><span class="nchip blue">전체 4</span><span class="nchip">내가 만든 리스트 3</span></div>
+      <button class="nmy" data-b="nmyplace"><i>★</i><span><b>내 장소</b><br>📍2 | 비공개</span></button>
+      <button class="nnew" data-b="nnewlist">＋ 새 리스트 만들기</button>`, 'save') },
 };
 
 function load(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
