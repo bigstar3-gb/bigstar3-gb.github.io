@@ -296,6 +296,55 @@
     .s-call .keys .fake{width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:12px;opacity:.5}
     .s-call .pb.end{width:66px;height:66px;background:#e23b3b;margin:0 auto 22px}
 
+
+    /* 공통 정답 표시(글자 버튼·줄 버튼 포함) */
+    .phone [data-b].right{box-shadow:0 0 0 4px #2fbf5a;z-index:2}
+    .phone [data-b].wrong{box-shadow:0 0 0 4px var(--red);z-index:2}
+    .phone [data-b].glow{animation:glow 1s ease-in-out infinite;z-index:2}
+    .phone.locked [data-b]{pointer-events:none}
+    /* 유튜브 가로 화면 */
+    .phone.land{width:min(94vw,660px);aspect-ratio:17.6/9;border-radius:30px;font-size:12px}
+    .phone.land::before{top:50%;left:7px;margin:-5px 0 0}
+    .yv{position:absolute;inset:0;background:radial-gradient(ellipse at 30% 70%,#8fc46a,transparent 45%),linear-gradient(160deg,#3c6b2a,#7fb35a 50%,#2f5521);color:#fff}
+    .yv.dim::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.55);z-index:3}
+    .land .pb{width:36px;height:36px}.land .pb svg{width:21px;height:21px}
+    .land .fake{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;opacity:.95}
+    .land .fake svg{width:21px;height:21px}
+    .yt-top{position:absolute;top:2px;left:8px;right:8px;display:flex;align-items:center;gap:2px;z-index:2}
+    .yt-top .ttl{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42%;text-shadow:0 1px 3px #000}
+    .yt-mid{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:2}
+    .yt-mid .pb.pp{width:50px;height:50px;background:rgba(0,0,0,.35)}
+    .yt-time{position:absolute;left:10px;right:8px;bottom:52px;display:flex;align-items:center;z-index:2}
+    .yt-time span:first-child{background:rgba(0,0,0,.45);border-radius:12px;padding:2px 8px;font-size:11px}
+    .yt-prog{position:absolute;left:10px;right:10px;bottom:46px;height:3px;background:linear-gradient(90deg,#f0284a 12%,rgba(255,255,255,.4) 12%);z-index:2}
+    .yt-bar{position:absolute;left:8px;right:8px;bottom:4px;display:flex;align-items:center;gap:6px;z-index:2}
+    .yt-bar .pill{display:flex;align-items:center;background:rgba(0,0,0,.45);border-radius:20px;padding:0 4px}
+    .yt-bar .pill.more{white-space:nowrap;padding:0 12px;height:36px;font-size:12px;font-weight:700}
+    .zone{position:absolute;top:22%;bottom:30%;width:30%;background:none;border:none;border-radius:18px;z-index:1}
+    .zone.L{left:3%}.zone.R{right:3%}
+    .zone.tap{background:rgba(255,255,255,.18)}
+    .zone.right{background:rgba(47,191,90,.35)}.zone.wrong{background:rgba(200,16,46,.3)}.zone.glow{background:rgba(255,210,63,.3)}
+    .zone .z{display:none;font-size:13px;font-weight:800}
+    .zone.right .z,.zone.glow .z,.zone.wrong .z{display:block}
+    .yt-sheet{position:absolute;left:18%;right:18%;top:10%;bottom:0;background:#262626;border-radius:16px 16px 0 0;z-index:4;padding:10px 8px 0;display:flex;flex-direction:column}
+    .yt-sheet::before{content:'';width:34px;height:4px;border-radius:2px;background:#666;margin:0 auto 4px}
+    .srow{display:flex;align-items:center;gap:12px;background:none;border:none;color:#fff;padding:5px 10px;border-radius:10px;font-size:14px;text-align:left}
+    .srow svg{width:20px;height:20px;flex:none}
+    .srow b{font-weight:700}.srow small{margin-left:auto;color:#bbb;font-size:12px}
+    .yt-cmt{position:absolute;top:0;bottom:0;right:0;width:46%;background:#111;border-radius:14px 0 0 14px;z-index:4;padding:6px 8px;display:flex;flex-direction:column;gap:6px}
+    .yt-cmt .hd{display:flex;align-items:center}.yt-cmt .hd b{font-size:16px}
+    .chipb{border:none;border-radius:8px;background:#333;color:#fff;font-size:12px;font-weight:700;padding:5px 10px}
+    .chipb.on{background:#fff;color:#111}
+    .yt-cmt .item{font-size:11px;line-height:1.45;color:#ddd;border-top:1px solid #333;padding-top:6px;flex:1}
+    .cinput{border:none;background:#2a2a2a;color:#aaa;border-radius:18px;height:32px;font-size:12px;text-align:left;padding:0 12px;margin-bottom:4px}
+    /* 유튜브 채널(세로) */
+    .s-ytc{background:#0f0f0f!important;color:#fff!important}
+    .s-ytc .tabs{display:flex;justify-content:space-around;align-items:center;border-bottom:1px solid #333;font-size:14px;font-weight:700;color:#aaa}
+    .s-ytc .tabs .on{color:#fff;border-bottom:2px solid #fff;padding:8px 4px}
+    .txtb{background:none;border:none;color:inherit;font-size:14px;font-weight:700;padding:8px 6px;border-radius:10px}
+    .s-ytc .rec{margin:10px 12px 0;font-weight:800;font-size:15px}
+    .s-ytc .thumb2{margin:6px 12px;aspect-ratio:16/9;border-radius:12px;background:linear-gradient(135deg,#f6c44a,#e08a2a 50%,#b85bd6)}
+    .s-ytc .ytnav{margin-top:auto;display:flex;justify-content:space-around;align-items:center;border-top:1px solid #222;padding:2px 0}
     @media (max-height:720px){ .phone{width:min(80vw,300px)} }
   </style>
 </head>
@@ -407,15 +456,36 @@ const SCREENS = {
     <div class="pic"><div></div></div>
     <div class="row" style="justify-content:space-around;padding:6px 0 10px">${B('heart')}${B('edit')}${B('share')}${B('trash')}</div>
     </div>${NAV}</div>` },
-  video: { cat: '유튜브', name: '유튜브 — 영상 보기', html: () => `<div class="phone s-video">${SB}<div class="body">
-    <div class="player"><div class="row" style="justify-content:flex-end;padding:2px">${B('cc')}${B('settings')}</div>
-      <div class="mid">${B('rew10')}${B('pause', 'pp')}${B('fwd10')}</div>
-      <div class="row" style="padding:0 2px"><span style="font-size:11px;padding-left:8px">3:12 / 8:20</span><span class="sp"></span>${B('fullscreen')}</div>
-      <div class="prog"></div></div>
-    <h4>봄 들꽃 이름 쉽게 외우기</h4><div class="ch">들꽃 사랑 · 조회수 1.2만회</div>
-    <div class="chips"><span class="chip">${B('like')}1.2천</span><span class="chip">${B('share')}공유</span><span class="chip">${B('savelist')}저장</span></div>
-    <div class="list"><div class="tn"></div><div style="flex:1"><div class="ln"></div><div class="ln" style="width:70%"></div></div></div>
-    <div class="list"><div class="tn"></div><div style="flex:1"><div class="ln"></div><div class="ln" style="width:50%"></div></div></div>
+  video: { cat: '유튜브', name: '유튜브 — 가로 전체 화면(화면을 한 번 톡 친 모습)', html: () => `<div class="phone land"><div class="yv">
+    <button class="zone L" data-b="dblL" aria-label="화면 왼쪽"><span class="z">⏪ 10초</span></button><button class="zone R" data-b="dblR" aria-label="화면 오른쪽"><span class="z">10초 ⏩</span></button>
+    <div class="yt-top">${B('ytdown')}<span class="ttl">소풍 🎵(천국에서 온 편지)</span><span class="sp"></span>${B('cast')}${B('cc')}${B('settings')}</div>
+    <div class="yt-mid">${B('pause', 'pp')}</div>
+    <div class="yt-time"><span>0:17 / 3:00</span><span class="sp"></span>${B('exitfull')}</div>
+    <div class="yt-prog"></div>
+    <div class="yt-bar"><span class="pill">${B('like')}${B('dislike')}${B('comment')}${B('savelist')}${B('ytshare')}${B('ask')}${B('morehz')}</span><span class="sp"></span><span class="pill more">동영상 더보기</span></div>
+    </div></div>` },
+  ytset: { cat: '유튜브', name: '유튜브 — 설정(톱니)을 누른 메뉴', html: () => `<div class="phone land"><div class="yv dim">
+    <div class="yt-sheet">
+      <button class="srow" data-b="ytquality">${ICON.ytquality}<b>화질</b><small>자동 (1080p) ›</small></button>
+      <button class="srow" data-b="ytspeed">${ICON.ytspeed}<b>재생 속도</b><small>1x ›</small></button>
+      <button class="srow" data-b="cc">${ICON.cc}<b>자막</b></button>
+      <button class="srow" data-b="ytaudio">${ICON.ytaudio}<b>오디오 트랙</b><small>한국어 원본 ›</small></button>
+      <button class="srow" data-b="ytlock">${ICON.ytlock}<b>잠금 화면</b></button>
+    </div></div></div>` },
+  ytcomment: { cat: '유튜브', name: '유튜브 — 댓글 창', html: () => `<div class="phone land"><div class="yv">
+    <div class="yt-top"><span class="fake">${ICON.ytdown}</span><span class="sp"></span></div>
+    <div class="yt-mid" style="left:27%"><span class="fake" style="width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.35)">${ICON.play || '▶'}</span></div>
+    <div class="yt-cmt"><div class="hd"><b>댓글</b><span class="sp"></span><span class="fake">${ICON.settings}</span>${B('close')}</div>
+      <div><span class="chipb on">인기순</span> <button class="chipb" data-b="sortnew">최신순</button></div>
+      <div class="item">📌 @bigstar333님이 고정함<br>🏆 이 노래가 들어간 대상 수상작 「천국에서 온 편지」 원본 영상입니다.</div>
+      <button class="cinput" data-b="cmtinput">💭 내 의견 공유하기…</button></div>
+    </div></div>` },
+  ytchannel: { cat: '유튜브', name: '유튜브 — 채널 화면', html: () => `<div class="phone s-ytc">${SB}<div class="body">
+    <div class="row" style="padding:0 4px">${B('ytback')}<b style="font-size:16px">국단비 명곡 극장</b><span class="sp"></span>${B('search')}${B('more')}</div>
+    <div class="tabs"><span class="on">홈</span><button class="txtb" data-b="tabvideos">동영상</button><span>Shorts</span><button class="txtb" data-b="tabplaylist">재생목록</button></div>
+    <div class="rec">추천</div><div class="thumb2"></div>
+    <div style="margin:0 12px"><div class="ln"></div><div class="ln" style="width:60%"></div></div>
+    <div class="ytnav">${B('ythome')}<button class="txtb" data-b="ytshorts">Shorts</button>${B('ytcreate')}${B('ytme')}</div>
     </div>${NAV}</div>` },
   chat: { cat: '카카오톡', name: '카카오톡 — 대화방', html: () => `<div class="phone s-chat">${SB}<div class="body">
     <div class="row bar">${B('back')}<b>큰딸</b><span class="sp"></span>${B('call')}${B('search')}${B('menu')}</div>
@@ -530,7 +600,14 @@ function show() {
   if (cur.type === 'tap') {
     $('q').textContent = cur.text;
     $('phoneWrap').innerHTML = SCREENS[cur.screen].html(); $('phoneWrap').hidden = false;
-    $('phoneWrap').querySelectorAll('[data-b]').forEach(b => b.onclick = () => choose(b.dataset.b === cur.b, b));
+    $('phoneWrap').querySelectorAll('[data-b]').forEach(b => {
+      if (b.classList.contains('zone')) {   // 화면 왼쪽·오른쪽: 두 번 톡톡 쳐야 인정
+        let last = 0;
+        b.onclick = () => { const now = Date.now();
+          if (now - last < 600) { last = 0; choose(b.dataset.b === cur.b, b); return; }
+          last = now; b.classList.add('tap'); setTimeout(() => b.classList.remove('tap'), 250); };
+      } else b.onclick = () => choose(b.dataset.b === cur.b, b);
+    });
   } else if (cur.type === 'what') {
     $('q').textContent = '이 버튼은 무엇일까요?';
     $('qicon').innerHTML = `<div class="big-icon">${ICON[cur.b]}</div>`;
