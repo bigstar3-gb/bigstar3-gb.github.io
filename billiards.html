@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>국단비 놀이터 | 국단비 당구장</title>
+  <meta name="description" content="국단비 놀이터 — 포켓볼·4구·3쿠션. 당점(밀어치기·끌어치기·회전)까지 실제 당구처럼">
+  <link rel="icon" href="assets/img/etc/heart.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#3d2a23">
+  <link rel="apple-touch-icon" href="assets/img/app/apple-touch-icon.png">
+  <style>
+    :root{
+      --wood:#3d2a23; --wood-dark:#2b231f; --red:#c8102e; --accent:#f0a37b;
+      --muted:#e6dcd4; --line:rgba(255,255,255,.18); --green:#3f9b5a; --purple:#c9a4ff; --cream:#fffaf3;
+      --font:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+    }
+    *{margin:0;padding:0;box-sizing:border-box}
+    html,body{height:100%;overflow:hidden}
+    body{font-family:var(--font);background:var(--wood);color:#fff;display:flex;flex-direction:column;align-items:center;
+      -webkit-user-select:none;user-select:none;touch-action:none;-webkit-touch-callout:none}
+    a{color:inherit;text-decoration:none}
+    button{font-family:var(--font);cursor:pointer}
+    .top{width:100%;height:56px;flex:none;display:flex;align-items:center;justify-content:space-between;
+      padding:0 4vw;background:var(--wood-dark);border-bottom:1px solid var(--line);z-index:4}
+    .top .home{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px}
+    .top .home img{height:26px}
+    .top h1{font-size:18px;font-weight:700;color:var(--accent)}
+    .top .r{display:flex;gap:6px}
+    .sound,.pause{width:44px;height:38px;border-radius:10px;border:1px solid var(--line);background:none;color:#fff;font-size:20px}
+    .sound.on{border-color:var(--accent);background:rgba(240,163,123,.15)}
+
+    .stage{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;min-height:0;gap:6px}
+    canvas{display:block;touch-action:none}
+    .ctrl{flex:none;width:100%;max-width:640px;display:grid;grid-template-columns:96px 1fr;gap:8px;align-items:stretch}
+    .spin{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--wood-dark);border:1px solid var(--line);border-radius:14px;padding:4px}
+    .spin canvas{width:82px;height:82px}
+    .spin small{font-size:12px;color:var(--muted);text-align:center;line-height:1.2;min-height:28px;word-break:keep-all}
+    .right{display:flex;flex-direction:column;gap:6px}
+    .power{position:relative;height:56px;border-radius:14px;background:var(--wood-dark);border:2px solid #7a5a3a;overflow:hidden;touch-action:none}
+    .power .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#7fd69a,#ffd75e 60%,#ff6b4a)}
+    .power .lab{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none;text-align:center;line-height:1.2}
+    .row{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:6px}
+    .row button{height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--wood-dark);color:#fff;font-size:17px;font-weight:800;touch-action:none}
+    .row button.down{background:var(--accent);color:var(--wood-dark)}
+    .row button:disabled,.power.off{opacity:.4}
+
+    .layer{position:fixed;inset:56px 0 0 0;z-index:5;background:rgba(43,35,31,.97);display:flex;flex-direction:column;align-items:center;
+      justify-content:flex-start;text-align:center;padding:16px 5vw 24px;gap:12px;overflow-y:auto}
+    .layer[hidden]{display:none}
+    #paused{justify-content:center}
+    .layer h2{font-size:clamp(24px,6vw,32px);color:var(--accent)}
+    .layer p{font-size:17px;color:var(--muted);line-height:1.65;word-break:keep-all}
+    .big{padding:15px 40px;border-radius:40px;border:none;background:var(--red);color:#fff;font-size:21px;font-weight:800}
+    .ghost{padding:12px 26px;border-radius:40px;border:1.5px solid #fff;background:none;color:#fff;font-size:17px;font-weight:700}
+    .intro{background:#1a1411;cursor:pointer;justify-content:center}
+    .intro img{width:min(55vw,240px);animation:heartDrop 1.3s cubic-bezier(.3,0,.4,1) both;
+      -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 22%);mask-image:linear-gradient(to bottom,transparent 0,#000 22%)}
+    .intro .welcome{font-size:clamp(22px,5.5vw,30px);font-weight:800;line-height:1.5;color:#fff;opacity:0;animation:fadeUp .8s ease 1.2s forwards}
+    .intro .welcome b{color:var(--purple)}
+    .intro .skip{font-size:14px;color:var(--muted);opacity:0;animation:fadeUp .6s ease 1.8s forwards}
+    .intro.out{animation:fadeOut .5s ease forwards}
+    @keyframes heartDrop{0%{transform:translateY(-140%) rotate(-12deg);opacity:0}15%{opacity:1}60%{transform:translateY(0) rotate(0)}
+      75%{transform:translateY(-14%)}88%{transform:translateY(0)}94%{transform:translateY(-4%)}100%{transform:translateY(0)}}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+    @keyframes fadeOut{to{opacity:0}}
+    .games{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:480px}
+    .games button{padding:10px 4px;border-radius:14px;border:2px solid var(--line);background:var(--wood-dark);color:var(--muted);font-size:18px;font-weight:800;line-height:1.3}
+    .games button small{display:block;font-size:12.5px;font-weight:600}
+    .games button.on{border-color:var(--accent);background:rgba(240,163,123,.2);color:#fff}
+    .opts{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+    .opts button{padding:8px 13px;border-radius:12px;border:1.5px solid var(--line);background:none;color:var(--muted);font-size:16px;font-weight:700}
+    .opts button.on{background:var(--accent);border-color:var(--accent);color:var(--wood-dark)}
+    .lbl{font-size:15px!important;margin-bottom:-6px;color:#c9b8aa!important}
+    .heroes{display:flex;gap:10px}
+    .heroes button{width:104px;padding:6px 4px 8px;border-radius:14px;border:2px solid var(--line);background:var(--wood-dark);color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px;font-weight:800}
+    .heroes button img{height:84px}
+    .heroes button.on{border-color:var(--accent);background:rgba(240,163,123,.2);color:#fff}
+    .howto{background:var(--wood-dark);border:1px solid var(--line);border-radius:14px;padding:10px 14px;text-align:left;max-width:480px}
+    .howto p{font-size:15.5px}
+    .record{font-size:15px;color:var(--muted)}
+    .pair{display:flex;align-items:flex-end;gap:4px}
+    .pair img{height:110px}
+    .pair .ph{height:40px;margin-bottom:66px;animation:pop .8s ease}
+    .prize{width:min(56vw,240px);border-radius:14px;overflow:hidden;border:2px solid var(--purple);background:var(--wood-dark);animation:pop .6s ease}
+    .prize img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
+    .prize figcaption{font-size:16px;font-weight:800;padding:8px 6px;color:#fff}
+    .prize[hidden]{display:none}
+    .btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+    @keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.06)}100%{transform:scale(1)}}
+    @media (max-width:640px){ .top h1 .long{display:none} }
+  </style>
+</head>
+<body>
+
+<header class="top">
+  <a class="home" href="index.html#playground"><img src="assets/img/etc/heart.png" alt="">국단비</a>
+  <h1>🎱 <span class="long">국단비 놀이터 · </span>국단비 당구장</h1>
+  <div class="r">
+    <button class="pause" id="pauseBtn" aria-label="잠깐 멈춤">⏸</button>
+    <button class="sound" id="soundBtn" aria-label="효과음 켜고 끄기">🔇</button>
+  </div>
+</header>
+
+<div class="stage" id="stage">
+  <canvas id="cv"></canvas>
+  <div class="ctrl">
+    <div class="spin"><canvas id="spinCv" width="164" height="164"></canvas><small id="spinLab">당점: 가운데</small></div>
+    <div class="right">
+      <div class="power" id="power"><div class="fill" id="powFill"></div><div class="lab" id="powLab">힘 막대를 오른쪽으로 끌었다 놓으면 딱!</div></div>
+      <div class="row">
+        <button id="aimL">◀ 조금</button><button id="aimR">조금 ▶</button><button id="guideBtn">안내선: 길게</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="layer intro" id="intro">
+  <img src="assets/img/etc/heart.png" alt="국단비 하트">
+  <p class="welcome"><b>국단비 놀이터</b>에<br>오신 것을 환영합니다</p>
+  <span class="skip">화면을 누르면 바로 시작</span>
+</div>
+
+<div class="layer" id="start" hidden>
+  <h2>🎱 국단비 당구장</h2>
+  <p class="lbl">놀이</p>
+  <div class="games" id="gameOpt">
+    <button data-g="pocket">🎱 포켓볼<small>공을 구멍에 쏙</small></button>
+    <button data-g="four">🔴 4구<small>빨간 공 둘 다 맞히기</small></button>
+    <button data-g="three">🔵 3쿠션<small>벽 3번 + 두 공</small></button>
+  </div>
+  <p class="lbl">함께 칠 사람</p>
+  <div class="opts" id="vsOpt">
+    <button data-v="solo">혼자 연습</button><button data-v="cpu1">컴퓨터 (쉬움)</button><button data-v="cpu2">컴퓨터 (보통)</button><button data-v="two">둘이서</button>
+  </div>
+  <p class="lbl" id="goalLbl">목표 점수</p>
+  <div class="opts" id="goalOpt"></div>
+  <p class="lbl">내 캐릭터</p>
+  <div class="heroes" id="heroOpt">
+    <button data-h="boy"><img src="assets/img/etc/cosmos-boy.png" alt=""><span>코스모스 소년</span></button>
+    <button data-h="girl"><img src="assets/img/etc/violet-girl.png" alt=""><span>제비꽃 소녀</span></button>
+  </div>
+  <div class="howto"><p id="howto"></p></div>
+  <button class="big" id="startBtn">시작하기</button>
+  <p class="record" id="record"></p>
+</div>
+
+<div class="layer" id="paused" hidden>
+  <h2>⏸ 잠깐 멈춤</h2>
+  <p>화면을 누르면 계속합니다</p>
+  <button class="ghost" id="quitBtn">그만하고 처음으로</button>
+</div>
+
+<div class="layer" id="done" hidden>
+  <h2 id="doneTitle"></h2>
+  <div class="pair"><img id="pairA" alt=""><img class="ph" src="assets/img/etc/heart.png" alt=""><img id="pairB" alt=""></div>
+  <p id="doneText"></p>
+  <figure class="prize" id="prize"><img id="prizeImg" alt=""><figcaption id="prizeName"></figcaption></figure>
+  <div class="btns">
+    <button class="big" id="againBtn">한 판 더</button>
+    <button class="ghost" id="setBtn">놀이 바꾸기</button>
+    <a class="ghost" href="index.html#playground">놀이터로</a>
+  </div>
+</div>
+
+<script src="assets/js/flowers.js"></script>
+<script>
+/* ===== 설정 (주인님이 고치기 쉬운 곳) ===== */
+const TL = 800, TS = 400, R = 11;      // 당구대 긴 변·짧은 변, 공 반지름 (당구대 단위)
+const VMIN = 220, VMAX = 1650;        // 가장 약하게·세게 칠 때 공 빠르기
+const SLIDE = 380, ROLL = 170;        // 미끄러질 때·구를 때 느려지는 정도
+const SPIN_DECAY = 160;               // 옆 회전이 줄어드는 정도
+const E_BALL = .95, E_RAIL = .78;     // 공끼리·쿠션에 부딪혀 튕기는 힘
+const SIDE_K = .55;                    // 옆 회전이 쿠션에서 각도를 꺾는 정도
+const GOALS = { four: [5, 10, 20], three: [3, 5, 10] };
+const SOLO_SHOTS = { four: 30, three: 20 };       // 혼자 연습: 이만큼 치는 동안 몇 점?
+const SOLO_GIFT = { four: 5, three: 3 };          // 혼자 연습 꽃 선물 기준
+const IMG_DIR = 'assets/img/flowers/';
+
+/* ===== 저장 ===== */
+function load(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
+function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+let game = ['pocket', 'four', 'three'].includes(load('gukdanbi-pool-game', 'pocket')) ? load('gukdanbi-pool-game', 'pocket') : 'pocket';
+let vs = ['solo', 'cpu1', 'cpu2', 'two'].includes(load('gukdanbi-pool-vs', 'cpu1')) ? load('gukdanbi-pool-vs', 'cpu1') : 'cpu1';
+let hero = load('gukdanbi-pool-hero', 'boy') === 'girl' ? 'girl' : 'boy';
+let guide = Number(load('gukdanbi-pool-guide', 2)); if (![0, 1, 2].includes(guide)) guide = 2;
+const goalOf = g => { const v = Number(load('gukdanbi-pool-goal-' + g, GOALS[g] ? GOALS[g][1] : 0)); return GOALS[g] && GOALS[g].includes(v) ? v : (GOALS[g] ? GOALS[g][1] : 0); };
+
+/* ===== 효과음 ===== */
+let soundOn = load('gukdanbi-sound', 'off') === 'on', actx = null;
+const soundBtn = document.getElementById('soundBtn');
+function showSoundBtn() { soundBtn.textContent = soundOn ? '🔊' : '🔇'; soundBtn.classList.toggle('on', soundOn); }
+showSoundBtn();
+soundBtn.onclick = () => { soundOn = !soundOn; save('gukdanbi-sound', soundOn ? 'on' : 'off'); showSoundBtn(); soundBtn.blur(); if (soundOn) sfx('click', .6); };
+let lastClick = 0;
+function sfx(name, vol = 1) {
+  if (!soundOn) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const a = actx, t = a.currentTime;
+    if (name === 'click' || name === 'cue') {         // 공끼리 딱 / 큐로 딱
+      if (name === 'click' && t - lastClick < .02) return; lastClick = t;
+      const b = a.createBuffer(1, a.sampleRate * .05, a.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 6);
+      const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+      s.buffer = b; f.type = 'bandpass'; f.frequency.value = name === 'cue' ? 1800 : 3200; f.Q.value = 1.4;
+      g.gain.value = Math.min(1, .25 + vol * .9);
+      s.connect(f).connect(g).connect(a.destination); s.start(t); return;
+    }
+    if (name === 'rail') { const o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(70, t + .1); g.gain.setValueAtTime(.18 * Math.min(1, vol), t); g.gain.exponentialRampToValueAtTime(.001, t + .12); o.connect(g).connect(a.destination); o.start(t); o.stop(t + .13); return; }
+    if (name === 'pocket') { const o = a.createOscillator(), g = a.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(320, t); o.frequency.exponentialRampToValueAtTime(110, t + .25); g.gain.setValueAtTime(.25, t); g.gain.exponentialRampToValueAtTime(.001, t + .3); o.connect(g).connect(a.destination); o.start(t); o.stop(t + .32); return; }
+    const seq = { score: [[784, .08], [1047, .14]], big: [[523, .1], [659, .1], [784, .1], [1047, .1], [1319, .3]], foul: [[300, .15], [220, .25]], win: [[523, .12], [659, .12], [784, .12], [1047, .4]] }[name];
+    let tt = t;
+    seq.forEach(([fq, d]) => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = fq; g.gain.setValueAtTime(.13, tt); g.gain.exponentialRampToValueAtTime(.001, tt + d); o.connect(g).connect(a.destination); o.start(tt); o.stop(tt + d); tt += d; });
+  } catch (e) {}
+}
+
+/* ===== 그림 ===== */
+const HEROES = { boy: { name: '코스모스 소년', src: 'assets/img/etc/cosmos-boy.png' }, girl: { name: '제비꽃 소녀', src: 'assets/img/etc/violet-girl.png' } };
+Object.values(HEROES).forEach(h => { h.img = new Image(); h.img.src = h.src; });
+const HEART = new Image(); HEART.src = 'assets/img/etc/heart.png';
+
+/* ===== 공 움직임 (당점 포함) =====
+   v = 공이 실제로 움직이는 속도, u = 공의 앞뒤 회전이 바닥을 미는 속도(구르면 v와 같아짐),
+   w = 옆 회전(위에서 볼 때 시계 반대 방향 +). 미끄러지는 동안 마찰이 v를 u 쪽으로 끌어당김 → 밀어치기·끌어치기 */
+const POCKETS = [[-8, -8, 24], [TL / 2, -14, 20], [TL + 8, -8, 24], [-8, TS + 8, 24], [TL / 2, TS + 14, 20], [TL + 8, TS + 8, 24]];
+function stepWorld(W, dt, ev) {
+  const bs = W.balls;
+  for (const b of bs) {
+    if (b.out) continue;
+    // 마찰
+    const sx = b.vx - b.ux, sy = b.vy - b.uy, sl = Math.hypot(sx, sy);
+    if (sl > 1.5) {
+      const dv = SLIDE * dt;
+      if (sl <= 3.5 * dv) { b.vx = (2.5 * b.vx + b.ux) / 3.5; b.vy = (2.5 * b.vy + b.uy) / 3.5; b.ux = b.vx; b.uy = b.vy; }
+      else { const nx = sx / sl, ny = sy / sl; b.vx -= nx * dv; b.vy -= ny * dv; b.ux += nx * dv * 2.5; b.uy += ny * dv * 2.5; }
+    } else {
+      const sp = Math.hypot(b.vx, b.vy);
+      if (sp > 0) { const ns = Math.max(0, sp - ROLL * dt); b.vx *= ns / sp; b.vy *= ns / sp; }
+      b.ux = b.vx; b.uy = b.vy;
+    }
+    if (b.w) { const d = SPIN_DECAY * dt; b.w = Math.abs(b.w) <= d ? 0 : b.w - Math.sign(b.w) * d; }
+    b.x += b.vx * dt; b.y += b.vy * dt;
+    b.rx += b.ux * dt; b.ry += b.uy * dt;
+    // 구멍
+    if (W.pockets) {
+      for (const [px, py, pr] of POCKETS) if (Math.hypot(b.x - px, b.y - py) < pr) { b.out = true; b.vx = b.vy = 0; b.pk = [px, py]; ev.potted.push(b.id); break; }
+      if (b.out) continue;
+      const mouthX = b.y < 30 || b.y > TS - 30, mouthY = b.x < 30 || b.x > TL - 30 || Math.abs(b.x - TL / 2) < 24;
+      rail(b, mouthX, mouthY, ev);
+      if (b.x < -30 || b.x > TL + 30 || b.y < -30 || b.y > TS + 30) { b.out = true; b.vx = b.vy = 0; let best = POCKETS[0]; POCKETS.forEach(p => { if (Math.hypot(b.x - p[0], b.y - p[1]) < Math.hypot(b.x - best[0], b.y - best[1])) best = p; }); b.pk = [best[0], best[1]]; ev.potted.push(b.id); }
+    } else rail(b, false, false, ev);
+  }
+  // 공끼리
+  for (let i = 0; i < bs.length; i++) {
+    const a = bs[i]; if (a.out) continue;
+    for (let j = i + 1; j < bs.length; j++) {
+      const b = bs[j]; if (b.out) continue;
+      const dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy;
+      if (d2 >= 4 * R * R || d2 === 0) continue;
+      const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, rel = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+      const over = 2 * R - d; a.x -= nx * over / 2; a.y -= ny * over / 2; b.x += nx * over / 2; b.y += ny * over / 2;
+      if (rel <= 0) continue;
+      const jv = rel * (1 + E_BALL) / 2;
+      a.vx -= jv * nx; a.vy -= jv * ny; b.vx += jv * nx; b.vy += jv * ny;
+      ev.hits.push([a.id, b.id, rel]);
+    }
+  }
+}
+function rail(b, skipX, skipY, ev) {
+  const bump = (nx, ny) => {
+    const vn = b.vx * nx + b.vy * ny;                 // 바깥(벽) 쪽 속도
+    if (vn <= 0) return;
+    const sp = Math.abs(vn);
+    b.vx -= (1 + E_RAIL) * vn * nx; b.vy -= (1 + E_RAIL) * vn * ny;
+    const un = b.ux * nx + b.uy * ny; b.ux -= 1.6 * un * nx; b.uy -= 1.6 * un * ny;
+    // 옆 회전: 쿠션에서 각도가 꺾임
+    const tx = ny, ty = -nx, kick = Math.max(-sp * .9, Math.min(sp * .9, -SIDE_K * b.w));
+    b.vx += kick * tx; b.vy += kick * ty; b.w *= .55;
+    ev.rails.push([b.id, sp]);
+  };
+  if (!skipX) { if (b.x < R) { b.x = R; bump(-1, 0); } else if (b.x > TL - R) { b.x = TL - R; bump(1, 0); } }
+  if (!skipY) { if (b.y < R) { b.y = R; bump(0, -1); } else if (b.y > TS - R) { b.y = TS - R; bump(0, 1); } }
+}
+const moving = W => W.balls.some(b => !b.out && (Math.abs(b.vx) > 1.2 || Math.abs(b.vy) > 1.2));
+function strike(b, ang, pow, sa, sb) {
+  const V = VMIN + (VMAX - VMIN) * pow * pow, dx = Math.cos(ang), dy = Math.sin(ang);
+  b.vx = V * dx; b.vy = V * dy;
+  const roll = 1.7 * sb * V;                      // 위(+)면 밀어치기, 아래(−)면 끌어치기
+  b.ux = roll * dx; b.uy = roll * dy;
+  b.w = sa * V * .9;                              // 오른쪽(+)을 치면 위에서 볼 때 시계 반대 → 쿠션에서 오른쪽으로 꺾임
+}
+function cloneWorld(W) { return { pockets: W.pockets, balls: W.balls.map(b => ({ ...b })) }; }
+// 한 번 친 결과를 끝까지 계산 (안내선·컴퓨터가 씀)
+function simulate(W, cueId, ang, pow, sa, sb, maxT = 7, dt = 1 / 240, path) {
+  const S = cloneWorld(W), cue = S.balls.find(b => b.id === cueId);
+  strike(cue, ang, pow, sa, sb);
+  const res = { potted: [], order: [], railsBefore2: -1, rails: 0, hitsAll: [] };
+  let t = 0;
+  while (t < maxT) {
+    const ev = { potted: [], hits: [], rails: [] };
+    stepWorld(S, dt, ev);
+    ev.rails.forEach(([id]) => { if (id === cueId) res.rails++; if (path && id === cueId) path.rails.push([cue.x, cue.y]); });
+    ev.hits.forEach(([a, b]) => { const o = a === cueId ? b : b === cueId ? a : null; if (o !== null && !res.order.includes(o)) { res.order.push(o); if (res.order.length === 2) res.railsBefore2 = res.rails; } if (path && path.firstObj === undefined && o !== null) path.firstObj = o; });
+    res.potted.push(...ev.potted);
+    if (path) { path.cue.push([cue.x, cue.y, res.order.length, res.rails]); const fo = path.firstObj !== undefined ? S.balls.find(b => b.id === path.firstObj) : null; if (fo && !fo.out) path.obj.push([fo.x, fo.y]); }
+    t += dt;
+    if (!moving(S)) break;
+  }
+  res.world = S;
+  return res;
+}
+
+/* ===== 놀이 차리기 ===== */
+const POOL_COLORS = { 1: '#f5c518', 2: '#1f4fd1', 3: '#d42a2a', 4: '#6b2fa8', 5: '#f07c18', 6: '#1f8a3a', 7: '#8a1f1f', 8: '#111111', 9: '#f5c518' };
+let world, players, turn, shots, run, state = 'idle', aim = 0, power = .5, spinA = 0, spinB = 0, msg = { t: 0, txt: '', sub: '' }, fx = [], lastShot = null, cpuPlan = null, goal = 0, hopT = [0, 0], sadT = [0, 0];
+function ball(id, x, y, kind, color, num) { return { id, x, y, vx: 0, vy: 0, ux: 0, uy: 0, w: 0, rx: 0, ry: 0, out: false, kind, color, num }; }
+function setupGame() {
+  const balls = [];
+  if (game === 'pocket') {
+    balls.push(ball(0, 200, 200, 'cue', '#fffdf5'));
+    const dx = 2 * R * .866 + .4, order = [1, 2, 3, 4, 9, 5, 6, 7, 8], rows = [1, 2, 3, 2, 1];
+    let k = 0;
+    rows.forEach((n, i) => { for (let j = 0; j < n; j++) { const num = order[k++]; balls.push(ball(num, 600 + i * dx, 200 + (j - (n - 1) / 2) * (2 * R + .4), 'num', POOL_COLORS[num], num)); } });
+  } else if (game === 'four') {
+    balls.push(ball(0, 170, 250, 'cue', '#fffdf5'), ball(1, 170, 150, 'cue2', '#ffd23a'), ball(2, 600, 200, 'red', '#d8202a'), ball(3, 400, 200, 'red', '#d8202a'));
+  } else {
+    balls.push(ball(0, 200, 270, 'cue', '#fffdf5'), ball(1, 200, 200, 'cue2', '#ffd23a'), ball(2, 600, 200, 'red', '#d8202a'));
+  }
+  world = { pockets: game === 'pocket', balls };
+  const me = { name: '나', hero, score: 0, ball: 0 };
+  const other = hero === 'boy' ? 'girl' : 'boy';
+  players = vs === 'solo' ? [me] : [me, { name: vs === 'two' ? '친구' : '컴퓨터', hero: other, score: 0, ball: 1, cpu: vs.startsWith('cpu') }];
+  if (vs === 'two') me.name = '나';
+  turn = 0; shots = 0; run = 0; fx = []; goal = goalOf(game); lastShot = null;
+  aim = game === 'pocket' ? 0 : Math.atan2(200 - curBall().y, 600 - curBall().x);
+  power = game === 'pocket' ? .75 : .5; spinA = 0; spinB = 0; drawSpin();
+  say(game === 'pocket' ? '첫 샷! 세게 쳐서 공을 흩어 보세요' : `${players[0].name} 차례 · 흰 공`, '');
+  nextTurnState();
+}
+const curBall = () => world.balls.find(b => b.id === (game === 'pocket' ? 0 : players[turn].ball));
+function say(txt, sub = '', t = 2.4) { msg = { t, txt, sub }; }
+
+/* ===== 한 번 치기 ===== */
+let shotEv = null;
+function shoot() {
+  if (state !== 'aim' && state !== 'cpuAim') return;
+  const cue = curBall();
+  strike(cue, aim, power, spinA, spinB);
+  sfx('cue', power);
+  shotEv = { potted: [], order: [], rails: 0, railsBefore2: -1, cushionsShown: [] };
+  shots++; state = 'roll'; updateCtrl();
+}
+function updateRoll(dt) {
+  const steps = Math.ceil(dt / (1 / 240));
+  const cueId = curBall().id;
+  for (let s = 0; s < steps; s++) {
+    const ev = { potted: [], hits: [], rails: [] };
+    stepWorld(world, dt / steps, ev);
+    ev.hits.forEach(([a, b, rel]) => {
+      sfx('click', rel / 900);
+      const o = a === cueId ? b : b === cueId ? a : null;
+      if (o !== null && !shotEv.order.includes(o)) { shotEv.order.push(o); if (shotEv.order.length === 2) shotEv.railsBefore2 = shotEv.rails; }
+    });
+    ev.rails.forEach(([id, sp]) => {
+      sfx('rail', sp / 700);
+      if (id === cueId && game === 'three' && shotEv.order.length < 2) { shotEv.rails++; const b = world.balls.find(x => x.id === id); fx.push({ kind: 'cush', x: b.x, y: b.y, n: shotEv.rails, t: 1.2 }); }
+      else if (id === cueId) shotEv.rails++;
+    });
+    ev.potted.forEach(id => {
+      shotEv.potted.push(id); sfx('pocket');
+      const b = world.balls.find(x => x.id === id);
+      if (id !== 0) for (let k = 0; k < 3; k++) fx.push({ kind: 'heart', x: b.pk[0], y: b.pk[1], vx: (Math.random() - .5) * 60, vy: -90 - Math.random() * 60, t: 1.6 + k * .2, s: 1 });
+    });
+  }
+  if (!moving(world)) { world.balls.forEach(b => { b.vx = b.vy = b.ux = b.uy = 0; b.w = 0; }); endShot(); }
+}
+function endShot() {
+  const P = players[turn], ev = shotEv;
+  let scored = false, keep = false, foul = false, txt = '', sub = '';
+  if (game === 'pocket') {
+    const objs = ev.potted.filter(id => id !== 0), scratch = ev.potted.includes(0);
+    if (objs.length) { P.score += objs.length; scored = true; txt = `🎱 ${objs.length}개 쏙! +${objs.length}`; }
+    if (scratch) {
+      foul = true; txt = (txt ? txt + ' · ' : '') + '앗! 흰 공이 빠졌어요'; sub = '흰 공은 처음 자리로';
+      const c = world.balls.find(b => b.id === 0); c.out = false; c.pk = null; placeFree(c, 200, 200);
+    } else if (!objs.length) txt = ev.order.length ? '아깝다! 들어간 공이 없어요' : '공을 맞히지 못했어요';
+    keep = scored && !scratch;
+    if (world.balls.filter(b => b.id !== 0).every(b => b.out)) return finishGame();
+  } else {
+    const me = players[turn].ball, opp = 1 - me;
+    const reds = game === 'four' ? [2, 3] : null;
+    if (game === 'four') {
+      if (ev.order.includes(opp) && vs !== 'solo') { foul = true; P.score = Math.max(0, P.score - 1); txt = '앗! 상대 공을 맞혔어요 −1'; }
+      else if (ev.order.includes(opp) && vs === 'solo') { foul = true; P.score = Math.max(0, P.score - 1); txt = '앗! 노란 공을 맞혔어요 −1'; }
+      else if (reds.every(r => ev.order.includes(r))) { scored = true; P.score++; txt = '🌸 득점! 빨간 공 둘 다 +1'; }
+      else txt = ev.order.length ? '아깝다! 빨간 공 하나만 맞았어요' : '공을 맞히지 못했어요';
+    } else {
+      const others = [opp, 2];
+      if (others.every(o => ev.order.includes(o)) && ev.railsBefore2 >= 3) { scored = true; P.score++; txt = '🎉 쓰리쿠션! +1'; }
+      else if (others.every(o => ev.order.includes(o))) txt = `두 공은 맞혔는데 쿠션이 ${Math.max(0, ev.railsBefore2)}번뿐이에요`;
+      else txt = ev.order.length ? '아깝다! 공 하나만 맞았어요' : '공을 맞히지 못했어요';
+    }
+    keep = scored;
+  }
+  if (scored) {
+    run++; hopT[turn] = 1.2;
+    const cb = curBall();
+    if (game !== 'pocket') for (let k = 0; k < (game === 'three' ? 14 : 8); k++) fx.push({ kind: 'flower', x: cb.x + (Math.random() - .5) * 40, y: cb.y + (Math.random() - .5) * 40, vx: (Math.random() - .5) * 120, vy: (Math.random() - .5) * 120, t: 1.4, c: k % 2 ? '#ff8ac4' : '#a77bff', s: .6 + Math.random() * .6 });
+    if (game === 'three') { sfx('big'); fx.push({ kind: 'confetti', t: 2 }); } else sfx('score');
+    if (run >= 3) sub = `🔥 하이런 ${run}!`;
+  } else { run = 0; if (foul) { sfx('foul'); sadT[turn] = 1.2; } else sadT[turn] = .8; }
+  say(txt, sub, 2.6);
+  // 끝났나?
+  if (vs === 'solo' && game !== 'pocket' && shots >= SOLO_SHOTS[game]) return setTimeout(finishGame, 900);
+  if (vs !== 'solo' && game !== 'pocket' && P.score >= goal) return setTimeout(finishGame, 900);
+  if (!keep && players.length > 1) { turn = 1 - turn; run = 0; }
+  nextTurnState();
+}
+function placeFree(b, x, y) {
+  for (let k = 0; k < 40; k++) {
+    const tx = x + (k ? (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 6 : 0);
+    if (world.balls.every(o => o === b || o.out || Math.hypot(o.x - tx, o.y - y) > 2 * R + 1)) { b.x = tx; b.y = y; break; }
+  }
+  b.vx = b.vy = b.ux = b.uy = 0; b.w = 0;
+}
+function nextTurnState() {
+  const P = players[turn];
+  spinA = 0; spinB = 0; drawSpin();
+  if (P.cpu) { state = 'cpuThink'; cpuPlan = null; setTimeout(cpuThink, 500); }
+  else { state = 'aim'; if (players.length > 1) setTimeout(() => { if (state === 'aim') say(`${P.name} 차례`, game === 'pocket' ? '' : (P.ball === 0 ? '흰 공으로 쳐요' : '노란 공으로 쳐요'), 1.6); }, msg.t > 0 ? 1600 : 0); }
+  updateCtrl();
+}
+
+/* ===== 컴퓨터 ===== */
+function cpuThink() {
+  if (state !== 'cpuThink') return;
+  const P = players[turn], cue = curBall(), lvl = vs === 'cpu2' ? 2 : 1;
+  const cands = [];
+  if (game === 'pocket') {
+    world.balls.filter(b => b.id && !b.out).forEach(b => POCKETS.forEach(([px, py]) => {
+      const tx = px - b.x, ty = py - b.y, td = Math.hypot(tx, ty), gx = b.x - tx / td * 2 * R, gy = b.y - ty / td * 2 * R;
+      const a = Math.atan2(gy - cue.y, gx - cue.x);
+      [-.004, 0, .004].forEach(da => [.4, .6, .8].forEach(p => cands.push([a + da, p, 0, 0]))) ;
+    }));
+    for (let i = 0; i < 30; i++) cands.push([Math.random() * Math.PI * 2, .4 + Math.random() * .5, 0, 0]);
+  } else {
+    for (let i = 0; i < 520; i++) {
+      const sp = [[0, 0], [0, .6], [0, -.6], [.6, 0], [-.6, 0], [.5, .4], [-.5, .4]][i % 7];
+      cands.push([Math.random() * Math.PI * 2, game === 'three' ? .55 + Math.random() * .35 : .35 + Math.random() * .4, sp[0], sp[1]]);
+    }
+  }
+  const t0 = performance.now();
+  const scored = [];
+  let i = 0;
+  (function chunk() {
+    if (state !== 'cpuThink') return;
+    const end = performance.now() + 30;
+    while (i < cands.length && performance.now() < end) {
+      const [a, p, sa, sb] = cands[i++];
+      const r = simulate(world, cue.id, a, p, sa, sb, 7, 1 / 120);
+      let sc = 0;
+      if (game === 'pocket') { const objs = r.potted.filter(x => x !== 0).length; sc = objs * 100 - (r.potted.includes(0) ? 150 : 0) + (r.order.length ? 5 : -40); }
+      else {
+        const opp = 1 - P.ball;
+        if (game === 'four') sc = r.order.includes(opp) ? -80 : ([2, 3].every(x => r.order.includes(x)) ? 100 : r.order.length * 8);
+        else sc = ([opp, 2].every(x => r.order.includes(x)) ? (r.railsBefore2 >= 3 ? 100 : 20 + r.railsBefore2 * 5) : r.order.length * 6);
+      }
+      scored.push([sc, a, p, sa, sb]);
+    }
+    if (i < cands.length && performance.now() - t0 < 1500) return setTimeout(chunk, 0);
+    scored.sort((x, y) => y[0] - x[0]);
+    let pick = scored[0];
+    if (lvl === 1 && Math.random() < .45) pick = scored[Math.min(scored.length - 1, 3 + Math.floor(Math.random() * 12))];
+    const noise = lvl === 1 ? .03 : .008;
+    cpuPlan = { a: pick[1] + (Math.random() - .5) * 2 * noise, p: pick[2], sa: pick[3], sb: pick[4], t: 0, from: aim };
+    state = 'cpuAim';
+  })();
+}
+
+/* ===== 화면 크기와 당구대 배치 ===== */
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d'), stageEl = $('stage');
+let CW = 360, CH = 640, vert = true, S = .7, OX = 0, OY = 0, RAIL = 22, BAR = 58, scaleCss = 1;
+function resize() {
+  const ctrlH = document.querySelector('.ctrl').offsetHeight + 6;
+  const aw = Math.min(stageEl.clientWidth - 12, 1100), ah = stageEl.clientHeight - 12 - ctrlH;
+  vert = aw < ah * 1.15;
+  CW = Math.round(aw); CH = Math.round(Math.max(200, ah));
+  const longPx = vert ? CH - BAR - 2 * RAIL - 10 : CW - 2 * RAIL - 10, shortPx = vert ? CW - 2 * RAIL - 10 : CH - BAR - 2 * RAIL - 10;
+  S = Math.min(longPx / TL, shortPx / TS);
+  const tw = (vert ? TS : TL) * S, th = (vert ? TL : TS) * S;
+  OX = (CW - tw) / 2; OY = BAR + (CH - BAR - th) / 2;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.style.width = CW + 'px'; cv.style.height = CH + 'px';
+  cv.width = Math.round(CW * dpr); cv.height = Math.round(CH * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  feltCache = null;
+}
+// 당구대 좌표 → 화면 (폰 세로 화면이면 당구대를 세움: 처음 칠 쪽이 아래)
+const toS = (x, y) => vert ? [OX + y * S, OY + (TL - x) * S] : [OX + x * S, OY + y * S];
+const toT = (sx, sy) => vert ? [TL - (sy - OY) / S, (sx - OX) / S] : [(sx - OX) / S, (sy - OY) / S];
+const angS = a => vert ? Math.atan2(-Math.cos(a), Math.sin(a)) : a;
+
+/* ===== 그리기 ===== */
+let feltCache = null;
+function tableArt() {
+  const tw = (vert ? TS : TL) * S, th = (vert ? TL : TS) * S;
+  const c = document.createElement('canvas'), dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const ww = tw + 2 * RAIL + 16, hh = th + 2 * RAIL + 16;
+  c.width = ww * dpr; c.height = hh * dpr;
+  const g = c.getContext('2d'); g.scale(dpr, dpr); g.translate(RAIL + 8, RAIL + 8);
+  // 나무 테두리
+  const wg = g.createLinearGradient(-RAIL, -RAIL, tw + RAIL, th + RAIL); wg.addColorStop(0, '#7a4424'); wg.addColorStop(.5, '#a0603a'); wg.addColorStop(1, '#5e3218');
+  g.fillStyle = 'rgba(0,0,0,.35)'; rr(g, -RAIL - 4, -RAIL + 4, tw + 2 * RAIL + 8, th + 2 * RAIL + 6, 14); g.fill();
+  g.fillStyle = wg; rr(g, -RAIL - 6, -RAIL - 6, tw + 2 * RAIL + 12, th + 2 * RAIL + 12, 16); g.fill();
+  g.strokeStyle = 'rgba(255,220,170,.25)'; g.lineWidth = 1;
+  for (let k = 0; k < 14; k++) { g.beginPath(); const yy = -RAIL + k * (th + 2 * RAIL) / 14; g.moveTo(-RAIL - 4, yy); g.bezierCurveTo(tw * .3, yy + 4, tw * .6, yy - 4, tw + RAIL + 4, yy + 2); g.stroke(); }
+  // 천
+  const blue = game !== 'pocket';
+  const fg = g.createRadialGradient(tw / 2, th / 2, 10, tw / 2, th / 2, Math.max(tw, th) * .7);
+  fg.addColorStop(0, blue ? '#3a78d0' : '#2a9a5a'); fg.addColorStop(1, blue ? '#1f4f9a' : '#17663a');
+  // 쿠션(고무)
+  g.fillStyle = blue ? '#1d4a92' : '#146034'; g.fillRect(-RAIL * .45, -RAIL * .45, tw + RAIL * .9, th + RAIL * .9);
+  g.fillStyle = fg; g.fillRect(0, 0, tw, th);
+  // 천 결
+  g.globalAlpha = .06; for (let k = 0; k < 1400; k++) { g.fillStyle = Math.random() < .5 ? '#fff' : '#000'; g.fillRect(Math.random() * tw, Math.random() * th, 1, 1); } g.globalAlpha = 1;
+  g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 2; g.strokeRect(0, 0, tw, th);
+  // 자개 점(다이아몬드)
+  const dia = (x, y) => { g.save(); g.translate(x, y); g.rotate(Math.PI / 4); const dg = g.createLinearGradient(-3, -3, 3, 3); dg.addColorStop(0, '#fff'); dg.addColorStop(1, '#cfd8e0'); g.fillStyle = dg; g.fillRect(-2.6, -2.6, 5.2, 5.2); g.restore(); };
+  const longN = 8, shortN = 4, off = RAIL * .72 + 2;
+  for (let k = 1; k < longN; k++) { if (!blue && k === 4) continue; const p = k / longN; if (vert) { dia(-off, th * p); dia(tw + off, th * p); } else { dia(tw * p, -off); dia(tw * p, th + off); } }
+  for (let k = 1; k < shortN; k++) { const p = k / shortN; if (vert) { dia(tw * p, -off); dia(tw * p, th + off); } else { dia(-off, th * p); dia(tw + off, th * p); } }
+  // 머리 점·발 점
+  [[200, 200], [600, 200]].forEach(([x, y]) => { const [sx, sy] = vert ? [y * S, (TL - x) * S] : [x * S, y * S]; g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.arc(sx, sy, 2, 0, 7); g.fill(); });
+  // 구멍
+  if (!blue) POCKETS.forEach(([px, py, pr]) => {
+    const [sx, sy] = vert ? [py * S, (TL - px) * S] : [px * S, py * S];
+    g.fillStyle = '#2a1608'; g.beginPath(); g.arc(sx, sy, pr * S + 5, 0, 7); g.fill();
+    const pg = g.createRadialGradient(sx, sy, 1, sx, sy, pr * S + 2); pg.addColorStop(0, '#000'); pg.addColorStop(1, '#1a1a1a');
+    g.fillStyle = pg; g.beginPath(); g.arc(sx, sy, pr * S + 1, 0, 7); g.fill();
+  });
+  return { c, ww, hh };
+}
+function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+
+let T = 0, guideCache = null, guideKey = '';
+function draw() {
+  ctx.clearRect(0, 0, CW, CH);
+  // 선수 막대
+  drawPlayers();
+  if (!feltCache) feltCache = tableArt();
+  ctx.drawImage(feltCache.c, OX - RAIL - 8, OY - RAIL - 8, feltCache.ww, feltCache.hh);
+  // 안내선
+  if ((state === 'aim' || state === 'cpuAim') && guide > 0) drawGuide();
+  // 큐 (치기 전)
+  if (state === 'aim' || state === 'cpuAim') drawCue();
+  // 공 그림자 → 공
+  world.balls.forEach(b => { if (b.out) return; const [sx, sy] = toS(b.x, b.y); ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(sx + R * S * .35, sy + R * S * .45, R * S * 1.02, R * S * .9, 0, 0, 7); ctx.fill(); });
+  world.balls.forEach(b => { if (!b.out) drawBall(b); });
+  // 내 공 표시
+  if (state === 'aim' || state === 'cpuAim' || state === 'cpuThink') { const c = curBall(), [sx, sy] = toS(c.x, c.y); ctx.strokeStyle = `rgba(255,255,255,${.5 + .4 * Math.sin(T * 5)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx, sy, R * S + 5, 0, 7); ctx.stroke(); }
+  drawFx();
+  // 글씨
+  if (msg.t > 0) {
+    ctx.globalAlpha = Math.min(1, msg.t * 1.5); ctx.textAlign = 'center';
+    const y = OY + (CH - OY) * .42;
+    ctx.font = '900 22px "Apple SD Gothic Neo","Noto Sans KR",sans-serif'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.75)';
+    ctx.strokeText(msg.txt, CW / 2, y); ctx.fillStyle = '#fff'; ctx.fillText(msg.txt, CW / 2, y);
+    if (msg.sub) { ctx.font = '800 16px "Apple SD Gothic Neo","Noto Sans KR",sans-serif'; ctx.lineWidth = 4; ctx.strokeText(msg.sub, CW / 2, y + 26); ctx.fillStyle = '#ffd75e'; ctx.fillText(msg.sub, CW / 2, y + 26); }
+    ctx.globalAlpha = 1;
+  }
+  if (state === 'cpuThink') { ctx.font = '800 16px "Apple SD Gothic Neo",sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText(`🤔 ${players[turn].name}${players[turn].name === '나' ? '' : '가'} 생각 중…`, CW / 2, OY + 24); }
+}
+function drawPlayers() {
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; rr(ctx, 4, 2, CW - 8, BAR - 6, 12); ctx.fill();
+  const n = players.length;
+  players.forEach((P, i) => {
+    const x0 = n === 1 ? 8 : (i ? CW / 2 + 4 : 8), w = n === 1 ? CW - 16 : CW / 2 - 12, active = i === turn;
+    if (active && n > 1) { ctx.strokeStyle = '#ffd75e'; ctx.lineWidth = 2.5; rr(ctx, x0, 5, w, BAR - 12, 10); ctx.stroke(); }
+    const img = HEROES[P.hero].img, hop = hopT[i] > 0 ? -Math.abs(Math.sin(hopT[i] * 12)) * 8 : 0, tilt = sadT[i] > 0 ? -.2 : 0;
+    if (img.complete && img.naturalWidth) { const h = BAR - 12, wi = h * img.naturalWidth / img.naturalHeight; ctx.save(); ctx.translate(x0 + 6 + wi / 2, 6 + h / 2 + hop); ctx.rotate(tilt); ctx.drawImage(img, -wi / 2, -h / 2, wi, h); ctx.restore(); }
+    ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.font = '800 15px "Apple SD Gothic Neo",sans-serif';
+    const tx = x0 + 44;
+    let label = P.name;
+    if (game !== 'pocket') label += P.ball === 0 ? ' ⚪' : ' 🟡';
+    ctx.fillText(label, tx, 24);
+    ctx.font = '900 20px "Apple SD Gothic Neo",sans-serif'; ctx.fillStyle = '#ffd75e';
+    let sc = game === 'pocket' ? `${P.score}개` : `${P.score}점`;
+    if (n === 1) sc += game === 'pocket' ? `  · ${shots}번 쳤어요` : `  · ${shots}/${SOLO_SHOTS[game]}번`;
+    else if (game !== 'pocket') sc += ` / ${goal}`;
+    ctx.fillText(sc, tx, 46);
+    if (hopT[i] > 0) { heartIcon(x0 + w - 18, 22 + hop, 26); }
+  });
+}
+function drawBall(b) {
+  const [sx, sy] = toS(b.x, b.y), r = R * S;
+  ctx.save(); ctx.translate(sx, sy);
+  const g = ctx.createRadialGradient(-r * .35, -r * .4, r * .1, 0, 0, r);
+  const base = b.color;
+  g.addColorStop(0, '#ffffff'); g.addColorStop(.25, base); g.addColorStop(1, shade(base, -.45));
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
+  if (b.num) {
+    // 굴러가는 모습: 번호 자리가 공 위를 돎
+    let [rx, ry] = vert ? [b.ry, -b.rx] : [b.rx, b.ry];
+    const ax = Math.sin(rx / R), ay = Math.sin(ry / R), front = Math.cos(rx / R) * Math.cos(ry / R);
+    if (b.num === 9) { ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.clip(); ctx.fillStyle = '#fffdf2'; ctx.fillRect(-r, -r, 2 * r, r * .55); ctx.fillRect(-r, r * .45, 2 * r, r * .6); ctx.restore(); ctx.fillStyle = 'rgba(0,0,0,.15)'; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill(); ctx.fillStyle = g; }
+    if (front > -.2) {
+      const cx = ax * r * .55, cy = ay * r * .55;
+      ctx.fillStyle = '#fffdf2'; ctx.beginPath(); ctx.ellipse(cx, cy, r * .48 * (.6 + .4 * Math.abs(Math.cos(rx / R))), r * .48 * (.6 + .4 * Math.abs(Math.cos(ry / R))), 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#111'; ctx.font = `800 ${Math.round(r * .78)}px Arial,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(b.num, cx, cy + .5); ctx.textBaseline = 'alphabetic';
+    }
+  } else if (b.kind === 'cue' || b.kind === 'cue2' || b.kind === 'red') {
+    // 회전이 보이도록 작은 점
+    let [rx, ry] = vert ? [b.ry, -b.rx] : [b.rx, b.ry];
+    const front = Math.cos(rx / R) * Math.cos(ry / R);
+    if (front > 0 && b.kind === 'cue') { ctx.fillStyle = 'rgba(200,30,40,.7)'; ctx.beginPath(); ctx.arc(Math.sin(rx / R) * r * .6, Math.sin(ry / R) * r * .6, r * .16, 0, 7); ctx.fill(); }
+  }
+  ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.ellipse(-r * .38, -r * .42, r * .22, r * .14, -.6, 0, 7); ctx.fill();
+  ctx.restore();
+}
+function shade(hex, k) { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, f = c => Math.round(k < 0 ? c * (1 + k) : c + (255 - c) * k); return `rgb(${f(r)},${f(g)},${f(b)})`; }
+function drawCue() {
+  const c = curBall(), [sx, sy] = toS(c.x, c.y), a = angS(state === 'cpuAim' && cpuPlan ? cpuPlan.cur : aim);
+  const pull = 10 + (powerDrag || state === 'cpuAim' ? power * 46 : 8), len = Math.min(CW, CH) * .9;
+  ctx.save(); ctx.translate(sx, sy); ctx.rotate(a + Math.PI);
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(R * S + pull + 4, 4, len, 6);
+  const g = ctx.createLinearGradient(0, -4, 0, 4); g.addColorStop(0, '#f4d8a8'); g.addColorStop(.5, '#c8915a'); g.addColorStop(1, '#8a5a2a');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.moveTo(R * S + pull, -2.2); ctx.lineTo(R * S + pull + len, -4.5); ctx.lineTo(R * S + pull + len, 4.5); ctx.lineTo(R * S + pull, 2.2); ctx.fill();
+  ctx.fillStyle = '#2a1a10'; ctx.fillRect(R * S + pull + len * .62, -4, len * .38, 8);
+  ctx.fillStyle = '#fff'; ctx.fillRect(R * S + pull + 3, -2.3, 8, 4.6);
+  ctx.fillStyle = '#3a7bd5'; ctx.fillRect(R * S + pull, -2.2, 3, 4.4);
+  ctx.restore();
+}
+function drawGuide() {
+  const c = curBall(), a = state === 'cpuAim' && cpuPlan ? cpuPlan.cur : aim;
+  const key = [a.toFixed(4), power.toFixed(3), spinA.toFixed(2), spinB.toFixed(2), guide, world.balls.map(b => b.out ? 'o' : (b.x | 0) + ',' + (b.y | 0)).join(';')].join('|');
+  if (key !== guideKey) {
+    guideKey = key;
+    const path = { cue: [], obj: [], rails: [] };
+    simulate(world, c.id, a, power, spinA, spinB, 5, 1 / 240, path);
+    guideCache = path;
+  }
+  const P = guideCache;
+  // 짧게: 첫 공에 닿을 때까지 + 맞은 공 방향 조금
+  let cuePts = P.cue;
+  if (guide === 1) { const i = P.cue.findIndex(p => p[2] >= 1); cuePts = P.cue.slice(0, i < 0 ? Math.min(P.cue.length, 160) : i + 1); }
+  else {
+    const maxR = game === 'three' ? 4 : 2;
+    const i = P.cue.findIndex(p => p[3] > maxR || (game !== 'three' && p[2] >= 2));
+    cuePts = P.cue.slice(0, i < 0 ? P.cue.length : i + 1);
+  }
+  ctx.setLineDash([6, 6]); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,.85)';
+  ctx.beginPath(); cuePts.forEach((p, i) => { const [x, y] = toS(p[0], p[1]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke();
+  // 처음 맞는 자리에 유령 공
+  const hi = P.cue.findIndex(p => p[2] >= 1);
+  if (hi > 0) { const [x, y] = toS(P.cue[hi][0], P.cue[hi][1]); ctx.setLineDash([]); ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, R * S, 0, 7); ctx.stroke(); }
+  // 맞은 공이 갈 길
+  if (P.obj.length > 1) {
+    let op = P.obj; if (guide === 1) op = op.slice(0, 40);
+    ctx.setLineDash([3, 5]); ctx.strokeStyle = 'rgba(255,215,94,.95)'; ctx.lineWidth = 2;
+    ctx.beginPath(); op.forEach((p, i) => { const [x, y] = toS(p[0], p[1]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  // 3쿠션: 쿠션 번호
+  if (game === 'three' && guide === 2) {
+    let n = 0;
+    P.rails.forEach(([x, y]) => { n++; if (n > 4) return; const [sx, sy] = toS(x, y); ctx.fillStyle = 'rgba(255,215,94,.9)'; ctx.beginPath(); ctx.arc(sx, sy, 8, 0, 7); ctx.fill(); ctx.fillStyle = '#3a2a1e'; ctx.font = '900 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(n, sx, sy + 4); });
+  }
+}
+function heartIcon(x, y, w) { if (HEART.complete && HEART.naturalWidth) ctx.drawImage(HEART, x - w / 2, y - w * .71 / 2, w, w * .71); }
+function flower(x, y, s, c) { for (let p = 0; p < 8; p++) { const a = p * Math.PI / 4; ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x + Math.cos(a) * 5 * s, y + Math.sin(a) * 5 * s, 4.5 * s, 2.6 * s, a, 0, 7); ctx.fill(); } ctx.fillStyle = '#ffd34d'; ctx.beginPath(); ctx.arc(x, y, 2.6 * s, 0, 7); ctx.fill(); }
+function drawFx() {
+  fx.forEach(f => {
+    if (f.kind === 'heart') { const [sx, sy] = toS(f.x, f.y); ctx.globalAlpha = Math.min(1, f.t); heartIcon(sx + (f.ox || 0), sy + (f.oy || 0), 28 * f.s); ctx.globalAlpha = 1; }
+    else if (f.kind === 'flower') { const [sx, sy] = toS(f.x, f.y); ctx.globalAlpha = Math.min(1, f.t * 1.5); flower(sx, sy, f.s * (1.4 - f.t * .3), f.c); ctx.globalAlpha = 1; }
+    else if (f.kind === 'cush') { const [sx, sy] = toS(f.x, f.y); ctx.globalAlpha = Math.min(1, f.t * 1.5); ctx.fillStyle = '#ffd75e'; ctx.beginPath(); ctx.arc(sx, sy, 13, 0, 7); ctx.fill(); ctx.fillStyle = '#3a2a1e'; ctx.font = '900 15px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(f.n, sx, sy + 5); ctx.globalAlpha = 1; }
+    else if (f.kind === 'confetti') {
+      if (!f.p) f.p = [...Array(60)].map(() => [Math.random() * CW, -Math.random() * 100, 40 + Math.random() * 80, Math.random() * 6, ['#ff8ac4', '#a77bff', '#ffd75e', '#7fd69a', '#74c0fc'][Math.floor(Math.random() * 5)]]);
+      f.p.forEach(q => { q[1] += q[2] / 60; q[3] += .1; ctx.fillStyle = q[4]; ctx.save(); ctx.translate(q[0] + Math.sin(q[3]) * 8, q[1]); ctx.rotate(q[3]); ctx.fillRect(-3, -1.5, 6, 3); ctx.restore(); });
+      ctx.globalAlpha = Math.min(1, f.t); ctx.textAlign = 'center'; ctx.font = '900 30px "Apple SD Gothic Neo",sans-serif'; ctx.lineWidth = 6; ctx.strokeStyle = '#7a2a4a'; ctx.strokeText('🎉 쓰리쿠션!', CW / 2, OY + 70); ctx.fillStyle = '#fff'; ctx.fillText('🎉 쓰리쿠션!', CW / 2, OY + 70); ctx.globalAlpha = 1;
+    }
+  });
+}
+function updateFx(dt) {
+  fx.forEach(f => {
+    f.t -= dt;
+    if (f.kind === 'heart') { f.ox = (f.ox || 0) + f.vx * dt; f.oy = (f.oy || 0) + f.vy * dt; f.vy += 30 * dt; }
+    if (f.kind === 'flower') { const k = 1 / S; f.x += (vert ? -f.vy : f.vx) * dt * k * .3; f.y += (vert ? f.vx : f.vy) * dt * k * .3; f.vx *= .96; f.vy *= .96; }
+  });
+  fx = fx.filter(f => f.t > 0);
+}
+
+/* ===== 당점 고르기 ===== */
+const spinCv = $('spinCv'), sctx = spinCv.getContext('2d');
+function drawSpin() {
+  const c = 82, r = 70;
+  sctx.clearRect(0, 0, 164, 164);
+  const g = sctx.createRadialGradient(c - 22, c - 26, 6, c, c, r); g.addColorStop(0, '#ffffff'); g.addColorStop(.6, '#f4efe2'); g.addColorStop(1, '#bdb6a6');
+  sctx.fillStyle = g; sctx.beginPath(); sctx.arc(c, c, r, 0, 7); sctx.fill();
+  sctx.strokeStyle = 'rgba(0,0,0,.18)'; sctx.lineWidth = 2; sctx.beginPath(); sctx.moveTo(c - r, c); sctx.lineTo(c + r, c); sctx.moveTo(c, c - r); sctx.lineTo(c, c + r); sctx.stroke();
+  sctx.beginPath(); sctx.arc(c, c, r * .5, 0, 7); sctx.stroke();
+  const x = c + spinA * r * .8, y = c - spinB * r * .8;
+  sctx.fillStyle = '#d8202a'; sctx.beginPath(); sctx.arc(x, y, 13, 0, 7); sctx.fill();
+  sctx.strokeStyle = '#fff'; sctx.lineWidth = 3; sctx.stroke();
+  const v = spinB > .2 ? '밀어치기' : spinB < -.2 ? '끌어치기' : '', h = spinA > .2 ? '오른쪽 회전' : spinA < -.2 ? '왼쪽 회전' : '';
+  $('spinLab').textContent = '당점: ' + ([v, h].filter(Boolean).join(' + ') || '가운데');
+  guideKey = '';
+}
+function setSpin(e) {
+  const b = spinCv.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * 2 - 1, y = (e.clientY - b.top) / b.height * 2 - 1;
+  let a = x / .8 * 1.0, bb = -y / .8;
+  const m = Math.hypot(a, bb); if (m > 1) { a /= m; bb /= m; }
+  if (Math.hypot(a, bb) < .12) { a = 0; bb = 0; }
+  spinA = a; spinB = bb; drawSpin();
+}
+let spinDrag = false;
+spinCv.addEventListener('pointerdown', e => { if (state !== 'aim') return; spinDrag = true; spinCv.setPointerCapture(e.pointerId); setSpin(e); });
+spinCv.addEventListener('pointermove', e => { if (spinDrag) setSpin(e); });
+spinCv.addEventListener('pointerup', () => spinDrag = false);
+
+/* ===== 조준·힘 ===== */
+let aimDrag = false;
+cv.addEventListener('pointerdown', e => {
+  if (state !== 'aim') return;
+  aimDrag = true; cv.setPointerCapture(e.pointerId); aimAt(e);
+});
+cv.addEventListener('pointermove', e => { if (aimDrag) aimAt(e); });
+cv.addEventListener('pointerup', () => aimDrag = false);
+function aimAt(e) {
+  const b = cv.getBoundingClientRect(), [tx, ty] = toT(e.clientX - b.left, e.clientY - b.top), c = curBall();
+  if (Math.hypot(tx - c.x, ty - c.y) < R * 1.5) return;
+  aim = Math.atan2(ty - c.y, tx - c.x);
+}
+const powEl = $('power');
+let powerDrag = false;
+function setPow(e) { const b = powEl.getBoundingClientRect(); power = Math.max(0, Math.min(1, (e.clientX - b.left - 8) / (b.width - 16))); showPow(); }
+function showPow() { $('powFill').style.width = power * 100 + '%'; $('powLab').textContent = powerDrag ? `힘 ${Math.round(power * 100)}% — 놓으면 딱!` : `힘 ${Math.round(power * 100)}% · 오른쪽으로 끌었다 놓으면 딱!`; }
+powEl.addEventListener('pointerdown', e => { if (state !== 'aim') return; powerDrag = true; powEl.setPointerCapture(e.pointerId); setPow(e); });
+powEl.addEventListener('pointermove', e => { if (powerDrag) setPow(e); });
+powEl.addEventListener('pointerup', () => { if (!powerDrag) return; powerDrag = false; if (power < .03) { power = .5; showPow(); return; } showPow(); shoot(); });
+powEl.addEventListener('pointercancel', () => { powerDrag = false; showPow(); });
+let fineDir = 0, fineT = 0;
+[['aimL', -1], ['aimR', 1]].forEach(([id, d]) => {
+  const b = $(id);
+  b.addEventListener('pointerdown', e => { if (state !== 'aim') return; fineDir = d; fineT = 0; b.classList.add('down'); aim += (vert ? -1 : 1) * d * .0025; });
+  const up = () => { fineDir = 0; b.classList.remove('down'); };
+  b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up);
+});
+$('guideBtn').onclick = () => { guide = (guide + 2) % 3; save('gukdanbi-pool-guide', guide); showGuideBtn(); guideKey = ''; };
+const showGuideBtn = () => $('guideBtn').textContent = '안내선: ' + ['없음', '짧게', '길게'][guide];
+function updateCtrl() {
+  const on = state === 'aim';
+  powEl.classList.toggle('off', !on); ['aimL', 'aimR'].forEach(id => $(id).disabled = !on);
+  showPow();
+}
+document.addEventListener('keydown', e => {
+  if (!introDone) { if (e.key === 'Enter') endIntro(); return; }
+  if (!$('start').hidden) { if (e.key === 'Enter') startGame(); return; }
+  if (state !== 'aim') return;
+  if (e.key === 'ArrowLeft') { aim -= .004; e.preventDefault(); }
+  if (e.key === 'ArrowRight') { aim += .004; e.preventDefault(); }
+  if (e.key === 'ArrowUp') { power = Math.min(1, power + .05); showPow(); e.preventDefault(); }
+  if (e.key === 'ArrowDown') { power = Math.max(.05, power - .05); showPow(); e.preventDefault(); }
+  if (e.key === ' ') { e.preventDefault(); shoot(); }
+});
+
+/* ===== 고리 ===== */
+let running = false, last = 0;
+function loop(t) {
+  if (!running) return;
+  const dt = Math.min(.033, (t - last) / 1000 || 0); last = t; T += dt;
+  if (msg.t > 0) msg.t -= dt;
+  hopT = hopT.map(h => Math.max(0, h - dt)); sadT = sadT.map(h => Math.max(0, h - dt));
+  if (fineDir && state === 'aim') { fineT += dt; if (fineT > .35) aim += (vert ? -1 : 1) * fineDir * .02 * dt * (1 + fineT * 2); }
+  if (state === 'roll') updateRoll(dt);
+  if (state === 'cpuAim' && cpuPlan) {
+    cpuPlan.t += dt;
+    let d = cpuPlan.a - cpuPlan.from; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+    const k = Math.min(1, cpuPlan.t / .9); cpuPlan.cur = cpuPlan.from + d * (1 - Math.pow(1 - k, 3));
+    power = cpuPlan.p * Math.min(1, cpuPlan.t / 1.3); spinA = cpuPlan.sa; spinB = cpuPlan.sb;
+    if (cpuPlan.t > 1.7) { aim = cpuPlan.a; power = cpuPlan.p; drawSpin(); shoot(); }
+  }
+  updateFx(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+
+/* ===== 시작·끝 ===== */
+function startGame() {
+  ['start', 'done', 'paused'].forEach(id => $(id).hidden = true);
+  hopT = [0, 0]; sadT = [0, 0];
+  setupGame(); resize(); showGuideBtn();
+  running = true; last = performance.now(); requestAnimationFrame(loop);
+}
+function finishGame() {
+  state = 'over'; running = false;
+  const me = players[0], op = players[1];
+  let title, text, win = false;
+  if (vs === 'solo') {
+    if (game === 'pocket') { title = '🎱 공을 다 넣었어요!'; text = `<b>${shots}번</b> 만에 9개를 모두 넣었어요`; win = true; }
+    else { title = `${game === 'four' ? '🔴 4구' : '🔵 3쿠션'} 연습 끝`; text = `${SOLO_SHOTS[game]}번 쳐서 <b>${me.score}점</b>`; win = me.score >= SOLO_GIFT[game]; if (!win) text += `<br>${SOLO_GIFT[game]}점 넘으면 꽃 선물이 있어요`; }
+    const key = `gukdanbi-pool-best-${game}`, prev = Number(load(key, 0));
+    const better = game === 'pocket' ? (!prev || shots < prev) : me.score > prev;
+    if (better) { save(key, game === 'pocket' ? shots : me.score); text += '<br>🏆 새 최고 기록입니다!'; }
+    else if (prev) text += `<br>최고 기록 ${prev}${game === 'pocket' ? '번' : '점'}`;
+  } else {
+    win = me.score > op.score;
+    const draw = me.score === op.score;
+    title = draw ? '🤝 비겼어요!' : win ? '🎉 이겼어요!' : `${op.name}가 이겼어요`;
+    text = `${me.name} ${me.score}${game === 'pocket' ? '개' : '점'} : ${op.score}${game === 'pocket' ? '개' : '점'} ${op.name}`;
+    if (vs.startsWith('cpu')) { const k = `gukdanbi-pool-wins-${game}`, w = Number(load(k, 0)) + (win ? 1 : 0); save(k, w); text += `<br>컴퓨터를 이긴 판 ${w}번`; }
+    if (vs === 'two') win = true;
+  }
+  $('doneTitle').textContent = title; $('doneText').innerHTML = text;
+  $('pairA').src = HEROES[me.hero].src; $('pairB').src = HEROES[me.hero === 'boy' ? 'girl' : 'boy'].src;
+  if (win) {
+    const g = FLOWERS[Math.floor(Math.random() * FLOWERS.length)];
+    $('prizeImg').src = IMG_DIR + g.file; $('prizeImg').alt = g.name;
+    $('prizeName').textContent = '🎁 국단비님의 선물 · 🌸 ' + g.name;
+    $('prize').hidden = false; sfx('win');
+  } else $('prize').hidden = true;
+  $('done').hidden = false;
+}
+const HOWTO = {
+  pocket: '번호 공 9개를 구멍에 넣어요. 넣으면 한 번 더! 흰 공이 빠지면 차례가 넘어가요.',
+  four: '내 공(흰 공)으로 <b>빨간 공 두 개를 다</b> 맞히면 1점, 계속 쳐요. <b>노란 공(상대 공)</b>을 맞히면 −1점.',
+  three: '내 공이 다른 두 공을 맞히기 전에 <b>쿠션(벽)에 3번 이상</b> 닿으면 1점. 안내선에 쿠션 번호가 나와요.',
+};
+function showStart() {
+  running = false; state = 'idle';
+  document.querySelectorAll('#gameOpt button').forEach(b => b.classList.toggle('on', b.dataset.g === game));
+  document.querySelectorAll('#vsOpt button').forEach(b => b.classList.toggle('on', b.dataset.v === vs));
+  document.querySelectorAll('#heroOpt button').forEach(b => b.classList.toggle('on', b.dataset.h === hero));
+  const go = $('goalOpt'), gl = $('goalLbl');
+  if (game === 'pocket' || vs === 'solo') { go.innerHTML = ''; gl.style.display = 'none'; go.style.display = 'none'; }
+  else {
+    gl.style.display = ''; go.style.display = '';
+    go.innerHTML = GOALS[game].map(v => `<button data-n="${v}" class="${v === goalOf(game) ? 'on' : ''}">${v}점</button>`).join('');
+    go.querySelectorAll('button').forEach(b => b.onclick = () => { save('gukdanbi-pool-goal-' + game, b.dataset.n); showStart(); });
+  }
+  $('howto').innerHTML = HOWTO[game] + '<br>① 당구대를 손가락으로 누르면 그쪽을 겨눠요 (◀ ▶로 조금씩)<br>② 왼쪽 아래 흰 공 그림에서 <b>당점</b>을 찍어요<br>③ 힘 막대를 오른쪽으로 끌었다 놓으면 딱!';
+  const solo = vs === 'solo', best = Number(load(`gukdanbi-pool-best-${game}`, 0)), wins = Number(load(`gukdanbi-pool-wins-${game}`, 0));
+  $('record').textContent = solo ? (best ? `혼자 최고 기록 ${best}${game === 'pocket' ? '번' : '점'}` : (game === 'pocket' ? '9개를 몇 번 만에 넣을까요?' : `${SOLO_SHOTS[game]}번 쳐서 몇 점?`)) : (vs.startsWith('cpu') ? `컴퓨터를 이긴 판 ${wins}번` : '폰 하나로 번갈아 쳐요');
+  $('start').hidden = false;
+}
+document.querySelectorAll('#gameOpt button').forEach(b => b.onclick = () => { game = b.dataset.g; save('gukdanbi-pool-game', game); showStart(); });
+document.querySelectorAll('#vsOpt button').forEach(b => b.onclick = () => { vs = b.dataset.v; save('gukdanbi-pool-vs', vs); showStart(); });
+document.querySelectorAll('#heroOpt button').forEach(b => b.onclick = () => { hero = b.dataset.h; save('gukdanbi-pool-hero', hero); showStart(); });
+$('startBtn').onclick = startGame;
+$('againBtn').onclick = startGame;
+$('setBtn').onclick = () => { $('done').hidden = true; showStart(); };
+function pauseGame() { if (!running) return; running = false; $('paused').hidden = false; }
+$('pauseBtn').onclick = pauseGame;
+$('paused').onclick = e => { if (e.target.id === 'quitBtn') return; $('paused').hidden = true; running = true; last = performance.now(); requestAnimationFrame(loop); };
+$('quitBtn').onclick = () => { $('paused').hidden = true; showStart(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); });
+window.addEventListener('resize', () => { if (world) { resize(); guideKey = ''; } });
+
+const intro = $('intro');
+let introDone = false;
+function endIntro() {
+  if (introDone) return;
+  introDone = true; intro.classList.add('out');
+  setTimeout(() => { intro.hidden = true; showStart(); }, 450);
+}
+intro.onclick = endIntro;
+setTimeout(endIntro, 3500);
+drawSpin(); showGuideBtn();
+</script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
