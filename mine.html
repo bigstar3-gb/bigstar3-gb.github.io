@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>국단비 놀이터 | 지뢰 찾기</title>
+  <meta name="description" content="국단비 놀이터 — 옛날 컴퓨터에서 하던 그 지뢰 찾기. 숫자를 보고 지뢰를 피해 모든 칸을 열어요">
+  <link rel="icon" href="assets/img/etc/heart.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#3d2a23">
+  <link rel="apple-touch-icon" href="assets/img/app/apple-touch-icon.png">
+  <style>
+    :root{
+      --wood:#3d2a23; --wood-dark:#2b231f; --red:#c8102e; --accent:#f0a37b;
+      --muted:#e6dcd4; --line:rgba(255,255,255,.18); --green:#3f9b5a; --purple:#c9a4ff; --cream:#fffaf3;
+      --font:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+    }
+    *{margin:0;padding:0;box-sizing:border-box}
+    html,body{min-height:100%}
+    body{font-family:var(--font);background:var(--wood);color:#fff;display:flex;flex-direction:column;align-items:center;
+      -webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-touch-callout:none}
+    a{color:inherit;text-decoration:none}
+    button{font-family:var(--font);cursor:pointer}
+
+    /* 상단 띠 */
+    .top{width:100%;height:56px;flex:none;display:flex;align-items:center;justify-content:space-between;
+      padding:0 4vw;background:var(--wood-dark);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:4}
+    .top .home{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px}
+    .top .home img{height:26px}
+    .top h1{font-size:18px;font-weight:700;color:var(--accent)}
+    .sound{width:44px;height:38px;border-radius:10px;border:1px solid var(--line);background:none;color:#fff;font-size:20px}
+    .sound.on{border-color:var(--accent);background:rgba(240,163,123,.15)}
+
+    main{width:100%;max-width:560px;display:flex;flex-direction:column;padding:12px 4vw 24px;gap:10px}
+
+    /* 덮개 공통 (환영·시작·끝) */
+    .layer{position:fixed;inset:56px 0 0 0;z-index:5;background:var(--wood);display:flex;flex-direction:column;align-items:center;
+      justify-content:center;text-align:center;padding:20px 5vw;gap:14px;overflow-y:auto}
+    .layer[hidden]{display:none}
+    .layer h2{font-size:clamp(24px,6vw,32px);color:var(--accent)}
+    .layer p{font-size:18px;color:var(--muted);line-height:1.7;word-break:keep-all}
+    .big{padding:16px 40px;border-radius:40px;border:none;background:var(--red);color:#fff;font-size:21px;font-weight:800}
+    .ghost{padding:12px 28px;border-radius:40px;border:1.5px solid #fff;background:none;color:#fff;font-size:17px;font-weight:700}
+
+    /* 환영 장면 */
+    .intro{background:#1a1411;cursor:pointer}
+    .intro img{width:min(55vw,240px);animation:heartDrop 1.3s cubic-bezier(.3,0,.4,1) both;
+      -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 22%);mask-image:linear-gradient(to bottom,transparent 0,#000 22%)}
+    .intro .welcome{font-size:clamp(22px,5.5vw,30px);font-weight:800;line-height:1.5;color:#fff;opacity:0;animation:fadeUp .8s ease 1.2s forwards}
+    .intro .welcome b{color:var(--purple)}
+    .intro .skip{font-size:14px;color:var(--muted);opacity:0;animation:fadeUp .6s ease 1.8s forwards}
+    .intro.out{animation:fadeOut .5s ease forwards}
+    @keyframes heartDrop{0%{transform:translateY(-140%) rotate(-12deg);opacity:0}15%{opacity:1}60%{transform:translateY(0) rotate(0)}
+      75%{transform:translateY(-14%)}88%{transform:translateY(0)}94%{transform:translateY(-4%)}100%{transform:translateY(0)}}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+    @keyframes fadeOut{to{opacity:0}}
+
+    /* 시작 화면 */
+    .howto{background:var(--wood-dark);border:1px solid var(--line);border-radius:14px;padding:14px 18px;text-align:left;max-width:460px}
+    .howto p{font-size:17px}
+    .opts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+    .opts button{padding:10px 16px;border-radius:12px;border:1.5px solid var(--line);background:none;color:var(--muted);font-size:17px;font-weight:700;line-height:1.3}
+    .opts button small{display:block;font-size:13px;font-weight:600}
+    .opts button.on{background:var(--accent);border-color:var(--accent);color:var(--wood-dark)}
+    .record{font-size:16px;color:var(--muted)}
+
+    /* 끝 화면 */
+    .prize{width:min(70vw,300px);border-radius:14px;overflow:hidden;border:2px solid var(--purple);background:var(--wood-dark);animation:pop .6s ease}
+    .prize img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
+    .prize figcaption{font-size:18px;font-weight:800;padding:8px 6px;color:#fff}
+    .prize[hidden]{display:none}
+    .lose-img{width:min(70vw,300px);border-radius:14px;border:2px solid var(--red)}
+    .lose-img[hidden]{display:none}
+    .btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding-bottom:10px}
+    @keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.06)}100%{transform:scale(1)}}
+
+    /* ===== 옛날 지뢰 찾기 모양 ===== */
+    .win{background:#c0c0c0;border:3px solid;border-color:#fff #7b7b7b #7b7b7b #fff;padding:8px;display:flex;flex-direction:column;gap:8px}
+    .bar{display:flex;align-items:center;justify-content:space-between;border:3px solid;border-color:#7b7b7b #fff #fff #7b7b7b;padding:5px 8px}
+    .lcd{background:#000;color:#ff2020;font-family:"Courier New",monospace;font-weight:900;font-size:28px;line-height:1;
+      padding:3px 6px;min-width:64px;text-align:center;letter-spacing:1px;border:2px solid;border-color:#7b7b7b #fff #fff #7b7b7b}
+    .face{width:50px;height:50px;font-size:30px;line-height:1;background:#c0c0c0;border:3px solid;border-color:#fff #7b7b7b #7b7b7b #fff;
+      display:flex;align-items:center;justify-content:center;padding:0}
+    .face:active{border-color:#7b7b7b #fff #fff #7b7b7b}
+    .lives{font-size:18px;color:#222;font-weight:800;text-align:center;min-height:22px}
+    .scroll{width:100%;overflow:auto;-webkit-overflow-scrolling:touch;max-height:calc(100vh - 140px)}
+    .board{display:grid;width:100%;aspect-ratio:1/1;border:3px solid;border-color:#7b7b7b #fff #fff #7b7b7b;background:#7b7b7b;gap:0}
+    .cell{min-width:0;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;font-weight:900;cursor:pointer;line-height:1;
+      background:#c0c0c0;border:solid;border-color:#fff #7b7b7b #7b7b7b #fff;font-family:Arial,var(--font)}
+    .cell.open{border:none;box-shadow:inset 1px 1px 0 #7b7b7b;background:#c6c6c6;cursor:default}
+    .cell.boom{background:#ff2a2a}
+    .cell.press{border:none;box-shadow:inset 1px 1px 0 #7b7b7b;background:#bdbdbd}
+    .cell.hint{animation:hintBlink .9s ease 2}
+    @keyframes hintBlink{50%{background:#ffe36b}}
+    .n1{color:#0000ff}.n2{color:#008000}.n3{color:#ff0000}.n4{color:#000080}.n5{color:#800000}.n6{color:#008080}.n7{color:#000}.n8{color:#808080}
+
+    /* 열기·깃발 고르기 */
+    .tool{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .tool button{height:60px;border-radius:14px;border:2px solid var(--line);background:var(--wood-dark);color:var(--muted);font-size:20px;font-weight:800}
+    .tool button.on{background:var(--accent);border-color:var(--accent);color:var(--wood-dark)}
+    .tool #flagMode.on{background:#ffcf5c;border-color:#ffcf5c}
+    .msg{text-align:center;font-size:17px;font-weight:700;color:var(--accent);min-height:48px;line-height:1.4;word-break:keep-all}
+    .tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .tools button{height:50px;border-radius:12px;border:1.5px solid var(--line);background:none;color:#fff;font-size:16px;font-weight:700}
+    .tip{font-size:14px;color:var(--muted);text-align:center;line-height:1.6;word-break:keep-all}
+    @media (max-width:640px){ .top h1 .long{display:none} }
+  </style>
+</head>
+<body>
+
+<header class="top">
+  <a class="home" href="index.html#playground"><img src="assets/img/etc/heart.png" alt="">국단비</a>
+  <h1>💣 <span class="long">국단비 놀이터 · </span>지뢰 찾기</h1>
+  <button class="sound" id="soundBtn" aria-label="효과음 켜고 끄기">🔇</button>
+</header>
+
+<main>
+  <div class="win">
+    <div class="bar">
+      <div class="lcd" id="mineCnt" title="남은 지뢰">010</div>
+      <button class="face" id="face" aria-label="새 판">🙂</button>
+      <div class="lcd" id="time" title="걸린 시간(초)">000</div>
+    </div>
+    <div class="lives" id="lives"></div>
+    <div class="scroll" id="scroll"><div class="board" id="board"></div></div>
+  </div>
+  <div class="msg" id="msg">아무 칸이나 눌러 시작하세요<br>(처음 누른 칸은 절대 지뢰가 아니에요)</div>
+  <div class="tool">
+    <button id="openMode" class="on">⛏ 열기</button>
+    <button id="flagMode">🚩 깃발 꽂기</button>
+  </div>
+  <div class="tools">
+    <button id="hintBtn">💡 안전한 칸 알려 주기</button>
+    <button id="zoomBtn">🔍 크게 보기</button>
+    <button id="newBtn" style="grid-column:1/-1">🔄 새 판 · 단계 바꾸기</button>
+  </div>
+  <p class="tip">칸을 <b>길게 누르면</b> 깃발을 꽂거나 뺄 수 있어요 · 맥북은 <b>오른쪽 클릭</b><br>
+     숫자 칸을 누르면, 둘레 깃발 수가 맞을 때 나머지 칸을 한꺼번에 열어요</p>
+</main>
+
+<!-- 환영 장면 -->
+<div class="layer intro" id="intro">
+  <img src="assets/img/etc/heart.png" alt="국단비 하트">
+  <p class="welcome"><b>국단비 놀이터</b>에<br>오신 것을 환영합니다</p>
+  <span class="skip">화면을 누르면 바로 시작</span>
+</div>
+
+<!-- 시작 화면 -->
+<div class="layer" id="start" hidden>
+  <h2>💣 지뢰 찾기</h2>
+  <div class="howto">
+    <p>① 칸을 눌러 열어요. 처음 누른 칸은 <b>절대 지뢰가 아니에요</b>.<br>
+       ② 숫자는 <b>둘레 8칸</b>에 숨은 지뢰 수예요.<br>
+       ③ 지뢰라고 생각되는 칸에는 🚩 깃발을 꽂아 두세요.<br>
+       ④ 지뢰가 아닌 칸을 <b>모두 열면</b> 이겨요!</p>
+  </div>
+  <p>단계</p>
+  <div class="opts" id="lvOpt">
+    <button data-lv="1">초급<small>9×9 · 지뢰 10개</small></button>
+    <button data-lv="2">중급<small>16×16 · 지뢰 40개</small></button>
+    <button data-lv="3">고급<small>16×30 · 지뢰 99개</small></button>
+  </div>
+  <p>목숨</p>
+  <div class="opts" id="lifeOpt">
+    <button data-life="3">❤️❤️❤️ 넉넉하게<small>지뢰를 밟아도 두 번 더</small></button>
+    <button data-life="1">❤️ 옛날 그대로<small>밟으면 바로 끝</small></button>
+  </div>
+  <button class="big" id="startBtn">시작하기</button>
+  <p class="record" id="record"></p>
+</div>
+
+<!-- 잠깐 멈춤 -->
+<div class="layer" id="paused" hidden>
+  <h2>⏸ 잠깐 멈춤</h2>
+  <p>화면을 누르면 계속합니다</p>
+</div>
+
+<!-- 끝 화면 -->
+<div class="layer" id="done" hidden>
+  <h2 id="doneTitle"></h2>
+  <p id="doneText"></p>
+  <figure class="prize" id="prize"><img id="prizeImg" alt=""><figcaption id="prizeName"></figcaption></figure>
+  <img class="lose-img" id="loseImg" src="assets/img/etc/omok-lose.jpg" alt="깨달음은 한대 처맞아야 온다">
+  <div class="btns">
+    <button class="big" id="againBtn">한 판 더</button>
+    <button class="ghost" id="seeBtn">판 다시 보기</button>
+    <button class="ghost" id="setBtn">단계 바꾸기</button>
+    <a class="ghost" href="index.html#playground">놀이터로</a>
+  </div>
+</div>
+
+<script src="assets/js/flowers.js"></script>
+<script>
+/* ===== 설정 (주인님이 고치기 쉬운 곳) ===== */
+const LEVELS = {                 // 단계: 가로·세로 칸 수, 지뢰 수
+  1: { r: 9,  c: 9,  mines: 10, name: '초급' },
+  2: { r: 16, c: 16, mines: 40, name: '중급' },
+  3: { r: 16, c: 30, mines: 99, name: '고급' },   // 폰 세로 화면에서는 30×16을 세워서 16칸×30줄로
+};
+const ZOOMS = [1, 1.5, 2];       // 🔍 크게 보기 단계 (1 = 화면 너비에 맞춤)
+const LONG_MS = 450;             // 이만큼(1000 = 1초) 길게 누르면 깃발
+const IMG_DIR = 'assets/img/flowers/';
+
+/* ===== 저장 (이 기기 브라우저에만) ===== */
+function load(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
+function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+let lv = Number(load('gukdanbi-mine-level', 1)); if (!LEVELS[lv]) lv = 1;
+let lifeMax = Number(load('gukdanbi-mine-life', 3)) === 1 ? 1 : 3;
+const bestKey = () => `gukdanbi-mine-best-${lv}-${lifeMax}`;
+const winsKey = () => `gukdanbi-mine-wins-${lv}`;
+
+/* ===== 효과음 ===== */
+let soundOn = load('gukdanbi-sound', 'off') === 'on', actx = null;
+const soundBtn = document.getElementById('soundBtn');
+function showSoundBtn() { soundBtn.textContent = soundOn ? '🔊' : '🔇'; soundBtn.classList.toggle('on', soundOn); }
+showSoundBtn();
+soundBtn.onclick = () => { soundOn = !soundOn; save('gukdanbi-sound', soundOn ? 'on' : 'off'); showSoundBtn(); soundBtn.blur(); if (soundOn) beep('tick'); };
+const SOUNDS = {
+  tick:  [[700, .04]],
+  wide:  [[523, .05], [659, .05], [784, .07]],
+  flag:  [[990, .05], [1320, .05]],
+  unflag:[[660, .05]],
+  boom:  [[140, .12, 'sawtooth'], [90, .3, 'sawtooth']],
+  win:   [[523, .12], [659, .12], [784, .12], [1047, .35]],
+};
+function beep(name) {
+  if (!soundOn) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    let t = actx.currentTime;
+    SOUNDS[name].forEach(([f, d, type]) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+      o.connect(g).connect(actx.destination); o.start(t); o.stop(t + d); t += d;
+    });
+  } catch (e) {}
+}
+
+/* ===== 화면 요소 ===== */
+const $ = id => document.getElementById(id);
+const boardEl = $('board'), scrollEl = $('scroll');
+const lcd = v => (v < 0 ? '-' + String(-v).padStart(2, '0') : String(Math.min(v, 999)).padStart(3, '0'));
+const fmt = s => Math.floor(s / 60) + '분 ' + (s % 60) + '초';
+
+/* ===== 게임 상태 ===== */
+let R = 9, C = 9, M = 10, zoom = 0, cells = [];   // cells[i] = { mine, open, flag, num, el }
+let started = false, playing = false, lives = 3, flagMode = false, hints = 0, booms = 0;
+let elapsed = 0, startAt = 0, tick = null;
+const sec = () => Math.floor((elapsed + (startAt ? Date.now() - startAt : 0)) / 1000);
+function runClock() { if (startAt || !playing) return; startAt = Date.now(); tick = setInterval(() => $('time').textContent = lcd(sec()), 250); }
+function stopClock() { if (startAt) { elapsed += Date.now() - startAt; startAt = 0; } clearInterval(tick); }
+
+function around(i) {
+  const r = Math.floor(i / C), c = i % C, out = [];
+  for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+    if (!dr && !dc) continue;
+    const y = r + dr, x = c + dc;
+    if (y >= 0 && y < R && x >= 0 && x < C) out.push(y * C + x);
+  }
+  return out;
+}
+
+function newGame() {
+  $('start').hidden = true; $('done').hidden = true;
+  stopClock(); elapsed = 0; startAt = 0;
+  ({ r: R, c: C, mines: M } = LEVELS[lv]);
+  // 고급(30×16): 화면이 세로로 길면(폰) 판을 세워서 16칸 × 30줄
+  if (C > 16 && window.innerWidth < window.innerHeight) [R, C] = [C, R];
+  cells = [...Array(R * C)].map(() => ({ mine: false, open: false, flag: false, num: 0 }));
+  zoom = Number(load('gukdanbi-mine-zoom-' + lv, 0)) || 0; if (!ZOOMS[zoom]) zoom = 0;
+  started = false; playing = true; lives = lifeMax; hints = 0; booms = 0;
+  setFlagMode(false);
+  $('face').textContent = '🙂';
+  $('time').textContent = lcd(0);
+  $('msg').innerHTML = '아무 칸이나 눌러 시작하세요<br>(처음 누른 칸은 절대 지뢰가 아니에요)';
+  drawBoard(); update();
+}
+
+/* 첫 칸을 누른 뒤에 지뢰를 묻음 — 누른 칸과 그 둘레는 비워 둠 */
+function plant(first) {
+  const safe = new Set([first, ...around(first)]);
+  let pool = [...Array(R * C).keys()].filter(i => !safe.has(i));
+  if (pool.length < M) pool = [...Array(R * C).keys()].filter(i => i !== first);
+  for (let k = 0; k < M; k++) {
+    const j = k + Math.floor(Math.random() * (pool.length - k));
+    [pool[k], pool[j]] = [pool[j], pool[k]];
+    cells[pool[k]].mine = true;
+  }
+  cells.forEach((c, i) => c.num = around(i).filter(j => cells[j].mine).length);
+  started = true; runClock();
+}
+
+function drawBoard() {
+  // 판이 넓으면(맥북 고급) 화면을 넓게 씀
+  document.querySelector('main').style.maxWidth = C > R ? '1000px' : (C >= 16 ? '640px' : '560px');
+  const fit = scrollEl.clientWidth || 340;
+  boardEl.style.width = Math.round(fit * ZOOMS[zoom]) + 'px';
+  boardEl.style.aspectRatio = C + ' / ' + R;
+  boardEl.style.gridTemplateColumns = `repeat(${C}, 1fr)`;
+  boardEl.style.gridTemplateRows = `repeat(${R}, 1fr)`;
+  boardEl.innerHTML = '';
+  const cs = fit * ZOOMS[zoom] / C;
+  $('zoomBtn').textContent = zoom ? `🔍 크게 보기 ${ZOOMS[zoom]}배` : '🔍 크게 보기';
+  cells.forEach((c, i) => {
+    const el = document.createElement('div');
+    el.className = 'cell';
+    el.style.fontSize = Math.round(cs * 0.6) + 'px';
+    el.style.borderWidth = Math.max(2, Math.round(cs * 0.08)) + 'px';
+    bindPress(el, i);
+    c.el = el; boardEl.appendChild(el);
+  });
+  paintAll();
+}
+function paint(i) {
+  const c = cells[i], el = c.el;
+  el.className = 'cell';
+  el.textContent = '';
+  if (c.open) {
+    el.classList.add('open');
+    if (c.mine) { el.textContent = '💣'; if (c.boom) el.classList.add('boom'); }
+    else if (c.num) { el.textContent = c.num; el.classList.add('n' + c.num); }
+  } else if (c.flag) {
+    el.textContent = c.wrongFlag ? '❌' : '🚩';
+  } else if (c.show) {
+    el.textContent = '💣';
+  }
+}
+function paintAll() { cells.forEach((_, i) => paint(i)); }
+function update() {
+  const flags = cells.filter(c => c.flag || (c.open && c.mine)).length;
+  $('mineCnt').textContent = lcd(M - flags);
+  $('lives').textContent = lifeMax > 1 ? '목숨 ' + '❤️'.repeat(lives) + '🤍'.repeat(lifeMax - lives) : '목숨 ❤️ (옛날 그대로)';
+}
+
+/* ===== 누르기: 짧게 = 지금 고른 일(열기/깃발), 길게 = 깃발 ===== */
+function bindPress(el, i) {
+  let timer = null, longDone = false, downAt = null;
+  el.addEventListener('contextmenu', e => { e.preventDefault(); });
+  el.addEventListener('pointerdown', e => {
+    if (!playing) return;
+    if (e.button === 2) { toggleFlag(i); longDone = true; return; }   // 맥북 오른쪽 클릭
+    longDone = false; downAt = [e.clientX, e.clientY];
+    if (!cells[i].open && !cells[i].flag && !flagMode) el.classList.add('press');
+    if (!flagMode || cells[i].open) $('face').textContent = '😮';
+    timer = setTimeout(() => {
+      timer = null; longDone = true; el.classList.remove('press');
+      $('face').textContent = '🙂';
+      if (!cells[i].open) { toggleFlag(i); try { navigator.vibrate && navigator.vibrate(30); } catch (er) {} }
+    }, LONG_MS);
+  });
+  const cancel = () => { clearTimeout(timer); timer = null; el.classList.remove('press'); if (playing) $('face').textContent = '🙂'; };
+  el.addEventListener('pointermove', e => {
+    if (timer && downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 14) { cancel(); longDone = true; }
+  });
+  el.addEventListener('pointerleave', () => { if (timer) { cancel(); longDone = true; } });
+  el.addEventListener('pointercancel', () => { cancel(); longDone = true; });
+  el.addEventListener('pointerup', e => {
+    if (!playing) return;
+    const wasLong = longDone;
+    cancel();
+    if (wasLong || e.button === 2) return;
+    tap(i);
+  });
+}
+
+function tap(i) {
+  const c = cells[i];
+  if (c.open) { if (c.num) chord(i); return; }
+  if (flagMode) { toggleFlag(i); return; }
+  if (c.flag) { say('🚩 깃발이 꽂힌 칸이에요. 열려면 먼저 깃발을 빼세요 (길게 누르기)'); return; }
+  openCell(i);
+}
+
+function toggleFlag(i) {
+  const c = cells[i];
+  if (c.open || !playing) return;
+  c.flag = !c.flag;
+  beep(c.flag ? 'flag' : 'unflag');
+  paint(i); update();
+  say(c.flag ? '🚩 깃발을 꽂았어요' : '깃발을 뺐어요');
+}
+
+function openCell(i) {
+  if (!started) plant(i);
+  const c = cells[i];
+  if (c.mine) return stepOnMine(i);
+  const opened = flood(i);
+  beep(opened > 1 ? 'wide' : 'tick');
+  say(opened > 1 ? `와! ${opened}칸이 한꺼번에 열렸어요` : (c.num ? `둘레 8칸에 지뢰가 ${c.num}개 있어요` : ''));
+  checkWin();
+}
+
+/* 빈칸(0)이면 둘레를 줄줄이 엶 */
+function flood(i) {
+  const st = [i]; let cnt = 0;
+  while (st.length) {
+    const k = st.pop(), c = cells[k];
+    if (c.open || c.flag || c.mine) continue;
+    c.open = true; cnt++; paint(k);
+    if (!c.num) around(k).forEach(j => { if (!cells[j].open) st.push(j); });
+  }
+  update();
+  return cnt;
+}
+
+/* 숫자 칸 누름: 둘레 깃발 수 = 숫자면 나머지를 한꺼번에 엶 */
+function chord(i) {
+  const ar = around(i), flags = ar.filter(j => cells[j].flag || (cells[j].open && cells[j].mine)).length;
+  const closed = ar.filter(j => !cells[j].open && !cells[j].flag);
+  if (!closed.length) return;
+  if (flags !== cells[i].num) {
+    say(`이 칸은 ${cells[i].num}이에요. 둘레에 깃발이 ${cells[i].num}개 꽂혀야 한꺼번에 열려요 (지금 ${flags}개)`);
+    closed.forEach(j => { cells[j].el.classList.add('press'); setTimeout(() => cells[j].el && cells[j].el.classList.remove('press'), 250); });
+    return;
+  }
+  const mine = closed.find(j => cells[j].mine);
+  if (mine !== undefined) return stepOnMine(mine);
+  let cnt = 0; closed.forEach(j => cnt += flood(j));
+  beep(cnt > 1 ? 'wide' : 'tick');
+  say(`둘레 ${cnt}칸을 한꺼번에 열었어요`);
+  checkWin();
+}
+
+function stepOnMine(i) {
+  const c = cells[i];
+  c.open = true; c.boom = true; c.flag = false; booms++;
+  beep('boom'); try { navigator.vibrate && navigator.vibrate([60, 40, 120]); } catch (e) {}
+  paint(i);
+  lives--; update();
+  if (lives > 0) {
+    say(`💥 펑! 지뢰를 밟았어요. 목숨이 ${lives}개 남았어요 — 이 지뢰는 표시해 둘게요`);
+    $('face').textContent = '😣';
+    setTimeout(() => { if (playing) $('face').textContent = '🙂'; }, 900);
+    checkWin();
+    return;
+  }
+  lose();
+}
+
+function checkWin() {
+  if (cells.every(c => c.mine || c.open)) win();
+}
+
+/* ===== 끝 ===== */
+function win() {
+  stopClock(); playing = false;
+  cells.forEach((c, i) => { if (c.mine && !c.open) { c.flag = true; paint(i); } });
+  update();
+  $('face').textContent = '😎';
+  const t = sec(), clean = booms === 0 && hints === 0;
+  const prev = Number(load(bestKey(), 0)), better = !prev || t < prev;
+  if (better) save(bestKey(), t);
+  save(winsKey(), Number(load(winsKey(), 0)) + 1);
+  $('doneTitle').textContent = '🎉 지뢰를 모두 피했어요!';
+  $('doneText').innerHTML = `${LEVELS[lv].name} · 목숨 ${lifeMax}개<br><b>${fmt(t)}</b>`
+    + ` · 밟은 지뢰 ${booms}개 · 💡 ${hints}번<br>`
+    + (clean ? '👏 한 번도 안 밟고 깨끗하게 이겼어요!<br>' : '')
+    + (better ? (prev ? '🏆 새 최고 기록입니다!' : '첫 기록이 저장되었습니다.') : `최고 기록 ${fmt(prev)}`);
+  const g = FLOWERS[Math.floor(Math.random() * FLOWERS.length)];
+  $('prizeImg').src = IMG_DIR + g.file; $('prizeImg').alt = g.name;
+  $('prizeName').textContent = '🎁 국단비님의 선물 · 🌸 ' + g.name;
+  $('prize').hidden = false; $('loseImg').hidden = true;
+  say('🎉 이겼어요!');
+  setTimeout(() => { $('done').hidden = false; beep('win'); }, 900);
+}
+function lose() {
+  stopClock(); playing = false;
+  $('face').textContent = '😵';
+  cells.forEach((c, i) => {
+    if (c.mine && !c.open && !c.flag) c.show = true;
+    if (c.flag && !c.mine) c.wrongFlag = true;
+    paint(i);
+  });
+  const left = cells.filter(c => !c.mine && !c.open).length, wrongF = cells.some(c => c.wrongFlag);
+  $('doneTitle').textContent = '💥 펑! 지뢰를 밟았어요';
+  $('doneText').innerHTML = `${LEVELS[lv].name} · ${fmt(sec())}<br>열지 못한 칸 <b>${left}칸</b> — 조금만 더 했으면!` + (wrongF ? '<br>❌ 표시는 잘못 꽂은 깃발이에요' : '');
+  $('prize').hidden = true; $('loseImg').hidden = false;
+  say('💥 펑! 😵 — 😊 얼굴을 누르면 새 판');
+  setTimeout(() => { $('done').hidden = false; }, 1400);
+}
+function say(t) { $('msg').textContent = t; }
+
+/* ===== 버튼 ===== */
+function setFlagMode(on) {
+  flagMode = on;
+  $('openMode').classList.toggle('on', !on); $('flagMode').classList.toggle('on', on);
+}
+$('openMode').onclick = () => { setFlagMode(false); say('⛏ 누르는 칸을 열어요'); };
+$('flagMode').onclick = () => { setFlagMode(true); say('🚩 누르는 칸에 깃발을 꽂거나 빼요'); };
+$('face').onclick = () => { if (!$('done').hidden) return; if (playing && started && !window.confirm('지금 판을 그만두고 새 판을 시작할까요?')) return; newGame(); };
+$('newBtn').onclick = () => { if (playing && started && !window.confirm('지금 판을 그만두고 단계를 바꿀까요?')) return; showStart(); };
+$('hintBtn').onclick = () => {
+  if (!playing) return;
+  if (!started) { const mid = Math.floor(R / 2) * C + Math.floor(C / 2); hints++; openCell(mid); flash(mid); say('💡 가운데 칸을 열어 드렸어요'); return; }
+  // 열린 칸 바로 옆의 안전한 칸부터, 없으면 아무 안전한 칸
+  const safe = cells.map((c, i) => i).filter(i => !cells[i].mine && !cells[i].open && !cells[i].flag);
+  const near = safe.filter(i => around(i).some(j => cells[j].open && !cells[j].mine));
+  const pick = (near.length ? near : safe);
+  if (!pick.length) { say('💡 깃발을 잘못 꽂은 칸이 있는지 살펴보세요'); return; }
+  const i = pick[Math.floor(Math.random() * pick.length)];
+  hints++; flood(i); flash(i); beep('tick');
+  say('💡 반짝이는 칸은 안전해서 열어 드렸어요');
+  checkWin();
+};
+function flash(i) { const el = cells[i].el; el.classList.remove('hint'); void el.offsetWidth; el.classList.add('hint'); }
+$('zoomBtn').onclick = () => {
+  zoom = (zoom + 1) % ZOOMS.length; save('gukdanbi-mine-zoom-' + lv, zoom);
+  drawBoard();
+  say(zoom ? `🔍 판을 ${ZOOMS[zoom]}배로 키웠어요. 손가락으로 판을 밀어 옮겨 보세요` : '🔍 판을 화면에 맞췄어요');
+};
+$('againBtn').onclick = newGame;
+$('seeBtn').onclick = () => { $('done').hidden = true; say('판을 다 보셨으면 😊 얼굴을 눌러 새 판'); };
+$('setBtn').onclick = () => { $('done').hidden = true; showStart(); };
+
+/* ===== 시작 화면 ===== */
+function showStart() {
+  stopClock(); playing = false;
+  document.querySelectorAll('#lvOpt button').forEach(b => b.classList.toggle('on', Number(b.dataset.lv) === lv));
+  document.querySelectorAll('#lifeOpt button').forEach(b => b.classList.toggle('on', Number(b.dataset.life) === lifeMax));
+  const b = Number(load(bestKey(), 0)), w = Number(load(winsKey(), 0));
+  $('record').textContent = b ? `${LEVELS[lv].name} · 목숨 ${lifeMax}개 최고 기록 ${fmt(b)} · 이긴 판 ${w}번` : '처음이시면 초급 · 목숨 넉넉하게부터 해 보세요';
+  $('start').hidden = false;
+}
+document.querySelectorAll('#lvOpt button').forEach(b => b.onclick = () => { lv = Number(b.dataset.lv); save('gukdanbi-mine-level', lv); showStart(); });
+document.querySelectorAll('#lifeOpt button').forEach(b => b.onclick = () => { lifeMax = Number(b.dataset.life); save('gukdanbi-mine-life', lifeMax); showStart(); });
+$('startBtn').onclick = newGame;
+
+/* 다른 앱으로 넘어가면 자동 멈춤 */
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && playing && startAt) { stopClock(); $('paused').hidden = false; }
+});
+$('paused').onclick = () => { $('paused').hidden = true; runClock(); };
+window.addEventListener('resize', () => { if (cells.length) drawBoard(); });
+
+/* ===== 환영 장면 ===== */
+const intro = $('intro');
+let introDone = false;
+function endIntro() {
+  if (introDone) return;
+  introDone = true; intro.classList.add('out');
+  setTimeout(() => { intro.hidden = true; showStart(); }, 450);
+}
+intro.onclick = endIntro;
+setTimeout(endIntro, 3500);
+document.addEventListener('keydown', e => {
+  if (!introDone) { if (e.key === 'Enter' || e.key === ' ') endIntro(); return; }
+  if (!$('start').hidden) { if (e.key === 'Enter') $('startBtn').click(); return; }
+  if (!$('done').hidden) { if (e.key === 'Enter') $('againBtn').click(); return; }
+  if (e.key === 'f' || e.key === 'F') setFlagMode(!flagMode);
+});
+</script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
