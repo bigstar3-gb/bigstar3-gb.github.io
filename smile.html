@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>국단비 놀이터 | AI 웃음 꽃밭</title>
+  <meta name="description" content="국단비 놀이터 — 폰 카메라로 AI가 웃는 얼굴을 알아봐요. 웃으면 꽃이 피고, 윙크로 나비를 잡고, 입을 벌려 하트를 먹어요">
+  <link rel="icon" href="assets/img/etc/heart.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#3d2a23">
+  <link rel="apple-touch-icon" href="assets/img/app/apple-touch-icon.png">
+  <style>
+    :root{
+      --wood:#3d2a23; --wood-dark:#2b231f; --red:#c8102e; --accent:#f0a37b;
+      --muted:#e6dcd4; --line:rgba(255,255,255,.18); --green:#3f9b5a; --purple:#c9a4ff; --cream:#fffaf3;
+      --font:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+    }
+    *{margin:0;padding:0;box-sizing:border-box}
+    html,body{height:100%;overflow:hidden}
+    body{font-family:var(--font);background:var(--wood);color:#fff;display:flex;flex-direction:column;align-items:center;
+      -webkit-user-select:none;user-select:none;touch-action:none;-webkit-touch-callout:none}
+    a{color:inherit;text-decoration:none}
+    button{font-family:var(--font);cursor:pointer}
+    .top{width:100%;height:56px;flex:none;display:flex;align-items:center;justify-content:space-between;
+      padding:0 4vw;background:var(--wood-dark);border-bottom:1px solid var(--line);z-index:4}
+    .top .home{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px}
+    .top .home img{height:26px}
+    .top h1{font-size:18px;font-weight:700;color:var(--accent)}
+    .top .r{display:flex;gap:6px}
+    .sound,.pause{width:44px;height:38px;border-radius:10px;border:1px solid var(--line);background:none;color:#fff;font-size:20px}
+    .sound.on{border-color:var(--accent);background:rgba(240,163,123,.15)}
+    .stage{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;min-height:0}
+    canvas{display:block;border-radius:12px;border:2px solid #7a5a3a;touch-action:none;background:#bfe3f5}
+    video{position:fixed;left:-9999px;top:0;width:320px;height:240px}
+
+    .layer{position:fixed;inset:56px 0 0 0;z-index:5;background:rgba(43,35,31,.96);display:flex;flex-direction:column;align-items:center;
+      justify-content:center;text-align:center;padding:20px 5vw;gap:14px;overflow-y:auto}
+    .layer[hidden]{display:none}
+    #start,#done{justify-content:flex-start}
+    .layer h2{font-size:clamp(24px,6vw,32px);color:var(--accent)}
+    .layer p{font-size:18px;color:var(--muted);line-height:1.7;word-break:keep-all}
+    .big{padding:16px 40px;border-radius:40px;border:none;background:var(--red);color:#fff;font-size:21px;font-weight:800}
+    .ghost{padding:12px 28px;border-radius:40px;border:1.5px solid #fff;background:none;color:#fff;font-size:17px;font-weight:700}
+    .intro{background:#1a1411;cursor:pointer}
+    .intro img{width:min(55vw,240px);animation:heartDrop 1.3s cubic-bezier(.3,0,.4,1) both;
+      -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 22%);mask-image:linear-gradient(to bottom,transparent 0,#000 22%)}
+    .intro .welcome{font-size:clamp(22px,5.5vw,30px);font-weight:800;line-height:1.5;color:#fff;opacity:0;animation:fadeUp .8s ease 1.2s forwards}
+    .intro .welcome b{color:var(--purple)}
+    .intro .skip{font-size:14px;color:var(--muted);opacity:0;animation:fadeUp .6s ease 1.8s forwards}
+    .intro.out{animation:fadeOut .5s ease forwards}
+    @keyframes heartDrop{0%{transform:translateY(-140%) rotate(-12deg);opacity:0}15%{opacity:1}60%{transform:translateY(0) rotate(0)}
+      75%{transform:translateY(-14%)}88%{transform:translateY(0)}94%{transform:translateY(-4%)}100%{transform:translateY(0)}}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+    @keyframes fadeOut{to{opacity:0}}
+    .howto{background:var(--wood-dark);border:1px solid var(--line);border-radius:14px;padding:14px 18px;text-align:left;max-width:470px}
+    .howto p{font-size:16.5px}
+    .modes{display:flex;flex-direction:column;gap:8px;width:min(100%,470px)}
+    .modes button{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:14px;border:1.5px solid var(--line);
+      background:var(--wood-dark);color:var(--muted);text-align:left}
+    .modes button b{font-size:19px;color:#fff;display:block}
+    .modes button small{font-size:15px;line-height:1.4}
+    .modes button .ic{font-size:30px}
+    .modes button.on{border-color:var(--accent);background:rgba(240,163,123,.16)}
+    .opts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+    .opts button{padding:10px 18px;border-radius:12px;border:1.5px solid var(--line);background:none;color:var(--muted);font-size:18px;font-weight:700}
+    .opts button.on{background:var(--accent);border-color:var(--accent);color:var(--wood-dark)}
+    .opts[hidden],.optlabel[hidden]{display:none}
+    .record{font-size:16px;color:var(--muted)}
+    .safe{font-size:15px !important;color:#bfe8c8 !important}
+    .prize{width:min(60vw,260px);border-radius:14px;overflow:hidden;border:2px solid var(--purple);background:var(--wood-dark);animation:pop .6s ease}
+    .prize img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
+    .prize figcaption{font-size:17px;font-weight:800;padding:8px 6px;color:#fff}
+    .prize[hidden]{display:none}
+    .btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding-bottom:10px}
+    .final{font-size:42px;font-weight:900;color:#ffd75e}
+    .pair{display:flex;align-items:flex-end;gap:10px}
+    .pair img{height:100px}
+    .names{font-size:15px !important}
+    .spin{width:54px;height:54px;border-radius:50%;border:6px solid rgba(255,255,255,.2);border-top-color:var(--purple);animation:spin 1s linear infinite}
+    .credit{font-size:12.5px !important;color:#a89a90 !important}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.06)}100%{transform:scale(1)}}
+    @media (max-width:640px){ .top h1 .long{display:none} }
+  </style>
+</head>
+<body>
+
+<header class="top">
+  <a class="home" href="index.html#playground"><img src="assets/img/etc/heart.png" alt="">국단비</a>
+  <h1>😊 <span class="long">국단비 놀이터 · </span>AI 웃음 꽃밭</h1>
+  <div class="r">
+    <button class="pause" id="pauseBtn" aria-label="잠깐 멈춤">⏸</button>
+    <button class="sound" id="soundBtn" aria-label="효과음 켜고 끄기">🔇</button>
+  </div>
+</header>
+<div class="stage" id="stage"><canvas id="cv"></canvas></div>
+<video id="cam" playsinline muted autoplay></video>
+
+<div class="layer intro" id="intro">
+  <img src="assets/img/etc/heart.png" alt="국단비 하트">
+  <p class="welcome"><b>국단비 놀이터</b>에<br>오신 것을 환영합니다</p>
+  <span class="skip">화면을 누르면 바로 시작</span>
+</div>
+
+<div class="layer" id="start" hidden>
+  <h2>😊 AI 웃음 꽃밭</h2>
+  <div class="pair"><img src="assets/img/etc/cosmos-boy.png" alt="코스모스 소년"><img src="assets/img/etc/violet-girl.png" alt="제비꽃 소녀"></div>
+  <div class="howto">
+    <p>폰 <b>앞 카메라</b>로 AI가 내 얼굴 표정을 알아봐요.<br>
+       소리는 필요 없어요 — <b>표정</b>만 보면 돼요.<br>
+       얼굴이 화면 <b>가운데</b> 오도록 폰을 세워 주세요.</p>
+  </div>
+  <div class="modes" id="modeOpt">
+    <button data-m="flower"><span class="ic">🌸</span><span><b>웃음 꽃밭</b><small>웃으면 꽃봉오리가 활짝! 얼굴을 풀면 다음 봉오리가 나와요</small></span></button>
+    <button data-m="butterfly"><span class="ic">🦋</span><span><b>윙크로 나비 잡기</b><small>나비가 날아오면 찡긋! 윙크로 잡아요</small></span></button>
+    <button data-m="heart"><span class="ic">💜</span><span><b>입 벌려 하트 먹기</b><small>고개를 좌우로 돌려 하트 쪽으로 가서 아~ 입을 벌려요</small></span></button>
+  </div>
+  <p>단계</p>
+  <div class="opts" id="lvOpt"><button data-l="1">쉬움</button><button data-l="2">보통</button></div>
+  <p class="optlabel" id="eyeLabel">나비 잡는 방법</p>
+  <div class="opts" id="eyeOpt"><button data-e="wink">한쪽 눈 윙크</button><button data-e="both">두 눈 꼭 감기</button></div>
+  <button class="big" id="startBtn">카메라 켜고 시작</button>
+  <p class="record" id="record"></p>
+  <p class="safe">🔒 얼굴 영상은 이 폰 안에서만 살펴보고, 어디에도 보내거나 저장하지 않아요.</p>
+  <p class="credit">얼굴 인식: Google MediaPipe Face Landmarker (Apache License 2.0)</p>
+</div>
+
+<div class="layer" id="loading" hidden>
+  <div class="spin"></div>
+  <h2 id="loadTitle">🤖 AI 두뇌를 깨우는 중…</h2>
+  <p id="loadText">처음 한 번은 조금 걸려요 (약 18MB)<br>다음부터는 바로 시작해요</p>
+</div>
+
+<div class="layer" id="err" hidden>
+  <h2 id="errTitle">📷 카메라를 켤 수 없어요</h2>
+  <div class="howto"><p id="errText"></p></div>
+  <div class="btns">
+    <button class="big" id="retryBtn">다시 해 보기</button>
+    <a class="ghost" href="index.html#playground">놀이터로</a>
+  </div>
+</div>
+
+<div class="layer" id="paused" hidden>
+  <h2>⏸ 잠깐 멈춤</h2>
+  <p>화면을 누르면 계속합니다</p>
+  <button class="ghost" id="quitBtn">그만하고 처음으로</button>
+</div>
+
+<div class="layer" id="done" hidden>
+  <h2 id="doneTitle">🎉 꽃밭 완성!</h2>
+  <div class="final" id="finalScore">0초</div>
+  <p id="doneText"></p>
+  <figure class="prize" id="prize"><img id="prizeImg" alt=""><figcaption id="prizeName"></figcaption></figure>
+  <p class="names" id="doneNames"></p>
+  <div class="btns">
+    <button class="big" id="againBtn">한 판 더</button>
+    <button class="ghost" id="setBtn">놀이 바꾸기</button>
+    <a class="ghost" href="index.html#playground">놀이터로</a>
+  </div>
+</div>
+
+<script src="assets/js/flowers.js"></script>
+<script type="module">
+/* ===== 설정 (주인님이 고치기 쉬운 곳) ===== */
+const GOAL = 10;                 // 한 판에 피울 꽃·잡을 나비·먹을 하트 수
+const LEVELS = {                 // 숫자가 작을수록 쉬움 (0~1 사이: AI가 알려 주는 표정 정도)
+  1: { name: '쉬움', smile: .22, jaw: .28, close: .42, open: .28, wink: .14, both: .30, butterflySec: 12 },
+  2: { name: '보통', smile: .42, jaw: .42, close: .50, open: .25, wink: .18, both: .40, butterflySec: 8 },
+};
+//  smile = 웃음 기준, jaw = 입 벌림 기준, close/open = 눈 감김·뜸 기준, wink·both = 눈을 감고 있어야 하는 시간(초)
+const GROW_SEC = 1.0;            // 웃고 있으면 이만큼(초) 지나 꽃이 활짝
+const RELAX_SEC = .3;            // 꽃이 핀 뒤 얼굴을 이만큼 풀면 다음 봉오리
+const HEAD_GAIN = 3.4;           // 하트 먹기: 고개를 조금만 돌려도 많이 움직이게 (클수록 민감)
+const EAT_RANGE = 42;            // 하트 먹기: 하트와 이만큼 가까우면 먹을 수 있음
+const MODEL = 'assets/engine/mediapipe/face_landmarker.task';
+const WASM_DIR = 'assets/engine/mediapipe/wasm';
+const IMG_DIR = 'assets/img/flowers/';
+const MODES = { flower: { name: '웃음 꽃밭', unit: '송이', ic: '🌸' }, butterfly: { name: '윙크로 나비 잡기', unit: '마리', ic: '🦋' }, heart: { name: '입 벌려 하트 먹기', unit: '개', ic: '💜' } };
+
+/* ===== 저장 ===== */
+function load(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
+function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+let mode = load('gukdanbi-smile-mode', 'flower'); if (!MODES[mode]) mode = 'flower';
+let lv = Number(load('gukdanbi-smile-lv', 1)); if (!LEVELS[lv]) lv = 1;
+let eyeWay = load('gukdanbi-smile-eye', 'wink'); if (eyeWay !== 'both') eyeWay = 'wink';
+const bestKey = () => `gukdanbi-smile-best-${mode}-${lv}`;
+const FAKE = /[?&]test/.test(location.search);     // 시험용: 카메라 없이 자판으로 (S 웃음, W 윙크, E 두 눈, J 입, ← → 고개)
+
+/* ===== 효과음 ===== */
+let soundOn = load('gukdanbi-sound', 'off') === 'on', actx = null;
+const soundBtn = document.getElementById('soundBtn');
+function showSoundBtn() { soundBtn.textContent = soundOn ? '🔊' : '🔇'; soundBtn.classList.toggle('on', soundOn); }
+showSoundBtn();
+soundBtn.onclick = () => { soundOn = !soundOn; save('gukdanbi-sound', soundOn ? 'on' : 'off'); showSoundBtn(); soundBtn.blur(); if (soundOn) sfx('pop'); };
+function sfx(name) {
+  if (!soundOn) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const a = actx, t = a.currentTime;
+    const seq = {
+      pop: [[660, .06], [990, .1]], grow: [[392, .05]], catch: [[880, .06], [1175, .06], [1568, .12]],
+      munch: [[300, .05], [240, .05], [300, .05], [523, .12]], away: [[660, .1], [440, .18]],
+      done: [[523, .12], [659, .12], [784, .12], [1047, .4]],
+    }[name];
+    let tt = t;
+    seq.forEach(([fq, d]) => { const o = a.createOscillator(), g = a.createGain(); o.type = name === 'munch' ? 'square' : 'sine'; o.frequency.value = fq;
+      g.gain.setValueAtTime(name === 'munch' ? .06 : .14, tt); g.gain.exponentialRampToValueAtTime(.001, tt + d); o.connect(g).connect(a.destination); o.start(tt); o.stop(tt + d); tt += d; });
+  } catch (e) {}
+}
+
+/* ===== 화면 크기 ===== */
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d'), stageEl = $('stage'), video = $('cam');
+const W = 360; let H = 640, scale = 1;
+function resize() {
+  const aw = Math.min(stageEl.clientWidth - 12, 560), ah = stageEl.clientHeight - 12;
+  H = Math.round(Math.max(520, Math.min(760, W * ah / aw)));
+  scale = Math.min(aw / W, ah / H);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.style.width = W * scale + 'px'; cv.style.height = H * scale + 'px';
+  cv.width = Math.round(W * scale * dpr); cv.height = Math.round(H * scale * dpr);
+  ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+}
+const HERO = { boy: new Image(), girl: new Image() };
+HERO.boy.src = 'assets/img/etc/cosmos-boy.png'; HERO.girl.src = 'assets/img/etc/violet-girl.png';
+const HEART = new Image(); HEART.src = 'assets/img/etc/heart.png';
+const imgCache = {};
+function flowerImg(file) { if (!imgCache[file]) { const im = new Image(); im.src = IMG_DIR + file; imgCache[file] = im; } return imgCache[file]; }
+
+/* ===== AI 얼굴 읽기 =====
+   face = { ok, smile, blinkL, blinkR, jaw, head }  (head: -1 왼쪽 … 0 가운데 … 1 오른쪽, 거울처럼 보이는 쪽) */
+const face = { ok: false, smile: 0, blinkL: 0, blinkR: 0, jaw: 0, head: 0, lost: 0 };
+let landmarker = null, stream = null, lastVid = -1, lastDetect = 0, smileBase = 0;
+async function loadAI() {
+  if (landmarker || FAKE) return;
+  const { FaceLandmarker, FilesetResolver } = await import('./assets/engine/mediapipe/vision_bundle.mjs');
+  const files = await FilesetResolver.forVisionTasks(new URL(WASM_DIR, location.href).href);
+  const opts = d => ({ baseOptions: { modelAssetPath: new URL(MODEL, location.href).href, delegate: d },
+    runningMode: 'VIDEO', numFaces: 1, outputFaceBlendshapes: true, outputFacialTransformationMatrixes: false });
+  try { landmarker = await FaceLandmarker.createFromOptions(files, opts('GPU')); }
+  catch (e) { landmarker = await FaceLandmarker.createFromOptions(files, opts('CPU')); }
+}
+async function openCam() {
+  if (FAKE || (stream && stream.active)) return;
+  stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+  video.srcObject = stream;
+  await video.play().catch(() => {});
+  await new Promise(r => { if (video.readyState >= 2) r(); else video.onloadeddata = r; });
+}
+function stopCam() { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } }
+function readFace(now) {
+  if (FAKE) { readFake(); return; }
+  if (!landmarker || video.readyState < 2 || now - lastDetect < 45 || video.currentTime === lastVid) return;
+  lastDetect = now; lastVid = video.currentTime;
+  let res; try { res = landmarker.detectForVideo(video, now); } catch (e) { return; }
+  if (!res.faceLandmarks || !res.faceLandmarks.length || !res.faceBlendshapes || !res.faceBlendshapes.length) { face.ok = false; return; }
+  const bs = {}; res.faceBlendshapes[0].categories.forEach(c => bs[c.categoryName] = c.score);
+  const lm = res.faceLandmarks[0];
+  const raw = ((bs.mouthSmileLeft || 0) + (bs.mouthSmileRight || 0)) / 2;
+  // 평소 얼굴이 원래 조금 웃는 상인 분도 공평하게: 평소 값(가장 낮은 쪽)을 천천히 따라가며 빼 줌
+  smileBase = Math.min(raw, smileBase + .004);
+  face.smile = Math.max(0, Math.min(1, (raw - smileBase) / (1 - smileBase)));
+  face.blinkL = bs.eyeBlinkLeft || 0; face.blinkR = bs.eyeBlinkRight || 0; face.jaw = bs.jawOpen || 0;
+  // 고개 방향: 코끝(1)이 얼굴 양옆(234, 454) 사이 어디쯤인지. 거울 화면이라 방향을 뒤집음
+  const a = lm[234].x, b = lm[454].x, L = Math.min(a, b), R = Math.max(a, b);
+  const r = (lm[1].x - L) / Math.max(.01, R - L);
+  face.head = Math.max(-1, Math.min(1, (.5 - r) * HEAD_GAIN));
+  face.ok = true;
+}
+const keys = {};
+function readFake() {
+  face.ok = !keys.x;
+  face.smile += ((keys.s ? .8 : .03) - face.smile) * .25;
+  face.blinkL += ((keys.w || keys.e ? .9 : .05) - face.blinkL) * .5;
+  face.blinkR += ((keys.e ? .9 : .05) - face.blinkR) * .5;
+  face.jaw += ((keys.j ? .7 : .02) - face.jaw) * .3;
+  const goal = keys.arrowleft ? -1 : keys.arrowright ? 1 : 0;
+  face.head += (goal - face.head) * .12;
+}
+addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; });
+addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+/* ===== 놀이 상태 ===== */
+let running = false, last = 0, T = 0, played = 0, count = 0, misses = 0, fx = [], toast = { t: 0, txt: '' }, cheer = { t: 0, who: 'both' }, bubble = { t: 0, txt: '' }, lowT = 0;
+let slots = [], cur = null, phase = 'bud', relaxT = 0, bloomed = [];    // 꽃밭
+let fly = null, eyeT = 0, needOpen = false, jar = [];                     // 나비
+let me = { x: W / 2 }, heartAt = null, mouthReady = true, eatAnim = 0;   // 하트
+const L = () => LEVELS[lv];
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pickFlower = () => FLOWERS[Math.floor(Math.random() * FLOWERS.length)];
+
+function reset() {
+  T = 0; played = 0; count = 0; misses = 0; fx = []; toast = { t: 0, txt: '' }; bubble = { t: 0, txt: '' }; lowT = 0;
+  if (mode === 'flower') {
+    slots = []; bloomed = [];
+    const used = new Set();
+    for (let i = 0; i < GOAL; i++) {
+      let f; do { f = pickFlower(); } while (used.has(f.name) && used.size < 60); used.add(f.name);
+      const row = i < 5 ? 0 : 1, col = i % 5;
+      slots.push({ x: 40 + col * 70 + (row ? 0 : 0), y: 0, row, f, g: 0, open: 0, hue: rnd(0, 360) });
+      flowerImg(f.file);
+    }
+    nextBud();
+  }
+  if (mode === 'butterfly') { jar = []; needOpen = false; eyeT = 0; newFly(); }
+  if (mode === 'heart') { me.x = W / 2; mouthReady = true; eatAnim = 0; newHeart(); }
+  say('시작!', 1.2);
+}
+function say(txt, t = 1.6) { toast = { t, txt }; }
+function talk(txt, t = 2.2) { bubble = { t, txt }; }
+function hop(who = 'both') { cheer = { t: .8, who }; }
+
+/* --- 꽃밭 --- */
+function nextBud() {
+  cur = slots.find(s => s.g < 1) || null; phase = cur ? 'bud' : 'end';
+}
+function updFlower(dt) {
+  const on = L().smile, eff = face.smile;
+  slots.forEach(s => { if (s.g >= 1 && s.open < 1) s.open = Math.min(1, s.open + dt * 3); });
+  if (!cur) return;
+  if (phase === 'bud') {
+    if (eff >= on) {
+      cur.g = Math.min(1, cur.g + dt / GROW_SEC * (1 + (eff - on) * 1.5));
+      lowT = 0;
+      if (Math.random() < dt * 6) fx.push({ k: 'spark', x: cur.x + rnd(-14, 14), y: cur.y - 30 + rnd(-10, 10), t: .5, c: '#ffd75e' });
+      if (cur.g >= 1) {
+        count++; sfx('pop'); hop(); bloomed.push(cur.f);
+        for (let i = 0; i < 14; i++) fx.push({ k: 'petal', x: cur.x, y: cur.y - 34, vx: rnd(-90, 90), vy: rnd(-140, -30), t: 1, c: `hsl(${cur.hue},80%,75%)` });
+        say(`🌸 ${cur.f.name} 피었어요!`, 1.4);
+        phase = count >= GOAL ? 'end' : 'relax'; relaxT = 0;
+        if (count >= GOAL) return finish();
+      }
+    } else {
+      lowT += dt;
+      if (lowT > 4 && bubble.t <= 0) talk(['더 활짝~! 😄', '입꼬리를 쏙 올려요~', '김치~ 하고 웃어 봐요'][Math.floor(rnd(0, 3))]);
+    }
+  } else if (phase === 'relax') {
+    if (eff < on * .5) { relaxT += dt; if (relaxT >= RELAX_SEC) nextBud(); }
+    else { relaxT = 0; lowT += dt; if (lowT > 3 && bubble.t <= 0) { talk('얼굴을 편~하게 쉬어요'); lowT = 0; } }
+  }
+}
+
+/* --- 나비 --- */
+function newFly() {
+  const side = Math.random() < .5 ? -1 : 1;
+  fly = { t: 0, life: L().butterflySec, x: side < 0 ? -30 : W + 30, y: H * .55, ax: rnd(70, 120), ay: rnd(40, 70), fx: rnd(.5, .8), fy: rnd(.9, 1.4), ph: rnd(0, 6),
+    hue: [20, 45, 200, 280, 330][Math.floor(rnd(0, 5))], away: 0, caught: 0, side };
+}
+function eyesClosedNow() {
+  const c = L().close, o = L().open, a = face.blinkL, b = face.blinkR;
+  if (eyeWay === 'both') return a > c && b > c;
+  return (a > c && b < o) || (b > c && a < o);
+}
+function updButterfly(dt) {
+  if (!fly) return;
+  fly.t += dt;
+  const cx = W / 2 + Math.sin(fly.t * fly.fx + fly.ph) * fly.ax, cy = H * .56 + Math.sin(fly.t * fly.fy) * fly.ay;
+  if (fly.caught > 0) {                          // 잡혀서 병으로
+    fly.caught += dt * 1.6; const k = Math.min(1, fly.caught);
+    fly.x += (W / 2 - fly.x) * k * .25; fly.y += (H - 120 - fly.y) * k * .25;
+    if (fly.caught >= 1.2) { jar.push(fly.hue); if (count >= GOAL) return finish(); newFly(); }
+    return;
+  }
+  if (fly.away > 0) {                            // 날아가는 중
+    fly.away += dt; fly.x += fly.side * -260 * dt; fly.y -= 120 * dt;
+    if (fly.away > 1.6) newFly();
+    return;
+  }
+  const enter = Math.min(1, fly.t / 1.2);
+  fly.x += (cx - fly.x) * (enter < 1 ? .06 : .2); fly.y += (cy - fly.y) * (enter < 1 ? .06 : .2);
+  // 눈 감기
+  const closed = eyesClosedNow(), anyOpen = face.blinkL < L().open || face.blinkR < L().open;
+  if (needOpen) { if (face.blinkL < L().open && face.blinkR < L().open) needOpen = false; eyeT = 0; }
+  else if (closed) { eyeT += dt; if (eyeT >= (eyeWay === 'both' ? L().both : L().wink) && fly.t > .8) catchFly(); }
+  else { eyeT = Math.max(0, eyeT - dt * 2); }
+  if (!closed && anyOpen && fly.t > fly.life * .6 && bubble.t <= 0) talk(eyeWay === 'both' ? '두 눈을 꼭~ 감았다 떠요' : '한쪽 눈을 찡긋!');
+  if (fly.t > fly.life) { fly.away = .01; misses++; sfx('away'); say('나비가 날아갔어요~ 다음 나비!', 1.4); }
+}
+function catchFly() {
+  count++; fly.caught = .01; needOpen = true; eyeT = 0; sfx('catch'); hop();
+  fx.push({ k: 'net', x: fly.x, y: fly.y, t: .6 });
+  say(`🦋 잡았다! ${count}마리`, 1.2);
+}
+
+/* --- 하트 --- */
+function newHeart() {
+  const lanes = [70, W / 2, W - 70];
+  let x; do { x = lanes[Math.floor(rnd(0, 3))]; } while (Math.abs(x - me.x) < 60);
+  heartAt = { x, y: H * .58, t: 0, eaten: 0 };
+}
+function updHeart(dt) {
+  const target = W / 2 + face.head * (W / 2 - 60);
+  me.x += (target - me.x) * Math.min(1, dt * 8);
+  if (eatAnim > 0) eatAnim -= dt;
+  if (!heartAt) return;
+  heartAt.t += dt;
+  if (heartAt.eaten > 0) {
+    heartAt.eaten += dt * 3; heartAt.x += (me.x - heartAt.x) * .3;
+    if (heartAt.eaten >= 1) { if (count >= GOAL) return finish(); newHeart(); }
+    return;
+  }
+  const open = face.jaw >= L().jaw;
+  if (!open && face.jaw < L().jaw * .6) mouthReady = true;
+  const near = Math.abs(me.x - heartAt.x) < EAT_RANGE;
+  if (open && near && mouthReady) {
+    count++; heartAt.eaten = .01; mouthReady = false; eatAnim = .5; sfx('munch'); hop();
+    for (let i = 0; i < 10; i++) fx.push({ k: 'petal', x: heartAt.x, y: heartAt.y, vx: rnd(-80, 80), vy: rnd(-120, -20), t: .9, c: '#c9a4ff' });
+    say(`💜 냠! ${count}개`, 1.1);
+  } else if (open && !near && bubble.t <= 0) talk(heartAt.x < me.x ? '⬅ 고개를 왼쪽으로~' : '고개를 오른쪽으로~ ➡');
+  else if (near && !open && heartAt.t > 3 && bubble.t <= 0) talk('아~ 입을 크게!');
+}
+
+/* ===== 매 순간 ===== */
+function update(dt, now) {
+  readFace(now);
+  if (toast.t > 0) toast.t -= dt;
+  if (bubble.t > 0) bubble.t -= dt;
+  if (cheer.t > 0) cheer.t -= dt;
+  fx.forEach(p => { p.t -= dt; if (p.vx !== undefined) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt; } });
+  fx = fx.filter(p => p.t > 0);
+  if (!face.ok) { face.lost += dt; return; }      // 얼굴이 안 보이면 시간·놀이 멈춤
+  face.lost = 0;
+  T += dt;
+  if (mode === 'flower') updFlower(dt);
+  else if (mode === 'butterfly') updButterfly(dt);
+  else updHeart(dt);
+}
+function loop(now) {
+  if (!running) return;
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  update(dt, now); draw();
+  requestAnimationFrame(loop);
+}
+
+/* ===== 그리기 ===== */
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+/* 배경: 움직이지 않는 부분은 한 번만 그려 두고(bg), 해·구름·꽃가루만 매번 그림 */
+let bg = null;
+function makeBg() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  bg = document.createElement('canvas'); bg.width = cv.width; bg.height = cv.height; bg.H = H;
+  const g = bg.getContext('2d'); g.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+  const hz = H * .46;                                       // 지평선
+  let seed = 7; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;   // 늘 같은 자리에 흩뿌리기
+  // 하늘: 맑은 파랑 → 연분홍 노을빛
+  let gr = g.createLinearGradient(0, 0, 0, hz);
+  gr.addColorStop(0, '#6ec3f4'); gr.addColorStop(.55, '#b9e3fb'); gr.addColorStop(1, '#ffe4ef');
+  g.fillStyle = gr; g.fillRect(0, 0, W, hz + 40);
+  // 먼 산 두 겹 (보랏빛 → 푸른빛)
+  const ridge = (base, amp, seed, c1, c2) => {
+    const lg = g.createLinearGradient(0, base - amp, 0, base + 30); lg.addColorStop(0, c1); lg.addColorStop(1, c2);
+    g.fillStyle = lg; g.beginPath(); g.moveTo(0, hz + 30);
+    for (let x = 0; x <= W; x += 6) g.lineTo(x, base - amp * (.55 + .45 * Math.sin(x / 47 + seed) * Math.cos(x / 83 + seed * 2)));
+    g.lineTo(W, hz + 30); g.closePath(); g.fill();
+  };
+  ridge(hz - 22, 46, 1.3, '#b7a6e0', '#d9d0f0');
+  ridge(hz - 6, 30, 4.1, '#8fb9d9', '#c4def0');
+  // 언덕 + 둥근 나무
+  gr = g.createLinearGradient(0, hz - 20, 0, hz + 30); gr.addColorStop(0, '#9fd67e'); gr.addColorStop(1, '#7cc464');
+  g.fillStyle = gr; g.beginPath(); g.moveTo(0, hz + 4); g.quadraticCurveTo(W * .22, hz - 26, W * .48, hz - 2); g.quadraticCurveTo(W * .76, hz + 20, W, hz - 14); g.lineTo(W, hz + 40); g.lineTo(0, hz + 40); g.fill();
+  [[34, hz - 8, 13], [58, hz - 12, 17], [W - 62, hz - 16, 15], [W - 36, hz - 12, 12], [W * .52, hz - 2, 9]].forEach(([x, y, r]) => {
+    g.fillStyle = '#7a5537'; g.fillRect(x - 2, y, 4, r * .9);
+    g.fillStyle = '#4f9d4a'; g.beginPath(); g.arc(x, y - r * .2, r, 0, 7); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.arc(x - r * .35, y - r * .55, r * .45, 0, 7); g.fill();
+  });
+  // 흰 울타리
+  g.fillStyle = '#fffdf8'; g.strokeStyle = 'rgba(120,90,60,.35)'; g.lineWidth = 1;
+  const fy = hz + 22; g.fillRect(0, fy + 6, W, 4); g.fillRect(0, fy + 15, W, 4);
+  for (let x = 6; x < W; x += 18) { g.beginPath(); g.moveTo(x, fy + 24); g.lineTo(x, fy + 2); g.lineTo(x + 4, fy - 3); g.lineTo(x + 8, fy + 2); g.lineTo(x + 8, fy + 24); g.closePath(); g.fill(); g.stroke(); }
+  // 들판: 위는 밝고 아래로 진해짐
+  gr = g.createLinearGradient(0, hz + 30, 0, H); gr.addColorStop(0, '#a6dd8a'); gr.addColorStop(.5, '#7fc66b'); gr.addColorStop(1, '#5aa752');
+  g.fillStyle = gr; g.fillRect(0, hz + 30, W, H);
+  // 햇살 비치는 밝은 자국
+  const sp = g.createRadialGradient(W * .7, hz + 60, 10, W * .7, hz + 60, 200); sp.addColorStop(0, 'rgba(255,255,220,.35)'); sp.addColorStop(1, 'rgba(255,255,220,0)');
+  g.fillStyle = sp; g.fillRect(0, hz + 30, W, H);
+  // 풀 포기
+  g.strokeStyle = 'rgba(40,110,50,.42)'; g.lineWidth = 1.6; g.lineCap = 'round';
+  for (let i = 0; i < 30; i++) {
+    const x = R() * W, y = hz + 50 + R() * (H - hz - 60);
+    [-5, 0, 5].forEach(d => { g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + d * .4, y - 6, x + d, y - (d ? 8 : 11)); g.stroke(); });
+  }
+  // 작은 들꽃 무리 (흰·노랑·분홍)
+  const cols = ['#ffffff', '#ffe36e', '#ffb3cf', '#d8c2ff'];
+  for (let i = 0; i < 46; i++) {
+    const x = R() * W, y = hz + 44 + R() * (H - hz - 50), c = cols[i % 4], r = 2.2 + (i % 3) * .6;
+    g.fillStyle = c; for (let j = 0; j < 5; j++) { const a = j / 5 * 6.283; g.beginPath(); g.arc(x + Math.cos(a) * r, y + Math.sin(a) * r, r * .8, 0, 7); g.fill(); }
+    g.fillStyle = '#f4a400'; g.beginPath(); g.arc(x, y, r * .55, 0, 7); g.fill();
+  }
+}
+function drawBed(y) {                              // 꽃밭 흙 두둑
+  const gr = ctx.createLinearGradient(0, y - 10, 0, y + 16); gr.addColorStop(0, '#9b6b45'); gr.addColorStop(1, '#6e4a2f');
+  ctx.fillStyle = gr; rr(14, y - 9, W - 28, 24, 12); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.12)'; rr(18, y - 8, W - 36, 6, 3); ctx.fill();
+  ctx.fillStyle = 'rgba(60,35,20,.35)'; for (let x = 26; x < W - 20; x += 13) { ctx.beginPath(); ctx.arc(x, y + 4 + (x % 3), 1.4, 0, 7); ctx.fill(); }
+}
+function drawBack() {
+  if (!bg || bg.H !== H || bg.width !== cv.width) makeBg();
+  ctx.drawImage(bg, 0, 0, W, H);
+  // 해 (천천히 도는 햇살)
+  const sx = W - 58, sy = 66;
+  ctx.save(); ctx.translate(sx, sy); ctx.rotate(T * .15);
+  ctx.fillStyle = 'rgba(255,236,150,.35)';
+  for (let i = 0; i < 10; i++) { ctx.rotate(Math.PI / 5); ctx.beginPath(); ctx.moveTo(-5, 30); ctx.lineTo(0, 52); ctx.lineTo(5, 30); ctx.fill(); }
+  ctx.restore();
+  const sun = ctx.createRadialGradient(sx, sy, 4, sx, sy, 30); sun.addColorStop(0, '#fff8c8'); sun.addColorStop(1, '#ffcf4a');
+  ctx.fillStyle = sun; ctx.beginPath(); ctx.arc(sx, sy, 26, 0, 7); ctx.fill();
+  // 뭉게구름 (그림자 있는)
+  [[(T * 7) % (W + 160) - 80, 46, 1], [(T * 4.5 + 230) % (W + 160) - 80, 104, .75]].forEach(([x, y, s]) => {
+    ctx.fillStyle = 'rgba(160,190,220,.45)';
+    ctx.beginPath(); ctx.arc(x + 2, y + 5, 15 * s, 0, 7); ctx.arc(x + 22 * s, y - 3 * s, 20 * s, 0, 7); ctx.arc(x + 44 * s, y + 5, 14 * s, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(x, y, 15 * s, 0, 7); ctx.arc(x + 20 * s, y - 9 * s, 20 * s, 0, 7); ctx.arc(x + 42 * s, y, 14 * s, 0, 7); ctx.rect(x, y, 42 * s, 13 * s); ctx.fill();
+  });
+  // 떠다니는 꽃가루
+  for (let i = 0; i < 7; i++) {
+    const x = (i * 61 + T * (8 + i)) % W, y = H * .5 + Math.sin(T * .7 + i * 2) * 30 + i * 24;
+    ctx.fillStyle = i % 2 ? 'rgba(255,255,255,.75)' : 'rgba(255,225,120,.75)'; ctx.beginPath(); ctx.arc(x, y, 2, 0, 7); ctx.fill();
+  }
+}
+/* 게이지 색: 놀이마다 여러 색을 섞어 차오를수록 색이 바뀜 */
+const PAL = {
+  smile: ['#ffd75e', '#ff9a4d', '#ff5c8a', '#e0245e'],   // 노랑 → 주황 → 분홍 → 빨강
+  eye:   ['#7ee0d2', '#5bb4ff', '#8a7dff', '#c06bff'],   // 민트 → 하늘 → 보라
+  jaw:   ['#ffb3d9', '#ff7ab8', '#c46bff', '#7a4fc2'],   // 연분홍 → 분홍 → 보라
+};
+const FACES = { smile: ['🙂', '😊', '😄', '🤣'], eye: ['🙂', '😊', '😉', '😆'], jaw: ['🙂', '😯', '😮', '😲'] };
+function drawCam(cx, cy, r, v = 0, on = 1, pal = PAL.smile) {
+  const k = Math.max(0, Math.min(1, v)), hit = v >= on, R = r + 8, a0 = -Math.PI / 2;
+  ctx.save();
+  // 바깥 은은한 빛
+  const halo = ctx.createRadialGradient(cx, cy, r, cx, cy, r + 24);
+  halo.addColorStop(0, hit ? 'rgba(255,215,94,.55)' : 'rgba(255,255,255,.45)'); halo.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(cx, cy, r + 24, 0, 7); ctx.fill();
+  // 빈 고리
+  ctx.lineWidth = 11; ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
+  // 차오르는 고리 (여러 색 섞임)
+  if (k > .01) {
+    let grad;
+    if (ctx.createConicGradient) { grad = ctx.createConicGradient(a0, cx, cy); pal.forEach((c, i) => grad.addColorStop(i / (pal.length - 1) * .999, c)); }
+    else grad = pal[2];
+    if (hit) { ctx.shadowColor = pal[2]; ctx.shadowBlur = 16; }
+    ctx.strokeStyle = grad; ctx.lineWidth = 11; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(cx, cy, R, a0, a0 + k * Math.PI * 2); ctx.stroke();
+    ctx.shadowBlur = 0;
+  }
+  // 기준 자리 별
+  const at = a0 + Math.min(1, on) * Math.PI * 2;
+  ctx.font = '17px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('⭐', cx + Math.cos(at) * R, cy + Math.sin(at) * R);
+  // 얼굴
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.clip();
+  if (!FAKE && video.readyState >= 2 && video.videoWidth) {
+    const vw = video.videoWidth, vh = video.videoHeight, s = Math.min(vw, vh) * .82;
+    ctx.translate(cx, cy); ctx.scale(-1, 1);       // 거울처럼
+    ctx.drawImage(video, (vw - s) / 2, (vh - s) / 2, s, s, -r, -r, 2 * r, 2 * r);
+  } else {
+    ctx.fillStyle = '#ffe9d6'; ctx.fillRect(cx - r, cy - r, 2 * r, 2 * r);
+    ctx.fillStyle = '#3d2a23'; ctx.font = `${r * .9}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(face.jaw > .4 ? '😮' : face.smile > .3 ? '😄' : (face.blinkL > .5 || face.blinkR > .5) ? '😉' : '🙂', cx, cy + 2);
+  }
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.stroke();
+}
+function meter(x, y, w, label, v, on, pal = PAL.smile, faces = FACES.smile) {
+  const h = 30, k = Math.max(0, Math.min(1, v)), hit = v >= on;
+  ctx.save();
+  // 빈 막대: 흰 테두리 + 살짝 들어간 그림자
+  ctx.shadowColor = 'rgba(60,30,60,.25)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2;
+  ctx.fillStyle = 'rgba(255,255,255,.92)'; rr(x, y, w, h, h / 2); ctx.fill();
+  ctx.shadowColor = 'transparent';
+  const inner = ctx.createLinearGradient(0, y, 0, y + h); inner.addColorStop(0, 'rgba(120,90,120,.16)'); inner.addColorStop(.4, 'rgba(120,90,120,0)');
+  ctx.fillStyle = inner; rr(x, y, w, h, h / 2); ctx.fill();
+  // 차오르는 막대: 왼쪽 노랑 → 오른쪽 빨강처럼, 차오를수록 색이 바뀜
+  const fw = Math.max(h, (w - 6) * k);
+  ctx.save(); rr(x + 3, y + 3, fw, h - 6, (h - 6) / 2); ctx.clip();
+  const g = ctx.createLinearGradient(x, 0, x + w, 0); pal.forEach((c, i) => g.addColorStop(i / (pal.length - 1), c));
+  ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = 'rgba(255,255,255,.38)'; rr(x + 8, y + 5, fw - 10, 6, 3); ctx.fill();          // 반짝 윤
+  for (let sx = x + ((T * 40) % 22) - 22; sx < x + fw; sx += 22) {                                 // 흐르는 줄무늬
+    ctx.fillStyle = 'rgba(255,255,255,.13)'; ctx.beginPath(); ctx.moveTo(sx, y + h); ctx.lineTo(sx + 9, y + h); ctx.lineTo(sx + 19, y); ctx.lineTo(sx + 10, y); ctx.fill();
+  }
+  ctx.restore();
+  // 기준선 + 별
+  const tx = x + 3 + (w - 6) * Math.min(1, on);
+  ctx.strokeStyle = pal[3]; ctx.lineWidth = 2; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(tx, y + 3); ctx.lineTo(tx, y + h - 3); ctx.stroke(); ctx.setLineDash([]);
+  ctx.font = '15px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('⭐', tx, y - 7);
+  // 글자 (흰 글씨 + 진한 테두리라 어느 색 위에서도 보임)
+  ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'left';                 // 이름표는 막대 위 왼쪽
+  ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.strokeText(label, x + 8, y - 9);
+  ctx.fillStyle = '#4a2a5a'; ctx.fillText(label, x + 8, y - 9);
+  // 끝에 따라다니는 얼굴 동그라미
+  const ex = Math.min(x + w - 16, Math.max(x + 16, x + 3 + fw - 12)), ey = y + h / 2;
+  const f = faces[Math.min(faces.length - 1, Math.floor(k / Math.max(.05, on) * (faces.length - 1)))];
+  if (hit) { ctx.shadowColor = pal[2]; ctx.shadowBlur = 12; }
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex, ey, 17, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+  ctx.strokeStyle = hit ? pal[3] : pal[1]; ctx.lineWidth = 3; ctx.stroke();
+  ctx.font = '20px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(f, ex, ey + 1);
+  ctx.restore();
+}
+function drawHud() {
+  ctx.fillStyle = 'rgba(43,35,31,.72)'; rr(8, 8, 108, 34, 17); ctx.fill(); rr(W - 104, 8, 96, 34, 17); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 18px sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+  ctx.fillText(`${MODES[mode].ic} ${count}/${GOAL}`, 62, 26); ctx.fillText(`⏱ ${Math.floor(T)}초`, W - 56, 26);
+}
+function drawKids() {
+  const y = H - 6, hb = 92;
+  [['boy', 8, 1], ['girl', W - 8, -1]].forEach(([k, x, side]) => {
+    const im = HERO[k]; if (!im.complete || !im.naturalWidth) return;
+    const h = hb, w = im.naturalWidth * h / im.naturalHeight;
+    const j = cheer.t > 0 ? Math.abs(Math.sin(cheer.t * 10)) * 16 : Math.sin(T * 2 + side) * 2;
+    ctx.drawImage(im, side > 0 ? x : x - w, y - h - j, w, h);
+    if (cheer.t > 0) { ctx.font = '20px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(side > 0 ? '👏' : '🎉', side > 0 ? x + w + 10 : x - w - 10, y - h - j + 10); }
+  });
+  if (bubble.t > 0) {
+    ctx.font = 'bold 16px sans-serif'; const tw = ctx.measureText(bubble.txt).width + 24;
+    const bx = Math.min(W - tw - 6, W - 70 - tw / 2), by = H - 140;
+    ctx.fillStyle = '#fff'; rr(bx, by, tw, 34, 14); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(bx + tw - 30, by + 34); ctx.lineTo(bx + tw - 14, by + 46); ctx.lineTo(bx + tw - 44, by + 34); ctx.fill();
+    ctx.fillStyle = '#3d2a23'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(bubble.txt, bx + tw / 2, by + 17);
+  }
+}
+function drawFx() {
+  fx.forEach(p => {
+    ctx.globalAlpha = Math.max(0, Math.min(1, p.t * 2));
+    if (p.k === 'spark') { ctx.fillStyle = p.c; ctx.font = '14px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('✦', p.x, p.y - (.5 - p.t) * 30); }
+    else if (p.k === 'petal') { ctx.fillStyle = p.c; ctx.beginPath(); ctx.ellipse(p.x, p.y, 6, 3.5, p.t * 6, 0, 7); ctx.fill(); }
+    else if (p.k === 'net') { ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p.x, p.y, 40 * (1.2 - p.t), 0, 7); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+  });
+  if (toast.t > 0) {
+    ctx.globalAlpha = Math.min(1, toast.t * 3);
+    ctx.font = 'bold 22px sans-serif'; const tw = ctx.measureText(toast.txt).width + 30;
+    ctx.fillStyle = 'rgba(91,52,160,.9)'; rr(W / 2 - tw / 2, H * .44 - 22, tw, 44, 22); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(toast.txt, W / 2, H * .44);
+    ctx.globalAlpha = 1;
+  }
+}
+function drawLost() {
+  if (face.ok || face.lost < .4) return;
+  ctx.fillStyle = 'rgba(43,35,31,.6)'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '54px sans-serif'; ctx.fillText('😶', W / 2, H * .5 - 40);
+  ctx.font = 'bold 21px sans-serif'; ctx.fillText('얼굴이 안 보여요', W / 2, H * .5 + 16);
+  ctx.font = '17px sans-serif'; ctx.fillText('얼굴을 화면 가운데로 와 주세요', W / 2, H * .5 + 46);
+  ctx.fillText('(시간은 멈춰 있어요)', W / 2, H * .5 + 72);
+}
+/* 꽃 하나 */
+function drawFlowerSlot(s, active) {
+  const base = s.y, g = s.g, open = s.open;
+  const stemH = 26 + 22 * Math.min(1, g * 1.5), top = base - stemH;
+  ctx.strokeStyle = '#3e8a3a'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(s.x, base); ctx.quadraticCurveTo(s.x - 4, base - stemH / 2, s.x, top); ctx.stroke();
+  ctx.fillStyle = '#4fa24a';
+  ctx.beginPath(); ctx.ellipse(s.x + 9, base - stemH * .4, 9, 4, -.5, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(s.x - 9, base - stemH * .6, 8, 3.5, .5, 0, 7); ctx.fill();
+  if (g >= 1) {                                    // 활짝: 꽃잎 + 가운데 꽃 사진
+    const k = .2 + .8 * (1 - Math.pow(1 - open, 3)) + Math.sin(T * 2 + s.x) * .02, R = 25 * k;
+    ctx.fillStyle = `hsl(${s.hue},80%,78%)`;
+    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + T * .2; ctx.beginPath(); ctx.ellipse(s.x + Math.cos(a) * R, top + Math.sin(a) * R, R * .62, R * .36, a, 0, 7); ctx.fill(); }
+    const im = flowerImg(s.f.file);
+    ctx.save(); ctx.beginPath(); ctx.arc(s.x, top, R * .82, 0, 7); ctx.clip();
+    if (im.complete && im.naturalWidth) { const m = Math.min(im.naturalWidth, im.naturalHeight); ctx.drawImage(im, (im.naturalWidth - m) / 2, (im.naturalHeight - m) / 2, m, m, s.x - R * .82, top - R * .82, R * 1.64, R * 1.64); }
+    else { ctx.fillStyle = '#ffd75e'; ctx.fill(); }
+    ctx.restore();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(s.x, top, R * .82, 0, 7); ctx.stroke();
+  } else if (active || g > 0) {                    // 봉오리: 웃을수록 부풀고 색이 듦
+    const sw = active ? Math.sin(T * 5) * .06 : 0, R = 9 + g * 11;
+    ctx.save(); ctx.translate(s.x, top); ctx.rotate(sw);
+    ctx.fillStyle = `hsl(${s.hue},${30 + g * 55}%,${45 + g * 30}%)`;
+    ctx.beginPath(); ctx.ellipse(0, -R * .7, R * .72, R * 1.05, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#3e8a3a';
+    ctx.beginPath(); ctx.moveTo(-R * .8, -R * .3); ctx.quadraticCurveTo(0, R * .6, R * .8, -R * .3); ctx.quadraticCurveTo(0, 0, -R * .8, -R * .3); ctx.fill();
+    ctx.restore();
+    if (active) {                                  // 동그라미 진행 표시
+      ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(s.x, top - 8, 28, 0, 7); ctx.stroke();
+      ctx.strokeStyle = '#ffd75e'; ctx.beginPath(); ctx.arc(s.x, top - 8, 28, -Math.PI / 2, -Math.PI / 2 + g * Math.PI * 2); ctx.stroke();
+    }
+  } else {                                         // 아직: 작은 새싹
+    ctx.fillStyle = '#6cbf5d'; ctx.beginPath(); ctx.ellipse(s.x, top, 5, 8, 0, 0, 7); ctx.fill();
+  }
+}
+function drawFlowerMode() {
+  const camR = Math.min(72, H * .12), camY = 62 + camR;
+  drawCam(W / 2, camY, camR, face.smile, L().smile, PAL.smile);
+  meter(34, camY + camR + 24, W - 68, '웃음', face.smile, L().smile, PAL.smile, FACES.smile);
+  const r0 = H * .64, r1 = H * .79;
+  slots.forEach(s => { s.y = s.row ? r1 : r0; s.x = 40 + (s.row ? (slots.indexOf(s) - 5) : slots.indexOf(s)) * 70; });
+  drawBed(r0 + 6); drawBed(r1 + 6);
+  slots.forEach(s => drawFlowerSlot(s, s === cur && phase === 'bud'));
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 17px sans-serif';
+  const hint = phase === 'bud' ? '😄 웃으면 꽃봉오리가 피어요' : phase === 'relax' ? '😌 얼굴을 편하게 풀어요 → 다음 봉오리' : '';
+  if (hint) { const tw = ctx.measureText(hint).width + 24; ctx.fillStyle = 'rgba(255,255,255,.88)'; rr(W / 2 - tw / 2, H * .51 - 15, tw, 30, 15); ctx.fill(); ctx.fillStyle = '#3d2a23'; ctx.fillText(hint, W / 2, H * .51); }
+}
+function drawButterflyShape(x, y, hue, t, s = 1) {
+  const flap = Math.abs(Math.sin(t * 14)) * .75 + .25;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  [[-1], [1]].forEach(([d]) => {
+    ctx.save(); ctx.scale(d * flap, 1);
+    ctx.fillStyle = `hsl(${hue},85%,62%)`; ctx.beginPath(); ctx.ellipse(13, -9, 14, 11, -.4, 0, 7); ctx.fill();
+    ctx.fillStyle = `hsl(${hue + 25},85%,72%)`; ctx.beginPath(); ctx.ellipse(10, 9, 9, 8, .4, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.beginPath(); ctx.arc(15, -10, 3.5, 0, 7); ctx.fill();
+    ctx.restore();
+  });
+  ctx.fillStyle = '#3d2a23'; ctx.beginPath(); ctx.ellipse(0, 0, 3, 13, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#3d2a23'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-1, -12); ctx.lineTo(-6, -20); ctx.moveTo(1, -12); ctx.lineTo(6, -20); ctx.stroke();
+  ctx.restore();
+}
+function drawButterflyMode() {
+  const camR = Math.min(66, H * .11), camY = 58 + camR;
+  const closing = eyesClosedNow();
+  const eyeV = eyeWay === 'both' ? Math.min(face.blinkL, face.blinkR) : Math.max(face.blinkL, face.blinkR);
+  drawCam(W / 2, camY, camR, eyeV, L().close, PAL.eye);
+  const eye = Math.max(face.blinkL, face.blinkR);
+  meter(34, camY + camR + 24, W - 68, eyeWay === 'both' ? '두 눈 감기' : '윙크', eyeV, L().close, PAL.eye, FACES.eye);
+  // 꽃 몇 송이 (장식)
+  [[50, .7], [130, .74], [230, .72], [310, .69]].forEach(([x, k], i) => {
+    const y = H * k; ctx.strokeStyle = '#3e8a3a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y + 30); ctx.lineTo(x, y); ctx.stroke();
+    ctx.fillStyle = ['#ffb3c7', '#ffe17a', '#c9a4ff', '#ffffff'][i];
+    for (let j = 0; j < 6; j++) { const a = j / 6 * 7; ctx.beginPath(); ctx.arc(x + Math.cos(a) * 8, y + Math.sin(a) * 8, 6, 0, 7); ctx.fill(); }
+    ctx.fillStyle = '#ffb000'; ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fill();
+  });
+  // 병
+  const jx = W / 2, jy = H - 70;
+  ctx.fillStyle = 'rgba(220,245,255,.55)'; rr(jx - 42, jy - 56, 84, 66, 16); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = '#a8794e'; rr(jx - 30, jy - 64, 60, 10, 4); ctx.fill();
+  jar.forEach((h, i) => drawButterflyShape(jx - 28 + (i % 5) * 14, jy - 38 + Math.floor(i / 5) * 22 + Math.sin(T * 2 + i) * 2, h, T + i, .42));
+  if (fly) {
+    const s = fly.caught ? Math.max(.42, 1 - fly.caught * .5) : 1;
+    drawButterflyShape(fly.x, fly.y, fly.hue, fly.t, s);
+    if (!fly.caught && !fly.away && fly.t > fly.life * .5) {   // 남은 시간 고리
+      const k = 1 - (fly.t - fly.life * .5) / (fly.life * .5);
+      ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(fly.x, fly.y, 30, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2); ctx.stroke();
+    }
+  }
+  const hint = eyeWay === 'both' ? '😌 두 눈을 꼭 감았다 뜨면 잡아요' : '😉 한쪽 눈을 찡긋하면 잡아요';
+  ctx.font = 'bold 17px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const tw = ctx.measureText(hint).width + 24; ctx.fillStyle = 'rgba(255,255,255,.88)'; rr(W / 2 - tw / 2, camY + camR + 66, tw, 30, 15); ctx.fill();
+  ctx.fillStyle = '#3d2a23'; ctx.fillText(hint, W / 2, camY + camR + 81);
+}
+function drawHeartMode() {
+  const y = H * .58, camR = 52;
+  // 길
+  ctx.fillStyle = 'rgba(255,240,210,.55)'; rr(16, y - 64, W - 32, 128, 64); ctx.fill();
+  [70, W / 2, W - 70].forEach(x => { ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.setLineDash([4, 6]); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 30, 0, 7); ctx.stroke(); ctx.setLineDash([]); });
+  if (heartAt && HEART.complete) {
+    const k = heartAt.eaten ? Math.max(0, 1 - heartAt.eaten) : 1 + Math.sin(T * 5) * .06, hs = 54 * k;
+    ctx.drawImage(HEART, heartAt.x - hs / 2, y - 92 - hs / 2 + Math.sin(T * 3) * 4 + (heartAt.eaten ? heartAt.eaten * 80 : 0), hs, hs);
+  }
+  const open = face.jaw >= L().jaw;
+  drawCam(me.x, y, camR + (eatAnim > 0 ? Math.sin(eatAnim * 20) * 3 : 0), face.jaw, L().jaw, PAL.jaw);
+  // 위쪽 안내
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  meter(34, 72, W - 68, '입 벌리기', face.jaw, L().jaw, PAL.jaw, FACES.jaw);
+  const dir = !heartAt || heartAt.eaten ? '' : Math.abs(me.x - heartAt.x) < EAT_RANGE ? '아~ 입을 벌려요!' : heartAt.x < me.x ? '⬅ 고개를 왼쪽으로' : '고개를 오른쪽으로 ➡';
+  if (dir) { ctx.font = 'bold 19px sans-serif'; const tw = ctx.measureText(dir).width + 26; ctx.fillStyle = 'rgba(255,255,255,.9)'; rr(W / 2 - tw / 2, 116, tw, 34, 17); ctx.fill(); ctx.fillStyle = '#3d2a23'; ctx.fillText(dir, W / 2, 133); }
+}
+function draw() {
+  drawBack();
+  if (mode === 'flower') drawFlowerMode(); else if (mode === 'butterfly') drawButterflyMode(); else drawHeartMode();
+  drawKids(); drawFx(); drawHud(); drawLost();
+}
+
+/* ===== 시작·멈춤·끝 ===== */
+function showErr(title, html) { ['loading', 'start'].forEach(id => $(id).hidden = true); $('errTitle').textContent = title; $('errText').innerHTML = html; $('err').hidden = false; }
+async function startGame() {
+  ['start', 'done', 'paused', 'err'].forEach(id => $(id).hidden = true);
+  if (!FAKE && !window.isSecureContext) return showErr('📷 이 주소에서는 카메라를 쓸 수 없어요', '홈페이지 주소(https://…)로 열어 주세요.<br>맥북에서 파일을 바로 열면 카메라가 막혀요.');
+  if (!FAKE && !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return showErr('📷 카메라를 쓸 수 없는 브라우저예요', '크롬이나 삼성 인터넷으로 열어 주세요.');
+  try {
+    if (!landmarker && !FAKE) { $('loading').hidden = false; $('loadTitle').textContent = '🤖 AI 두뇌를 깨우는 중…'; }
+    await loadAI();
+  } catch (e) {
+    console.error(e);
+    return showErr('🤖 AI 두뇌를 불러오지 못했어요', '인터넷 연결을 확인하고 다시 해 보세요.<br>처음 한 번은 인터넷이 꼭 필요해요.');
+  }
+  try {
+    $('loading').hidden = false; $('loadTitle').textContent = '📷 카메라를 켜는 중…'; $('loadText').innerHTML = '「허용」 창이 뜨면 <b>허용</b>을 눌러 주세요';
+    await openCam();
+  } catch (e) {
+    console.error(e);
+    const denied = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
+    const none = e && (e.name === 'NotFoundError' || e.name === 'OverconstrainedError');
+    return showErr(denied ? '📷 카메라 사용이 막혀 있어요' : none ? '📷 카메라를 찾지 못했어요' : '📷 카메라를 켤 수 없어요',
+      denied ? '① 주소창 왼쪽 <b>자물쇠(또는 ⓘ, ⚙)</b>를 누르고<br>② <b>권한 → 카메라 → 허용</b>으로 바꾼 뒤<br>③ 아래 [다시 해 보기]를 눌러 주세요.<br><br>앱으로 설치해서 쓰실 때는 폰 <b>설정 → 애플리케이션 → 크롬 → 권한 → 카메라</b>도 확인해 주세요.'
+      : none ? '앞 카메라가 있는 폰이나 노트북에서 해 주세요.' : '다른 앱(영상통화·카메라)이 카메라를 쓰고 있으면 닫고 다시 해 보세요.');
+  }
+  $('loading').hidden = true;
+  resize(); smileBase = .3; reset();
+  running = true; last = performance.now(); requestAnimationFrame(loop);
+}
+function pauseGame() { if (!running) return; running = false; $('paused').hidden = false; }
+$('pauseBtn').onclick = pauseGame;
+$('paused').onclick = async e => {
+  if (e.target.id === 'quitBtn') return;
+  $('paused').hidden = true;
+  try { await openCam(); } catch (err) { return startGame(); }   // 다른 앱에 다녀오면 카메라를 다시 켬
+  running = true; last = performance.now(); requestAnimationFrame(loop);
+};
+$('quitBtn').onclick = () => { $('paused').hidden = true; showStart(); };
+function finish() {
+  running = false; sfx('done');
+  draw();
+  const sec = Math.max(1, Math.round(T)), prev = Number(load(bestKey(), 0)), better = !prev || sec < prev;
+  if (better) save(bestKey(), sec);
+  const m = MODES[mode];
+  $('doneTitle').textContent = mode === 'flower' ? '🎉 웃음 꽃밭 완성!' : mode === 'butterfly' ? '🎉 나비 10마리 잡았어요!' : '🎉 하트 10개 냠냠!';
+  $('finalScore').textContent = sec + '초';
+  $('doneText').innerHTML = `${m.name} · ${L().name}${mode === 'butterfly' ? ' · ' + (eyeWay === 'both' ? '두 눈' : '윙크') : ''}`
+    + (mode === 'butterfly' && misses ? `<br>날아간 나비 ${misses}마리` : '')
+    + `<br>${better ? (prev ? '🏆 새 최고 기록입니다!' : '첫 기록이 저장되었습니다.') : `최고 기록 ${prev}초`}`;
+  const g = mode === 'flower' && bloomed.length ? bloomed[Math.floor(Math.random() * bloomed.length)] : pickFlower();
+  $('prizeImg').src = IMG_DIR + g.file; $('prizeImg').alt = g.name;
+  $('prizeName').textContent = '🎁 국단비님의 선물 · 🌸 ' + g.name;
+  $('prize').hidden = false;
+  $('doneNames').textContent = mode === 'flower' ? '오늘 피운 꽃: ' + bloomed.map(f => f.name).join(' · ') : '';
+  $('done').hidden = false;
+}
+function showStart() {
+  running = false;
+  document.querySelectorAll('#modeOpt button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
+  document.querySelectorAll('#lvOpt button').forEach(b => b.classList.toggle('on', Number(b.dataset.l) === lv));
+  document.querySelectorAll('#eyeOpt button').forEach(b => b.classList.toggle('on', b.dataset.e === eyeWay));
+  $('eyeOpt').hidden = $('eyeLabel').hidden = mode !== 'butterfly';
+  const b = Number(load(bestKey(), 0));
+  $('record').textContent = b ? `${MODES[mode].name} · ${L().name} 최고 기록 ${b}초` : '처음이시면 쉬움부터 해 보세요';
+  $('start').hidden = false;
+  resize(); if (!slots.length && mode === 'flower') reset(); draw();
+}
+document.querySelectorAll('#modeOpt button').forEach(b => b.onclick = () => { mode = b.dataset.m; save('gukdanbi-smile-mode', mode); reset(); showStart(); });
+document.querySelectorAll('#lvOpt button').forEach(b => b.onclick = () => { lv = Number(b.dataset.l); save('gukdanbi-smile-lv', lv); showStart(); });
+document.querySelectorAll('#eyeOpt button').forEach(b => b.onclick = () => { eyeWay = b.dataset.e; save('gukdanbi-smile-eye', eyeWay); showStart(); });
+$('startBtn').onclick = startGame;
+$('againBtn').onclick = startGame;
+$('retryBtn').onclick = startGame;
+$('setBtn').onclick = () => { $('done').hidden = true; showStart(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) { pauseGame(); stopCam(); } });
+window.addEventListener('pagehide', stopCam);
+window.addEventListener('resize', () => { resize(); if (slots.length || fly || heartAt) draw(); });
+addEventListener('keydown', e => { if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') pauseGame(); });
+
+const intro = $('intro');
+let introDone = false;
+function endIntro() {
+  if (introDone) return;
+  introDone = true; intro.classList.add('out');
+  setTimeout(() => { intro.hidden = true; showStart(); }, 450);
+}
+intro.onclick = endIntro;
+setTimeout(endIntro, 3500);
+window.__smile = { face, get count() { return count; }, get T() { return T; } };   // 시험용
+</script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
