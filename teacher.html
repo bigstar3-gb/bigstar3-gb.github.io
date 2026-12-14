@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>국단비 강사 도구 | 행운 돌림판</title>
+  <meta name="description" content="국단비 강사 도구 — 강의장 큰 화면에서 쓰는 행운 돌림판 (누가? → 무엇을?)">
+  <link rel="icon" href="assets/img/etc/heart.png">
+  <meta name="theme-color" content="#3d2a23">
+  <style>
+    :root{
+      --wood:#3d2a23; --wood-dark:#2b231f; --red:#c8102e; --accent:#f0a37b; --gold:#ffd75e;
+      --muted:#e6dcd4; --line:rgba(255,255,255,.18); --purple:#c9a4ff; --violet:#5b34a0; --cream:#fffaf3;
+      --font:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+    }
+    *{margin:0;padding:0;box-sizing:border-box}
+    html,body{height:100%}
+    body{font-family:var(--font);background:radial-gradient(ellipse at 30% 20%,#4a342b,#2b231f 70%);color:#fff;display:flex;flex-direction:column;min-height:100%}
+    a{color:inherit;text-decoration:none}
+    button{font-family:var(--font);cursor:pointer}
+    .top{height:60px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 3vw;background:var(--wood-dark);border-bottom:1px solid var(--line)}
+    .top .home{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px}
+    .top .home img{height:28px}
+    .top h1{font-size:20px;font-weight:800;color:var(--accent)}
+    .top .r{display:flex;gap:6px}
+    .icon-btn{height:40px;min-width:46px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:none;color:#fff;font-size:19px}
+    .icon-btn.on{border-color:var(--accent);background:rgba(240,163,123,.15)}
+    .tools{display:flex;gap:8px;justify-content:center;padding:10px 3vw 0}
+    .tools button{padding:8px 18px;border-radius:30px;border:1.5px solid var(--line);background:none;color:var(--muted);font-size:16px;font-weight:700}
+    .tools button.on{background:var(--violet);border-color:var(--violet);color:#fff}
+    .tools button:disabled{opacity:.45;cursor:default}
+
+    main{flex:1;display:flex;gap:2vw;padding:10px 3vw 16px;min-height:0;align-items:stretch}
+    .wheel-side{flex:1.35;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:0;position:relative}
+    .steps{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+    .step{padding:6px 16px;border-radius:30px;background:rgba(255,255,255,.08);color:#bfb2a8;font-size:clamp(16px,1.8vw,22px);font-weight:800}
+    .step.on{background:var(--gold);color:#3b2160}
+    .step.skip{opacity:.35}
+    .arrow{color:#bfb2a8;font-size:20px}
+    .wheel-box{position:relative;flex:1;width:100%;min-height:280px;display:flex;align-items:center;justify-content:center}
+    canvas{display:block;cursor:pointer;touch-action:manipulation}
+    .spin{margin-top:8px;padding:16px 56px;border-radius:50px;border:none;background:linear-gradient(180deg,#e8304a,#b30d27);color:#fff;font-size:clamp(22px,2.6vw,32px);font-weight:900;
+      box-shadow:0 6px 0 #7a0a1b,0 10px 24px rgba(0,0,0,.35)}
+    .spin:active{transform:translateY(4px);box-shadow:0 2px 0 #7a0a1b}
+    .spin:disabled{filter:grayscale(.6);opacity:.7}
+    .hint{font-size:14px;color:#bfb2a8;margin-top:6px}
+
+    .panel{flex:.85;max-width:470px;background:rgba(43,35,31,.85);border:1px solid var(--line);border-radius:18px;padding:16px 18px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+    .panel h2{font-size:19px;color:var(--accent);display:flex;align-items:center;gap:8px}
+    .panel h2 small{font-size:13px;color:#bfb2a8;font-weight:500}
+    .box{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+    .seg{display:flex;gap:6px;flex-wrap:wrap}
+    .seg button{flex:1;min-width:90px;padding:9px 8px;border-radius:10px;border:1.5px solid var(--line);background:none;color:var(--muted);font-size:16px;font-weight:700}
+    .seg button.on{background:var(--accent);border-color:var(--accent);color:var(--wood-dark)}
+    .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:16px;color:var(--muted)}
+    .num{display:flex;align-items:center;gap:6px}
+    .num button{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:none;color:#fff;font-size:22px;font-weight:800}
+    .num input{width:70px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--wood-dark);color:#fff;font-size:20px;font-weight:800;text-align:center}
+    textarea{width:100%;min-height:110px;border-radius:10px;border:1.5px solid var(--line);background:var(--wood-dark);color:#fff;font-family:var(--font);font-size:16px;padding:8px 10px;line-height:1.5;resize:vertical}
+    .switch{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:16px;color:var(--muted);user-select:none}
+    .switch input{width:22px;height:22px;accent-color:var(--accent)}
+    .items{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+    .items label{display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:10px;background:rgba(255,255,255,.04);font-size:15.5px;color:#fff;cursor:pointer;user-select:none;position:relative}
+    .items label.off{color:#a89a90}
+    .items input{width:19px;height:19px;accent-color:var(--accent);flex:none}
+    .items .del{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:none;background:none;color:#a89a90;font-size:15px;padding:2px 5px}
+    .items .free{font-size:11px;color:#bfe8c8;margin-left:auto;padding-right:2px}
+    .add{display:flex;gap:6px}
+    .add input{flex:1;height:38px;border-radius:10px;border:1.5px solid var(--line);background:var(--wood-dark);color:#fff;font-size:15px;padding:0 10px;font-family:var(--font)}
+    .add button,.small{height:38px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:none;color:#fff;font-size:15px;font-weight:700}
+    .note{font-size:13.5px;color:#bfb2a8;line-height:1.5}
+    .log{display:flex;flex-direction:column;gap:4px;font-size:15px;max-height:180px;overflow-y:auto}
+    .log div{padding:5px 8px;border-radius:8px;background:rgba(255,255,255,.05)}
+    .log b{color:var(--gold)}
+    .left{font-size:14px;color:#bfe8c8}
+
+    /* 결과 */
+    .result{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(27,18,40,.82);text-align:center;padding:20px}
+    .result[hidden]{display:none}
+    .result .card{background:linear-gradient(160deg,#fffaf3,#f3e8ff);color:#3b2160;border-radius:28px;padding:26px 40px 30px;min-width:min(86vw,520px);max-width:92vw;
+      box-shadow:0 0 0 6px var(--gold),0 20px 60px rgba(0,0,0,.5);animation:pop .55s cubic-bezier(.2,1.6,.4,1)}
+    .result .kind{font-size:clamp(18px,2.2vw,26px);font-weight:800;color:#7a4fc2}
+    .result .big{font-size:clamp(46px,8vw,104px);font-weight:900;line-height:1.15;margin:6px 0;word-break:keep-all}
+    .result .sub{font-size:clamp(17px,2vw,24px);color:#5b4a6e;font-weight:700}
+    .result img.flower{width:min(52vw,360px);aspect-ratio:1/1;object-fit:cover;border-radius:20px;margin-top:10px;border:4px solid #fff;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+    .result .kids{display:flex;gap:min(30vw,260px);position:absolute;bottom:2vh;pointer-events:none}
+    .result .kids img{height:clamp(110px,20vh,200px);animation:hop .5s ease-in-out infinite alternate}
+    .result .kids img:last-child{animation-delay:.25s}
+    .result .btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;z-index:2}
+    .rb{padding:14px 30px;border-radius:40px;border:none;font-size:clamp(18px,2vw,22px);font-weight:800;color:#fff;background:var(--red)}
+    .rb.gold{background:var(--gold);color:#3b2160}
+    .rb.ghost{background:none;border:2px solid #fff}
+    .confetti{position:fixed;inset:0;pointer-events:none;z-index:21}
+    @keyframes pop{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}
+    @keyframes hop{from{transform:translateY(0)}to{transform:translateY(-22px)}}
+
+    @media (max-width:860px){
+      main{flex-direction:column}
+      .panel{max-width:none}
+      .wheel-box{min-height:min(90vw,460px)}
+      .top h1 .long{display:none}
+    }
+  </style>
+</head>
+<body>
+
+<header class="top">
+  <a class="home" href="index.html"><img src="assets/img/etc/heart.png" alt="">국단비</a>
+  <h1>🧰 <span class="long">국단비 </span>강사 도구</h1>
+  <div class="r">
+    <button class="icon-btn" id="soundBtn" aria-label="효과음 켜고 끄기">🔊</button>
+    <button class="icon-btn" id="fullBtn" aria-label="전체 화면">⛶</button>
+  </div>
+</header>
+<nav class="tools">
+  <button class="on">🎡 행운 돌림판</button>
+  <button disabled title="준비 중">🙆 체조 (준비 중)</button>
+</nav>
+
+<main>
+  <section class="wheel-side">
+    <div class="steps">
+      <span class="step on" id="st1">① 누가?</span><span class="arrow">→</span><span class="step" id="st2">② 무엇을?</span>
+    </div>
+    <div class="wheel-box" id="wheelBox"><canvas id="cv" aria-label="돌림판 — 누르면 돌아갑니다"></canvas></div>
+    <button class="spin" id="spinBtn">🎡 돌려라!</button>
+    <p class="hint">돌림판을 눌러도 돌아가요 · 맥북은 스페이스 키</p>
+  </section>
+
+  <aside class="panel">
+    <h2>① 누가? <small>당첨될 사람</small></h2>
+    <div class="box">
+      <div class="seg" id="whoMode"><button data-v="num">번호로</button><button data-v="names">이름으로</button></div>
+      <div class="row" id="numRow">1번부터
+        <span class="num"><button id="nMinus">−</button><input id="nInput" type="number" min="2" max="60" inputmode="numeric"><button id="nPlus">+</button></span>번까지
+      </div>
+      <div id="namesRow" hidden>
+        <textarea id="names" placeholder="한 줄에 한 분씩 적어 주세요&#10;예)&#10;김영희&#10;박철수"></textarea>
+      </div>
+      <label class="switch"><input type="checkbox" id="removeOn"> 한 번 뽑힌 분은 다음부터 빼기</label>
+      <div class="row"><span class="left" id="leftInfo"></span><button class="small" id="refillBtn">🔄 다시 모두 넣기</button></div>
+    </div>
+
+    <h2>② 무엇을? <small>당첨된 분이 받을 것</small></h2>
+    <div class="box">
+      <div class="seg" id="whatMode"><button data-v="gift">🎁 선물판</button><button data-v="mission">🎤 미션판</button><button data-v="none">안 돌림</button></div>
+      <div id="giftBox">
+        <p class="note">오늘 <b>준비한 선물만</b> 체크하세요. <span style="color:#bfe8c8">「준비물 없음」</span>은 늘 넣어 두셔도 돼요.</p>
+        <div class="items" id="giftItems"></div>
+        <div class="add"><input id="giftNew" placeholder="선물 더하기 (예: 🍊 귤)"><button id="giftAdd">더하기</button></div>
+      </div>
+      <div id="missionBox" hidden>
+        <p class="note">미션을 하면 <b>「미션 성공 → 선물판 한 번 더」</b>로 선물을 받아요. 부끄러워하시면 [패스]로 넘어가요.</p>
+        <div class="items" id="missionItems"></div>
+        <div class="add"><input id="missionNew" placeholder="미션 더하기 (예: 🎤 고향 자랑 한마디)"><button id="missionAdd">더하기</button></div>
+      </div>
+    </div>
+
+    <h2>📋 오늘 기록 <small><button class="small" id="clearLog" style="height:28px;font-size:13px">지우기</button></small></h2>
+    <div class="log" id="log"></div>
+  </aside>
+</main>
+
+<div class="result" id="result" hidden>
+  <div class="card">
+    <div class="kind" id="rKind">🎉 당첨!</div>
+    <div class="big" id="rBig">7번</div>
+    <div class="sub" id="rSub"></div>
+    <img class="flower" id="rFlower" alt="" hidden>
+  </div>
+  <div class="btns" id="rBtns"></div>
+  <div class="kids"><img src="assets/img/etc/cosmos-boy.png" alt=""><img src="assets/img/etc/violet-girl.png" alt=""></div>
+</div>
+<canvas class="confetti" id="confetti"></canvas>
+
+<script src="assets/js/flowers.js"></script>
+<script>
+/* ===== 기본 칸 (주인님이 고치기 쉬운 곳) =====
+   free: true = 준비물 없이 줄 수 있는 선물 */
+const GIFTS = [
+  { t: '🍬 사탕', on: true }, { t: '☕ 커피 쿠폰', on: false }, { t: '🍫 초콜릿', on: false }, { t: '🎁 깜짝 선물', on: false },
+  { t: '👏 박수 세례', on: true, free: true }, { t: '👑 오늘의 주인공', on: true, free: true },
+  { t: '🌸 꽃 사진 선물', on: true, free: true }, { t: '🎵 명곡극장 노래 한 곡', on: true, free: true },
+];
+const MISSIONS = [
+  { t: '🎵 노래 한 소절', on: true }, { t: '💐 옆 사람 칭찬하기', on: true }, { t: '📱 오늘 배운 것 하나 말하기', on: true },
+  { t: '國 사자성어 하나 말하기', on: true }, { t: '😄 크게 웃기 3초', on: true }, { t: '👋 자기소개 한마디', on: true },
+  { t: '💃 어깨춤 5초', on: true }, { t: '🙌 만세 삼창', on: false },
+];
+const DEFAULT_N = 20;                  // 번호 기본: 1~20번
+const SPIN_SEC = [4.6, 6.2];           // 도는 시간(초) — 이 사이에서 무작위
+const COLORS = ['#ff8fa3', '#ffc46b', '#ffe36e', '#9be08f', '#7fd3e8', '#8fb4ff', '#b79bff', '#f59fe0', '#ffb08a', '#7fe0c0'];
+const THEATER = 'index.html#theater';  // 명곡극장 노래 한 곡 → 이 주소를 새 창으로
+const KEY = 'gukdanbi-teacher-';
+
+/* ===== 저장 ===== */
+function load(k, d) { try { const v = localStorage.getItem(KEY + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
+function save(k, v) { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch (e) {} }
+const S = {
+  whoMode: load('whoMode', 'num'), n: load('n', DEFAULT_N), names: load('names', ''), remove: load('remove', true),
+  drawn: load('drawn', []), whatMode: load('whatMode', 'gift'),
+  gifts: load('gifts', GIFTS), missions: load('missions', MISSIONS), log: load('log', []), sound: load('sound', true),
+};
+const persist = () => Object.entries(S).forEach(([k, v]) => save(k, v));
+
+/* ===== 소리 ===== */
+let actx = null;
+function ac() { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); return actx; }
+function tick(pitch = 1) {
+  if (!S.sound) return;
+  try { const a = ac(), t = a.currentTime, o = a.createOscillator(), g = a.createGain();
+    o.type = 'square'; o.frequency.value = 1500 * pitch; g.gain.setValueAtTime(.07, t); g.gain.exponentialRampToValueAtTime(.001, t + .04);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + .05); } catch (e) {}
+}
+function fanfare() {
+  if (!S.sound) return;
+  try { const a = ac(); let t = a.currentTime;
+    [[523, .12], [659, .12], [784, .12], [1047, .45]].forEach(([f, d]) => { [1, 1.5].forEach(m => { const o = a.createOscillator(), g = a.createGain();
+      o.type = m === 1 ? 'triangle' : 'sine'; o.frequency.value = f * m; g.gain.setValueAtTime(m === 1 ? .16 : .05, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+      o.connect(g).connect(a.destination); o.start(t); o.stop(t + d); }); t += d; });
+  } catch (e) {}
+}
+function speak(text) {
+  if (!S.sound || !window.speechSynthesis) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text.replace(/[^\p{L}\p{N}\s!~.,?]/gu, ' '));
+    u.lang = 'ko-KR'; u.rate = .95; const v = speechSynthesis.getVoices().find(v => /ko/i.test(v.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) {}
+}
+const $ = id => document.getElementById(id);
+function showSound() { $('soundBtn').textContent = S.sound ? '🔊' : '🔇'; $('soundBtn').classList.toggle('on', S.sound); }
+$('soundBtn').onclick = () => { S.sound = !S.sound; persist(); showSound(); if (S.sound) tick(); };
+$('fullBtn').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {}); };
+
+/* ===== 지금 돌림판의 칸 =====
+   stage: 'who' → 'what'(선물/미션) → 'bonus'(미션 성공 후 선물판 한 번 더) */
+let stage = 'who', winner = null, mission = null;
+function allPeople() {
+  if (S.whoMode === 'names') return S.names.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 60);
+  return Array.from({ length: Math.max(2, Math.min(60, S.n)) }, (_, i) => (i + 1) + '번');
+}
+function people() { const all = allPeople(); return S.remove ? all.filter(p => !S.drawn.includes(p)) : all; }
+const giftList = () => S.gifts.filter(g => g.on).map(g => g.t);
+const missionList = () => S.missions.filter(m => m.on).map(m => m.t);
+function slices() {
+  if (stage === 'who') return people();
+  if (stage === 'what' && S.whatMode === 'mission') return missionList();
+  return giftList();
+}
+
+/* ===== 돌림판 그리기 ===== */
+const cv = $('cv'), ctx = cv.getContext('2d');
+let size = 400, angle = 0, spinning = false, pointerKick = 0;
+const HEART = new Image(); HEART.src = 'assets/img/etc/heart.png'; HEART.onload = () => draw();
+function resize() {
+  const b = $('wheelBox').getBoundingClientRect();
+  size = Math.max(260, Math.floor(Math.min(b.width, b.height || b.width)));
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.style.width = cv.style.height = size + 'px'; cv.width = cv.height = Math.round(size * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); draw();
+}
+function fitText(t, maxW, base) {
+  let f = base; ctx.font = `800 ${f}px ${getComputedStyle(document.body).fontFamily}`;
+  while (ctx.measureText(t).width > maxW && f > 10) { f -= 1; ctx.font = `800 ${f}px ${getComputedStyle(document.body).fontFamily}`; }
+  return f;
+}
+function draw() {
+  const L = slices(), n = Math.max(1, L.length), c = size / 2, R = c - 34, step = Math.PI * 2 / n;
+  ctx.clearRect(0, 0, size, size);
+  // ===== 바깥 테두리: 반짝이는 금테 =====
+  const now = performance.now() / 1000, RO = c - 10, RM = (R + RO) / 2;          // RO 바깥, R 안쪽, RM 전구 줄
+  // ① 은은하게 숨 쉬는 금빛 후광
+  const pulse = spinning ? 1 : .6 + .4 * Math.sin(now * 2);
+  const halo = ctx.createRadialGradient(c, c, RO - 6, c, c, c);
+  halo.addColorStop(0, `rgba(255,214,110,${.55 * pulse})`); halo.addColorStop(1, 'rgba(255,214,110,0)');
+  ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(c, c, c, 0, 7); ctx.fill();
+  // ② 금속 금테: 돌아가며 빛이 도는 원뿔 그라데이션 (금 → 밝은 금 → 진한 금)
+  ctx.save(); ctx.beginPath(); ctx.arc(c, c, RO, 0, Math.PI * 2); ctx.moveTo(c + R, c); ctx.arc(c, c, R, 0, Math.PI * 2, true); ctx.clip();
+  const sweep = now * (spinning ? 2.4 : .5);
+  if (ctx.createConicGradient) {
+    const g = ctx.createConicGradient(sweep, c, c);
+    [['#8a5a12', 0], ['#e9b949', .08], ['#fff3c4', .14], ['#d99a24', .22], ['#7c4f0e', .33], ['#f2c45a', .45], ['#fffbe6', .5], ['#c98a1c', .58],
+     ['#7c4f0e', .7], ['#e9b949', .82], ['#fff3c4', .88], ['#a8701a', .95], ['#8a5a12', 1]].forEach(([col, k]) => g.addColorStop(k, col));
+    ctx.fillStyle = g;
+  } else ctx.fillStyle = '#d9a33a';
+  ctx.fillRect(0, 0, size, size);
+  // 입체감: 바깥은 밝게, 안쪽 가장자리는 어둡게
+  const bev = ctx.createRadialGradient(c, c, R, c, c, RO);
+  bev.addColorStop(0, 'rgba(70,40,0,.55)'); bev.addColorStop(.18, 'rgba(70,40,0,0)'); bev.addColorStop(.75, 'rgba(255,255,255,0)'); bev.addColorStop(.92, 'rgba(255,255,230,.45)'); bev.addColorStop(1, 'rgba(90,55,0,.6)');
+  ctx.fillStyle = bev; ctx.fillRect(0, 0, size, size);
+  // 한 줄기 빛이 테두리를 따라 지나감
+  const sh = (now * (spinning ? 1.8 : .55)) % (Math.PI * 2);
+  ctx.globalCompositeOperation = 'lighter';
+  for (let k = 0; k < 2; k++) {
+    const ang = sh + k * Math.PI, gx = c + Math.cos(ang) * RM, gy = c + Math.sin(ang) * RM;
+    const sg = ctx.createRadialGradient(gx, gy, 0, gx, gy, (RO - R) * 2.2);
+    sg.addColorStop(0, 'rgba(255,255,240,.95)'); sg.addColorStop(.35, 'rgba(255,230,150,.45)'); sg.addColorStop(1, 'rgba(255,230,150,0)');
+    ctx.fillStyle = sg; ctx.fillRect(0, 0, size, size);
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.restore();
+  // 테두리 가는 선 두 줄
+  ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,248,215,.9)'; ctx.beginPath(); ctx.arc(c, c, RO - 1, 0, 7); ctx.stroke();
+  ctx.strokeStyle = 'rgba(120,75,10,.9)'; ctx.beginPath(); ctx.arc(c, c, R + 1, 0, 7); ctx.stroke();
+  // ③ 전구: 빛 번짐 + 달려가는 불빛
+  const bulbs = Math.max(20, Math.min(36, n * 2)), br = Math.max(3.6, (RO - R) * .2);
+  for (let i = 0; i < bulbs; i++) {
+    const a = i / bulbs * Math.PI * 2 + (spinning ? 0 : now * .05), x = c + Math.cos(a) * RM, y = c + Math.sin(a) * RM;
+    const lit = spinning ? ((i + Math.floor(now * 14)) % 3 === 0) : (.5 + .5 * Math.sin(now * 3 - i * .7)) > .55;
+    if (lit) {
+      const gl = ctx.createRadialGradient(x, y, 0, x, y, br * 3.2);
+      gl.addColorStop(0, 'rgba(255,255,235,1)'); gl.addColorStop(.3, 'rgba(255,236,160,.85)'); gl.addColorStop(1, 'rgba(255,200,80,0)');
+      ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, y, br * 3.2, 0, 7); ctx.fill();
+    }
+    ctx.fillStyle = lit ? '#fffdf0' : '#b9802a'; ctx.beginPath(); ctx.arc(x, y, br, 0, 7); ctx.fill();
+    ctx.strokeStyle = lit ? 'rgba(255,255,255,.9)' : 'rgba(90,55,0,.6)'; ctx.lineWidth = 1; ctx.stroke();
+  }
+  // ④ 반짝 별: 테두리 여기저기서 ✦ 가 피었다 사라짐
+  const stars = spinning ? 9 : 5;
+  for (let i = 0; i < stars; i++) {
+    const seed = Math.floor(now * .9 + i * .37), life = (now * .9 + i * .37) % 1;
+    const rnd = x => { const v = Math.sin(seed * 12.9898 + i * 78.233 + x) * 43758.5453; return v - Math.floor(v); };
+    const a = rnd(1) * Math.PI * 2, rr = R + (RO - R) * (.15 + rnd(2) * .85), x = c + Math.cos(a) * rr, y = c + Math.sin(a) * rr;
+    const s = Math.sin(life * Math.PI) * (6 + rnd(3) * 7);
+    if (s < .5) continue;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(life * 1.2); ctx.globalAlpha = Math.sin(life * Math.PI);
+    ctx.fillStyle = '#fffef5'; ctx.shadowColor = '#ffe9a0'; ctx.shadowBlur = 10;
+    ctx.beginPath(); ctx.moveTo(0, -s); ctx.quadraticCurveTo(0, 0, s, 0); ctx.quadraticCurveTo(0, 0, 0, s); ctx.quadraticCurveTo(0, 0, -s, 0); ctx.quadraticCurveTo(0, 0, 0, -s); ctx.fill();
+    ctx.restore();
+  }
+  if (!L.length) {
+    ctx.fillStyle = '#f3ece6'; ctx.beginPath(); ctx.arc(c, c, R, 0, 7); ctx.fill();
+    ctx.fillStyle = '#5b4a6e'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `800 ${size / 18}px sans-serif`;
+    ctx.fillText(stage === 'who' ? '모두 뽑혔어요!' : '칸을 체크해 주세요', c, c);
+    return;
+  }
+  // 칸
+  ctx.save(); ctx.translate(c, c); ctx.rotate(angle);
+  L.forEach((t, i) => {
+    const a0 = -Math.PI / 2 + i * step - step / 2;
+    ctx.fillStyle = COLORS[i % COLORS.length]; if (n % COLORS.length === 1 && i === n - 1) ctx.fillStyle = COLORS[3];
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, R, a0, a0 + step); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 2; ctx.stroke();
+    // 글자: 바깥쪽에서 가운데 쪽으로
+    ctx.save(); ctx.rotate(a0 + step / 2);
+    const maxW = R * .62, base = Math.min(size / 13, R * step * .55 + 6);
+    fitText(t, maxW, Math.max(12, base));
+    ctx.fillStyle = '#3b2160'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.strokeText(t, R - 16, 0); ctx.fillText(t, R - 16, 0);
+    ctx.restore();
+  });
+  // 윤기
+  const gl = ctx.createRadialGradient(-R * .3, -R * .4, R * .1, 0, 0, R); gl.addColorStop(0, 'rgba(255,255,255,.28)'); gl.addColorStop(.6, 'rgba(255,255,255,0)');
+  ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.fill();
+  ctx.restore();
+  // 가운데 단추
+  const hr = Math.max(34, R * .2);
+  const hub = ctx.createRadialGradient(c - hr * .3, c - hr * .3, 2, c, c, hr); hub.addColorStop(0, '#8a5fd6'); hub.addColorStop(1, '#4a2690');
+  ctx.fillStyle = hub; ctx.beginPath(); ctx.arc(c, c, hr, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = 4; ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `900 ${hr * .42}px sans-serif`;
+  ctx.fillText(stage === 'who' ? '누가?' : '무엇을?', c, c);
+  // 바늘: 맨 위 국단비 하트 (칸 경계에 걸리면 살짝 튐)
+  const hs = Math.max(46, size * .13);
+  ctx.save(); ctx.translate(c, 18 + hs * .1); ctx.rotate(-pointerKick * .5);
+  ctx.fillStyle = '#c8102e'; ctx.beginPath(); ctx.moveTo(-hs * .16, hs * .25); ctx.lineTo(hs * .16, hs * .25); ctx.lineTo(0, hs * .62); ctx.closePath(); ctx.fill();
+  if (HEART.complete && HEART.naturalWidth) ctx.drawImage(HEART, -hs / 2, -hs * .45, hs, hs * .8);
+  ctx.restore();
+}
+function idle() { if (!spinning) { pointerKick *= .8; draw(); } requestAnimationFrame(idle); }
+
+/* ===== 돌리기 ===== */
+function spin() {
+  if (spinning) return;
+  const L = slices();
+  if (!L.length) { if (stage === 'who' && allPeople().length) refill(); return; }
+  if (L.length === 1) { finish(L[0]); return; }
+  ac();
+  spinning = true; $('spinBtn').disabled = true;
+  const n = L.length, step = Math.PI * 2 / n;
+  const pick = Math.floor(Math.random() * n);                              // 공평하게 무작위로 미리 정함
+  const jitter = (Math.random() - .5) * step * .8;                          // 칸 안 어디쯤 멈출지
+  const turns = 5 + Math.floor(Math.random() * 3);
+  const start = angle % (Math.PI * 2);
+  const target = -pick * step + jitter;                                     // 이 각도면 pick 칸이 맨 위
+  let end = target; while (end < start + turns * Math.PI * 2) end += Math.PI * 2;
+  const dur = (SPIN_SEC[0] + Math.random() * (SPIN_SEC[1] - SPIN_SEC[0])) * 1000, t0 = performance.now();
+  let lastIdx = null;
+  const ease = x => 1 - Math.pow(1 - x, 4);
+  function frame(now) {
+    const k = Math.min(1, (now - t0) / dur);
+    angle = start + (end - start) * ease(k);
+    const idx = Math.floor(((-(angle) + step / 2) % (Math.PI * 2) + Math.PI * 4) % (Math.PI * 2) / step) % n;
+    if (idx !== lastIdx) { if (lastIdx !== null) { tick(1 + (1 - k) * .4); pointerKick = 1; } lastIdx = idx; }
+    pointerKick *= .82; draw();
+    if (k < 1) requestAnimationFrame(frame);
+    else { spinning = false; $('spinBtn').disabled = false; setTimeout(() => finish(L[pick]), 350); }
+  }
+  requestAnimationFrame(frame);
+}
+cv.onclick = spin; $('spinBtn').onclick = spin;
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (e.code === 'Space' || e.key === 'Enter') { e.preventDefault(); if (!$('result').hidden) { const b = $('rBtns').querySelector('button'); if (b) b.click(); } else spin(); }
+});
+
+/* ===== 결과 ===== */
+function stamp() { const d = new Date(); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); }
+function addLog(html) { S.log.unshift(`<span style="color:#a89a90">${stamp()}</span> ${html}`); S.log = S.log.slice(0, 80); persist(); showLog(); }
+function finish(item) {
+  const box = $('result'); $('rFlower').hidden = true; $('rSub').textContent = '';
+  const btns = [];
+  if (stage === 'who') {
+    winner = item; mission = null;
+    if (S.remove && !S.drawn.includes(item)) S.drawn.push(item);
+    $('rKind').textContent = '🎉 당첨!'; $('rBig').textContent = item;
+    speak(item + ' 당첨!');
+    if (S.whatMode === 'none') { addLog(`<b>${item}</b> 당첨`); btns.push(['다음 사람 뽑기', 'gold', nextPerson]); }
+    else btns.push([S.whatMode === 'gift' ? '🎁 무엇을 받을까? 돌리기 →' : '🎤 미션 돌리기 →', 'gold', () => goStage('what')], ['다시 뽑기', 'ghost', redoWho]);
+  } else if (stage === 'what' && S.whatMode === 'mission') {
+    mission = item;
+    $('rKind').textContent = `🎤 ${winner}님의 미션!`; $('rBig').textContent = item; $('rSub').textContent = '해내시면 선물판 한 번 더!';
+    speak(winner + ' 미션, ' + item);
+    btns.push(['👏 미션 성공! → 선물판', 'gold', () => { addLog(`<b>${winner}</b> 🎤 ${mission} 성공`); goStage('bonus'); }],
+              ['🙏 패스', 'ghost', () => { addLog(`<b>${winner}</b> 🎤 ${mission} 패스`); nextPerson(); }]);
+  } else {
+    $('rKind').textContent = `🎁 ${winner}님께 드립니다`; $('rBig').textContent = item;
+    if (/꽃 사진/.test(item) && typeof FLOWERS !== 'undefined' && FLOWERS.length) {
+      const f = FLOWERS[Math.floor(Math.random() * FLOWERS.length)];
+      $('rFlower').src = 'assets/img/flowers/' + f.file; $('rFlower').hidden = false; $('rSub').textContent = '🌸 ' + f.name;
+    }
+    if (/박수/.test(item)) $('rSub').textContent = '다 같이 박수 세 번! 👏👏👏';
+    if (/주인공/.test(item)) $('rSub').textContent = '오늘의 주인공으로 모십니다!';
+    if (/명곡극장/.test(item)) btns.push(['▶ 명곡극장 열기', '', () => window.open(THEATER, '_blank')]);
+    speak(winner + '님께 ' + item);
+    addLog(`<b>${winner}</b> 🎁 ${item}`);
+    btns.unshift(['다음 사람 뽑기', 'gold', nextPerson]);
+  }
+  $('rBtns').innerHTML = '';
+  btns.forEach(([t, cls, fn]) => { const b = document.createElement('button'); b.className = 'rb ' + cls; b.textContent = t; b.onclick = fn; $('rBtns').appendChild(b); });
+  box.hidden = false; fanfare(); confetti();
+  updateInfo();
+}
+function goStage(s) { $('result').hidden = true; stage = s; angle = 0; showSteps(); draw(); setTimeout(spin, 250); }
+function nextPerson() { $('result').hidden = true; stage = 'who'; winner = null; angle = 0; showSteps(); draw(); }
+function redoWho() { if (S.remove) S.drawn = S.drawn.filter(p => p !== winner); persist(); nextPerson(); }
+function showSteps() {
+  $('st1').classList.toggle('on', stage === 'who');
+  $('st2').classList.toggle('on', stage !== 'who');
+  $('st2').classList.toggle('skip', S.whatMode === 'none');
+  $('st2').textContent = stage === 'bonus' ? '② 🎁 선물판 한 번 더' : '② 무엇을?';
+}
+
+/* ===== 꽃가루 ===== */
+const cf = $('confetti'), cx2 = cf.getContext('2d');
+let bits = [];
+function confetti() {
+  cf.width = innerWidth; cf.height = innerHeight;
+  for (let i = 0; i < 160; i++) bits.push({ x: innerWidth / 2 + (Math.random() - .5) * 200, y: innerHeight * .45, vx: (Math.random() - .5) * 18, vy: -Math.random() * 16 - 4,
+    r: 5 + Math.random() * 6, c: COLORS[i % COLORS.length], a: Math.random() * 6, life: 1 });
+  if (bits.length <= 160) requestAnimationFrame(confettiStep);
+}
+function confettiStep() {
+  cx2.clearRect(0, 0, cf.width, cf.height);
+  bits.forEach(b => { b.vy += .45; b.vx *= .99; b.x += b.vx; b.y += b.vy; b.a += .2; b.life -= .006;
+    cx2.globalAlpha = Math.max(0, b.life); cx2.fillStyle = b.c; cx2.save(); cx2.translate(b.x, b.y); cx2.rotate(b.a); cx2.fillRect(-b.r / 2, -b.r / 4, b.r, b.r / 2); cx2.restore(); });
+  bits = bits.filter(b => b.life > 0 && b.y < cf.height + 40);
+  cx2.globalAlpha = 1;
+  if (bits.length) requestAnimationFrame(confettiStep); else cx2.clearRect(0, 0, cf.width, cf.height);
+}
+
+/* ===== 설정 칸 ===== */
+function seg(id, key, after) {
+  $(id).querySelectorAll('button').forEach(b => {
+    b.classList.toggle('on', b.dataset.v === S[key]);
+    b.onclick = () => { S[key] = b.dataset.v; persist(); seg(id, key, after); after && after(); };
+  });
+}
+function items(boxId, key) {
+  const box = $(boxId); box.innerHTML = '';
+  S[key].forEach((it, i) => {
+    const l = document.createElement('label'); l.className = it.on ? '' : 'off';
+    l.innerHTML = `<input type="checkbox" ${it.on ? 'checked' : ''}><span></span>${it.free ? '<span class="free">준비물 없음</span>' : ''}${it.mine ? '<button class="del" title="지우기">✕</button>' : ''}`;
+    l.querySelector('span').textContent = it.t;
+    l.querySelector('input').onchange = e => { it.on = e.target.checked; persist(); items(boxId, key); if (stage !== 'who') draw(); };
+    const d = l.querySelector('.del'); if (d) d.onclick = e => { e.preventDefault(); S[key].splice(i, 1); persist(); items(boxId, key); draw(); };
+    box.appendChild(l);
+  });
+}
+function addItem(inputId, key, boxId) {
+  const v = $(inputId).value.trim(); if (!v) return;
+  S[key].push({ t: v.slice(0, 20), on: true, mine: true }); $(inputId).value = ''; persist(); items(boxId, key); draw();
+}
+$('giftAdd').onclick = () => addItem('giftNew', 'gifts', 'giftItems');
+$('missionAdd').onclick = () => addItem('missionNew', 'missions', 'missionItems');
+$('giftNew').onkeydown = e => { if (e.key === 'Enter') $('giftAdd').click(); };
+$('missionNew').onkeydown = e => { if (e.key === 'Enter') $('missionAdd').click(); };
+
+function whoUI() {
+  $('numRow').hidden = S.whoMode !== 'num'; $('namesRow').hidden = S.whoMode !== 'names';
+  if (stage === 'who') draw(); updateInfo();
+}
+function whatUI() {
+  $('giftBox').hidden = S.whatMode === 'none';          // 미션판도 성공 뒤 선물판을 쓰므로 함께 보여 줌
+  $('missionBox').hidden = S.whatMode !== 'mission';
+  showSteps();
+}
+$('nInput').value = S.n;
+const setN = v => { S.n = Math.max(2, Math.min(60, v | 0)); $('nInput').value = S.n; S.drawn = S.drawn.filter(p => allPeople().includes(p)); persist(); whoUI(); };
+$('nMinus').onclick = () => setN(S.n - 1); $('nPlus').onclick = () => setN(S.n + 1);
+$('nInput').onchange = e => setN(e.target.value);
+$('names').value = S.names;
+$('names').oninput = e => { S.names = e.target.value; persist(); whoUI(); };
+$('removeOn').checked = S.remove;
+$('removeOn').onchange = e => { S.remove = e.target.checked; persist(); whoUI(); };
+function refill() { S.drawn = []; persist(); whoUI(); }
+$('refillBtn').onclick = refill;
+function updateInfo() {
+  const all = allPeople().length, left = people().length;
+  $('leftInfo').textContent = S.remove ? `남은 분 ${left} / ${all}` : `모두 ${all}분`;
+  $('refillBtn').hidden = !S.remove || left === all;
+}
+function showLog() { $('log').innerHTML = S.log.length ? S.log.map(h => `<div>${h}</div>`).join('') : '<div style="color:#a89a90">아직 없어요</div>'; }
+$('clearLog').onclick = () => { if (confirm('오늘 기록을 지울까요?')) { S.log = []; persist(); showLog(); } };
+
+seg('whoMode', 'whoMode', whoUI); seg('whatMode', 'whatMode', whatUI);
+items('giftItems', 'gifts'); items('missionItems', 'missions');
+whoUI(); whatUI(); showLog(); showSound();
+addEventListener('resize', resize); resize(); idle();
+window.__wheel = { get stage() { return stage; }, get angle() { return angle; }, slices, S };   // 시험용
+</script>
+</body>
+</html>
