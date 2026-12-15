@@ -37,6 +37,9 @@
     .spin canvas{width:82px;height:82px}
     .spin small{font-size:12px;color:var(--muted);text-align:center;line-height:1.2;min-height:28px;word-break:keep-all}
     .right{display:flex;flex-direction:column;gap:6px}
+    .hint{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:15.5px;line-height:1.45;color:var(--muted);background:var(--wood-dark);border:1px solid var(--line);border-radius:14px;padding:6px;word-break:keep-all}
+    .hint b{color:#ffd75e}
+    .gbtn{height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--wood-dark);color:#fff;font-size:17px;font-weight:800}
     .power{position:relative;height:56px;border-radius:14px;background:var(--wood-dark);border:2px solid #7a5a3a;overflow:hidden;touch-action:none}
     .power .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#7fd69a,#ffd75e 60%,#ff6b4a)}
     .power .lab{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none;text-align:center;line-height:1.2}
@@ -95,7 +98,7 @@
 
 <header class="top">
   <a class="home" href="index.html#playground"><img src="assets/img/etc/heart.png" alt="">국단비</a>
-  <h1>🎱 <span class="long">국단비 놀이터 · </span>국단비 당구장</h1>
+  <h1><img src="assets/img/etc/billiard-red.png" alt="" style="height:1.1em;vertical-align:-.18em"> <span class="long">국단비 놀이터 · </span>국단비 당구장</h1>
   <div class="r">
     <button class="pause" id="pauseBtn" aria-label="잠깐 멈춤">⏸</button>
     <button class="sound" id="soundBtn" aria-label="효과음 켜고 끄기">🔇</button>
@@ -107,10 +110,8 @@
   <div class="ctrl">
     <div class="spin"><canvas id="spinCv" width="164" height="164"></canvas><small id="spinLab">당점: 가운데</small></div>
     <div class="right">
-      <div class="power" id="power"><div class="fill" id="powFill"></div><div class="lab" id="powLab">힘 막대를 오른쪽으로 끌었다 놓으면 딱!</div></div>
-      <div class="row">
-        <button id="aimL">◀ 조금</button><button id="aimR">조금 ▶</button><button id="guideBtn">안내선: 길게</button>
-      </div>
+      <div class="hint" id="hint"><span>당구대 아무 곳에나 손가락을 대고<br><b>뒤로 당겼다 놓으면</b> 화살표 쪽으로 딱!</span></div>
+      <button class="gbtn" id="guideBtn">안내선: 길게</button>
     </div>
   </div>
 </div>
@@ -122,7 +123,7 @@
 </div>
 
 <div class="layer" id="start" hidden>
-  <h2>🎱 국단비 당구장</h2>
+  <h2><img src="assets/img/etc/billiard-red.png" alt="" style="height:1.1em;vertical-align:-.18em"> 국단비 당구장</h2>
   <p class="lbl">놀이</p>
   <div class="games" id="gameOpt">
     <button data-g="pocket">🎱 포켓볼<small>공을 구멍에 쏙</small></button>
@@ -166,7 +167,10 @@
 <script src="assets/js/flowers.js"></script>
 <script>
 /* ===== 설정 (주인님이 고치기 쉬운 곳) ===== */
-const TL = 800, TS = 400, R = 14;      // 공 반지름: 실제 비율은 9, 폰에서 잘 보이게 약 1.5배      // 당구대 긴 변·짧은 변, 공 반지름 (당구대 단위)
+const TL = 800, TS = 400;             // 당구대 긴 변·짧은 변 (당구대 단위)
+const BALL_R = { pocket: 28, four: 18, three: 18 };   // 공 반지름 — 실제 비율은 9, 하기 좋게 크게 (주인님 결정)
+const HOLE = 14;                      // 포켓 구멍 그림 크기 기준 (공을 키워도 구멍 그림은 그대로)
+let R = 18;
 const VMIN = 220, VMAX = 1650;        // 가장 약하게·세게 칠 때 공 빠르기
 const SLIDE = 380, ROLL = 170;        // 미끄러질 때·구를 때 느려지는 정도
 const SPIN_DECAY = 160;               // 옆 회전이 줄어드는 정도
@@ -245,9 +249,10 @@ function stepWorld(W, dt, ev) {
     b.rx += b.ux * dt; b.ry += b.uy * dt;
     // 구멍
     if (W.pockets) {
-      for (const [px, py, pr] of POCKETS) if (Math.hypot(b.x - px, b.y - py) < pr) { b.out = true; b.vx = b.vy = 0; b.pk = [px, py]; ev.potted.push(b.id); break; }
+      for (const [px, py, pr] of POCKETS) if (Math.hypot(b.x - px, b.y - py) < pr + (R - HOLE) * .6) { b.out = true; b.vx = b.vy = 0; b.pk = [px, py]; b.sink = .35; b.sx = b.x; b.sy = b.y; ev.potted.push(b.id); break; }
       if (b.out) continue;
-      const mouthX = b.y < 38 || b.y > TS - 38, mouthY = b.x < 38 || b.x > TL - 38 || Math.abs(b.x - TL / 2) < 30;
+      const mc = 38 + (R - HOLE), ms = 30 + (R - HOLE) * .7;
+      const mouthX = b.y < mc || b.y > TS - mc, mouthY = b.x < mc || b.x > TL - mc || Math.abs(b.x - TL / 2) < ms;
       rail(b, mouthX, mouthY, ev);
       if (b.x < -30 || b.x > TL + 30 || b.y < -30 || b.y > TS + 30) { b.out = true; b.vx = b.vy = 0; let best = POCKETS[0]; POCKETS.forEach(p => { if (Math.hypot(b.x - p[0], b.y - p[1]) < Math.hypot(b.x - best[0], b.y - best[1])) best = p; }); b.pk = [best[0], best[1]]; ev.potted.push(b.id); }
     } else rail(b, false, false, ev);
@@ -317,12 +322,13 @@ const POOL_COLORS = { 1: '#f5c518', 2: '#1f4fd1', 3: '#d42a2a', 4: '#6b2fa8', 5:
 let world, players, turn, shots, run, state = 'idle', aim = 0, power = .5, spinA = 0, spinB = 0, msg = { t: 0, txt: '', sub: '' }, fx = [], lastShot = null, cpuPlan = null, goal = 0, hopT = [0, 0], sadT = [0, 0];
 function ball(id, x, y, kind, color, num) { return { id, x, y, vx: 0, vy: 0, ux: 0, uy: 0, w: 0, rx: 0, ry: 0, out: false, kind, color, num }; }
 function setupGame() {
+  R = BALL_R[game];
   const balls = [];
   if (game === 'pocket') {
     balls.push(ball(0, 200, 200, 'cue', '#fffdf5'));
-    const dx = 2 * R * .866 + .4, order = [1, 2, 3, 4, 9, 5, 6, 7, 8], rows = [1, 2, 3, 2, 1];
+    const dx = 2 * R * .866 + .4, order = [1, 2, 3, 4, 5, 6], rows = [1, 2, 3];
     let k = 0;
-    rows.forEach((n, i) => { for (let j = 0; j < n; j++) { const num = order[k++]; balls.push(ball(num, 600 + i * dx, 200 + (j - (n - 1) / 2) * (2 * R + .4), 'num', POOL_COLORS[num], num)); } });
+    rows.forEach((n, i) => { for (let j = 0; j < n; j++) { const num = order[k++]; balls.push(ball(num, 570 + i * dx, 200 + (j - (n - 1) / 2) * (2 * R + .4), 'num', POOL_COLORS[num], num)); } });
   } else if (game === 'four') {
     balls.push(ball(0, 170, 250, 'cue', '#fffdf5'), ball(1, 170, 150, 'cue2', '#ffd23a'), ball(2, 600, 200, 'red', '#d8202a'), ball(3, 400, 200, 'red', '#d8202a'));
   } else {
@@ -384,7 +390,7 @@ function endShot() {
     if (objs.length) { P.score += objs.length; scored = true; txt = `🎱 ${objs.length}개 쏙! +${objs.length}`; }
     if (scratch) {
       foul = true; txt = (txt ? txt + ' · ' : '') + '앗! 흰 공이 빠졌어요'; sub = '흰 공은 처음 자리로';
-      const c = world.balls.find(b => b.id === 0); c.out = false; c.pk = null; placeFree(c, 200, 200);
+      const c = world.balls.find(b => b.id === 0); c.out = false; c.pk = null; c.sink = 0; placeFree(c, 200, 200);
     } else if (!objs.length) txt = ev.order.length ? '아깝다! 들어간 공이 없어요' : '공을 맞히지 못했어요';
     keep = scored && !scratch;
     if (world.balls.filter(b => b.id !== 0).every(b => b.out)) return finishGame();
@@ -537,8 +543,8 @@ function tableArt() {
   // 구멍
   // 구멍 (그림은 테두리 안에 맞춰 그림 — 공이 들어가는 범위는 POCKETS)
   if (!blue) POCKETS.forEach(([px, py, pr], i) => {
-    const corner = i % 3 !== 1, hx = corner ? Math.sign(px - TL / 2) * R * .35 + (px < TL / 2 ? 0 : TL) : TL / 2, hy = corner ? (py < 0 ? -R * .35 : TS + R * .35) : (py < 0 ? -R * .55 : TS + R * .55);
-    const [sx, sy] = vert ? [hy * S, (TL - hx) * S] : [hx * S, hy * S], hr = R * S * (corner ? 1.85 : 1.6);
+    const corner = i % 3 !== 1, hx = corner ? Math.sign(px - TL / 2) * HOLE * .35 + (px < TL / 2 ? 0 : TL) : TL / 2, hy = corner ? (py < 0 ? -HOLE * .35 : TS + HOLE * .35) : (py < 0 ? -HOLE * .55 : TS + HOLE * .55);
+    const [sx, sy] = vert ? [hy * S, (TL - hx) * S] : [hx * S, hy * S], hr = HOLE * S * (corner ? 1.85 : 1.6);
     g.fillStyle = '#2a1608'; g.beginPath(); g.arc(sx, sy, hr + 4, 0, 7); g.fill();
     const pg = g.createRadialGradient(sx, sy, 1, sx, sy, hr); pg.addColorStop(0, '#000'); pg.addColorStop(1, '#1c1c1c');
     g.fillStyle = pg; g.beginPath(); g.arc(sx, sy, hr, 0, 7); g.fill();
@@ -555,12 +561,13 @@ function draw() {
   if (!feltCache) feltCache = tableArt();
   ctx.drawImage(feltCache.c, OX - RAIL - 8, OY - RAIL - 8, feltCache.ww, feltCache.hh);
   // 안내선
-  if ((state === 'aim' || state === 'cpuAim') && guide > 0) drawGuide();
-  // 큐 (치기 전)
-  if (state === 'aim' || state === 'cpuAim') drawCue();
+  const aiming = (state === 'aim' && pull && pullLen() >= PULL_MIN) || state === 'cpuAim';
+  if (aiming && guide > 0) drawGuide();
   // 공 그림자 → 공
   world.balls.forEach(b => { if (b.out) return; const [sx, sy] = toS(b.x, b.y); ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(sx + R * S * .35, sy + R * S * .45, R * S * 1.02, R * S * .9, 0, 0, 7); ctx.fill(); });
-  world.balls.forEach(b => { if (!b.out) drawBall(b); });
+  world.balls.forEach(b => { if (!b.out) drawBall(b); else if (b.sink > 0 && b.pk) drawSink(b); });
+  if (aiming) drawArrow();
+  if (state === 'aim' && pull) drawPullBand();
   // 내 공 표시
   if (state === 'aim' || state === 'cpuAim' || state === 'cpuThink') { const c = curBall(), [sx, sy] = toS(c.x, c.y); ctx.strokeStyle = `rgba(255,255,255,${.5 + .4 * Math.sin(T * 5)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx, sy, R * S + 5, 0, 7); ctx.stroke(); }
   drawFx();
@@ -623,18 +630,38 @@ function drawBall(b) {
   ctx.restore();
 }
 function shade(hex, k) { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, f = c => Math.round(k < 0 ? c * (1 + k) : c + (255 - c) * k); return `rgb(${f(r)},${f(g)},${f(b)})`; }
-function drawCue() {
+// 나갈 방향 화살표 (세기에 따라 길이·굵기·색)
+function drawArrow() {
   const c = curBall(), [sx, sy] = toS(c.x, c.y), a = angS(state === 'cpuAim' && cpuPlan ? cpuPlan.cur : aim);
-  const pull = 10 + (powerDrag || state === 'cpuAim' ? power * 46 : 8), len = Math.min(CW, CH) * .9;
-  ctx.save(); ctx.translate(sx, sy); ctx.rotate(a + Math.PI);
-  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(R * S + pull + 4, 4, len, 6);
-  const g = ctx.createLinearGradient(0, -4, 0, 4); g.addColorStop(0, '#f4d8a8'); g.addColorStop(.5, '#c8915a'); g.addColorStop(1, '#8a5a2a');
-  ctx.fillStyle = g;
-  ctx.beginPath(); ctx.moveTo(R * S + pull, -2.2); ctx.lineTo(R * S + pull + len, -4.5); ctx.lineTo(R * S + pull + len, 4.5); ctx.lineTo(R * S + pull, 2.2); ctx.fill();
-  ctx.fillStyle = '#2a1a10'; ctx.fillRect(R * S + pull + len * .62, -4, len * .38, 8);
-  ctx.fillStyle = '#fff'; ctx.fillRect(R * S + pull + 3, -2.3, 8, 4.6);
-  ctx.fillStyle = '#3a7bd5'; ctx.fillRect(R * S + pull, -2.2, 3, 4.4);
+  const r = R * S, len = r + 24 + power * Math.min(CW, CH) * .32, w = 5 + power * 7;
+  const col = power < .4 ? '#7fe07f' : power < .75 ? '#ffd75e' : '#ff6b4a';
+  ctx.save(); ctx.translate(sx, sy); ctx.rotate(a);
+  ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 6;
+  ctx.fillStyle = col; ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(r + 4, -w / 2); ctx.lineTo(len - w * 1.8, -w / 2); ctx.lineTo(len - w * 1.8, -w * 1.5); ctx.lineTo(len, 0);
+  ctx.lineTo(len - w * 1.8, w * 1.5); ctx.lineTo(len - w * 1.8, w / 2); ctx.lineTo(r + 4, w / 2); ctx.closePath();
+  ctx.fill(); ctx.shadowBlur = 0; ctx.stroke();
   ctx.restore();
+  // 세기 글씨
+  const tx = sx + Math.cos(a) * (len + 22), ty = sy + Math.sin(a) * (len + 22);
+  ctx.font = '900 16px "Apple SD Gothic Neo",sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.7)';
+  const t = `세기 ${Math.round(power * 100)}%`; ctx.strokeText(t, tx, ty + 5); ctx.fillStyle = col; ctx.fillText(t, tx, ty + 5);
+}
+// 당기는 손가락 표시 (고무줄)
+function drawPullBand() {
+  ctx.setLineDash([4, 6]); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(pull.x0, pull.y0); ctx.lineTo(pull.x, pull.y); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.arc(pull.x0, pull.y0, 8, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(255,215,94,.8)'; ctx.beginPath(); ctx.arc(pull.x, pull.y, 12, 0, 7); ctx.fill();
+  if (pullLen() < PULL_MIN) { ctx.font = '800 15px "Apple SD Gothic Neo",sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText('뒤로 당기세요', pull.x0, pull.y0 - 18); }
+}
+// 구멍으로 빨려 들어가는 공
+function drawSink(b) {
+  const k = b.sink / .35, x = b.pk[0] + (b.sx - b.pk[0]) * k, y = b.pk[1] + (b.sy - b.pk[1]) * k;
+  const ox = b.x, oy = b.y; b.x = x; b.y = y;
+  ctx.save(); const [sx, sy] = toS(x, y); ctx.translate(sx, sy); ctx.scale(.35 + .65 * k, .35 + .65 * k); ctx.translate(-sx, -sy); ctx.globalAlpha = .4 + .6 * k;
+  drawBall(b); ctx.restore(); b.x = ox; b.y = oy;
 }
 function drawGuide() {
   const c = curBall(), a = state === 'cpuAim' && cpuPlan ? cpuPlan.cur : aim;
@@ -723,40 +750,41 @@ spinCv.addEventListener('pointerdown', e => { if (state !== 'aim') return; spinD
 spinCv.addEventListener('pointermove', e => { if (spinDrag) setSpin(e); });
 spinCv.addEventListener('pointerup', () => spinDrag = false);
 
-/* ===== 조준·힘 ===== */
-let aimDrag = false;
+/* ===== 조준·힘: 고무줄처럼 당겼다 놓기 =====
+   당구대 아무 곳에나 손가락을 대고 뒤로 당기면 → 흰 공에서 반대쪽(나갈 방향)으로 화살표.
+   많이 당길수록 세게. 처음 자리 근처로 되돌려 놓으면 취소 */
+let pull = null;           // { x0, y0, x, y } 화면 좌표
+const PULL_MIN = 14;
+function pullLen() { return pull ? Math.hypot(pull.x0 - pull.x, pull.y0 - pull.y) : 0; }
+function applyPull() {
+  const dxs = pull.x0 - pull.x, dys = pull.y0 - pull.y, L = Math.hypot(dxs, dys);
+  if (L < PULL_MIN) return;
+  // 화면 방향 → 당구대 방향
+  const dxT = vert ? -dys : dxs, dyT = vert ? dxs : dys;
+  aim = Math.atan2(dyT, dxT);
+  power = Math.max(.04, Math.min(1, (L - PULL_MIN) / (Math.min(CW, CH) * .42)));
+}
 cv.addEventListener('pointerdown', e => {
   if (state !== 'aim') return;
-  aimDrag = true; cv.setPointerCapture(e.pointerId); aimAt(e);
+  const b = cv.getBoundingClientRect();
+  pull = { x0: e.clientX - b.left, y0: e.clientY - b.top, x: e.clientX - b.left, y: e.clientY - b.top };
+  try { cv.setPointerCapture(e.pointerId); } catch (er) {}
 });
-cv.addEventListener('pointermove', e => { if (aimDrag) aimAt(e); });
-cv.addEventListener('pointerup', () => aimDrag = false);
-function aimAt(e) {
-  const b = cv.getBoundingClientRect(), [tx, ty] = toT(e.clientX - b.left, e.clientY - b.top), c = curBall();
-  if (Math.hypot(tx - c.x, ty - c.y) < R * 1.5) return;
-  aim = Math.atan2(ty - c.y, tx - c.x);
-}
-const powEl = $('power');
-let powerDrag = false;
-function setPow(e) { const b = powEl.getBoundingClientRect(); power = Math.max(0, Math.min(1, (e.clientX - b.left - 8) / (b.width - 16))); showPow(); }
-function showPow() { $('powFill').style.width = power * 100 + '%'; $('powLab').textContent = powerDrag ? `힘 ${Math.round(power * 100)}% — 놓으면 딱!` : `힘 ${Math.round(power * 100)}% · 오른쪽으로 끌었다 놓으면 딱!`; }
-powEl.addEventListener('pointerdown', e => { if (state !== 'aim') return; powerDrag = true; powEl.setPointerCapture(e.pointerId); setPow(e); });
-powEl.addEventListener('pointermove', e => { if (powerDrag) setPow(e); });
-powEl.addEventListener('pointerup', () => { if (!powerDrag) return; powerDrag = false; if (power < .03) { power = .5; showPow(); return; } showPow(); shoot(); });
-powEl.addEventListener('pointercancel', () => { powerDrag = false; showPow(); });
-let fineDir = 0, fineT = 0;
-[['aimL', -1], ['aimR', 1]].forEach(([id, d]) => {
-  const b = $(id);
-  b.addEventListener('pointerdown', e => { if (state !== 'aim') return; fineDir = d; fineT = 0; b.classList.add('down'); aim += (vert ? -1 : 1) * d * .0025; });
-  const up = () => { fineDir = 0; b.classList.remove('down'); };
-  b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up);
+cv.addEventListener('pointermove', e => {
+  if (!pull) return;
+  const b = cv.getBoundingClientRect(); pull.x = e.clientX - b.left; pull.y = e.clientY - b.top; applyPull();
 });
+cv.addEventListener('pointerup', () => {
+  if (!pull) return;
+  const L = pullLen(); pull = null;
+  if (state === 'aim' && L >= PULL_MIN) shoot();
+  else if (state === 'aim') say('손가락을 대고 뒤로 당겼다 놓으세요', '', 1.4);
+});
+cv.addEventListener('pointercancel', () => { pull = null; });
 $('guideBtn').onclick = () => { guide = (guide + 2) % 3; save('gukdanbi-pool-guide', guide); showGuideBtn(); guideKey = ''; };
 const showGuideBtn = () => $('guideBtn').textContent = '안내선: ' + ['없음', '짧게', '길게'][guide];
 function updateCtrl() {
-  const on = state === 'aim';
-  powEl.classList.toggle('off', !on); ['aimL', 'aimR'].forEach(id => $(id).disabled = !on);
-  showPow();
+  $('hint').innerHTML = '<span>' + (state === 'aim' ? '당구대 아무 곳에나 손가락을 대고<br><b>뒤로 당겼다 놓으면</b> 화살표 쪽으로 딱!' : state === 'roll' ? '공이 굴러가는 중…' : `${players[turn] ? players[turn].name : ''} 차례`) + '</span>';
 }
 document.addEventListener('keydown', e => {
   if (!introDone) { if (e.key === 'Enter') endIntro(); return; }
@@ -764,8 +792,8 @@ document.addEventListener('keydown', e => {
   if (state !== 'aim') return;
   if (e.key === 'ArrowLeft') { aim -= .004; e.preventDefault(); }
   if (e.key === 'ArrowRight') { aim += .004; e.preventDefault(); }
-  if (e.key === 'ArrowUp') { power = Math.min(1, power + .05); showPow(); e.preventDefault(); }
-  if (e.key === 'ArrowDown') { power = Math.max(.05, power - .05); showPow(); e.preventDefault(); }
+  if (e.key === 'ArrowUp') { power = Math.min(1, power + .05); e.preventDefault(); }
+  if (e.key === 'ArrowDown') { power = Math.max(.05, power - .05); e.preventDefault(); }
   if (e.key === ' ') { e.preventDefault(); shoot(); }
 });
 
@@ -776,7 +804,6 @@ function loop(t) {
   const dt = Math.min(.033, (t - last) / 1000 || 0); last = t; T += dt;
   if (msg.t > 0) msg.t -= dt;
   hopT = hopT.map(h => Math.max(0, h - dt)); sadT = sadT.map(h => Math.max(0, h - dt));
-  if (fineDir && state === 'aim') { fineT += dt; if (fineT > .35) aim += (vert ? -1 : 1) * fineDir * .02 * dt * (1 + fineT * 2); }
   if (state === 'roll') updateRoll(dt);
   if (state === 'cpuAim' && cpuPlan) {
     cpuPlan.t += dt;
@@ -785,6 +812,7 @@ function loop(t) {
     power = cpuPlan.p * Math.min(1, cpuPlan.t / 1.3); spinA = cpuPlan.sa; spinB = cpuPlan.sb;
     if (cpuPlan.t > 1.7) { aim = cpuPlan.a; power = cpuPlan.p; drawSpin(); shoot(); }
   }
+  world.balls.forEach(b => { if (b.sink > 0) b.sink = Math.max(0, b.sink - dt); });
   updateFx(dt);
   draw();
   requestAnimationFrame(loop);
@@ -802,9 +830,9 @@ function finishGame() {
   const me = players[0], op = players[1];
   let title, text, win = false;
   if (vs === 'solo') {
-    if (game === 'pocket') { title = '🎱 공을 다 넣었어요!'; text = `<b>${shots}번</b> 만에 9개를 모두 넣었어요`; win = true; }
+    if (game === 'pocket') { title = '🎱 공을 다 넣었어요!'; text = `<b>${shots}번</b> 만에 6개를 모두 넣었어요`; win = true; }
     else { title = `${game === 'four' ? '🔴 4구' : '🔵 3쿠션'} 연습 끝`; text = `${SOLO_SHOTS[game]}번 쳐서 <b>${me.score}점</b>`; win = me.score >= SOLO_GIFT[game]; if (!win) text += `<br>${SOLO_GIFT[game]}점 넘으면 꽃 선물이 있어요`; }
-    const key = `gukdanbi-pool-best-${game}`, prev = Number(load(key, 0));
+    const key = `gukdanbi-pool-best-${game}${game === 'pocket' ? '6' : ''}`, prev = Number(load(key, 0));
     const better = game === 'pocket' ? (!prev || shots < prev) : me.score > prev;
     if (better) { save(key, game === 'pocket' ? shots : me.score); text += '<br>🏆 새 최고 기록입니다!'; }
     else if (prev) text += `<br>최고 기록 ${prev}${game === 'pocket' ? '번' : '점'}`;
@@ -827,7 +855,7 @@ function finishGame() {
   $('done').hidden = false;
 }
 const HOWTO = {
-  pocket: '번호 공 9개를 구멍에 넣어요. 넣으면 한 번 더! 흰 공이 빠지면 차례가 넘어가요.',
+  pocket: '번호 공 6개를 구멍에 넣어요. 넣으면 한 번 더! 흰 공이 빠지면 차례가 넘어가요.',
   four: '내 공(흰 공)으로 <b>빨간 공 두 개를 다</b> 맞히면 1점, 계속 쳐요. <b>노란 공(상대 공)</b>을 맞히면 −1점.',
   three: '내 공이 다른 두 공을 맞히기 전에 <b>쿠션(벽)에 3번 이상</b> 닿으면 1점. 안내선에 쿠션 번호가 나와요.',
 };
@@ -843,9 +871,9 @@ function showStart() {
     go.innerHTML = GOALS[game].map(v => `<button data-n="${v}" class="${v === goalOf(game) ? 'on' : ''}">${v}점</button>`).join('');
     go.querySelectorAll('button').forEach(b => b.onclick = () => { save('gukdanbi-pool-goal-' + game, b.dataset.n); showStart(); });
   }
-  $('howto').innerHTML = HOWTO[game] + '<br>① 당구대를 손가락으로 누르면 그쪽을 겨눠요 (◀ ▶로 조금씩)<br>② 왼쪽 아래 흰 공 그림에서 <b>당점</b>을 찍어요<br>③ 힘 막대를 오른쪽으로 끌었다 놓으면 딱!';
-  const solo = vs === 'solo', best = Number(load(`gukdanbi-pool-best-${game}`, 0)), wins = Number(load(`gukdanbi-pool-wins-${game}`, 0));
-  $('record').textContent = solo ? (best ? `혼자 최고 기록 ${best}${game === 'pocket' ? '번' : '점'}` : (game === 'pocket' ? '9개를 몇 번 만에 넣을까요?' : `${SOLO_SHOTS[game]}번 쳐서 몇 점?`)) : (vs.startsWith('cpu') ? `컴퓨터를 이긴 판 ${wins}번` : '폰 하나로 번갈아 쳐요');
+  $('howto').innerHTML = HOWTO[game] + '<br>① 왼쪽 아래 흰 공 그림에서 <b>당점</b>을 찍어요<br>② 당구대 아무 곳에나 손가락을 대고 <b>고무줄처럼 뒤로 당겨요</b> — 공이 나갈 쪽으로 화살표가 나와요<br>③ 많이 당길수록 세게! 손을 놓으면 딱 (처음 자리로 되돌려 놓으면 취소)';
+  const solo = vs === 'solo', best = Number(load(`gukdanbi-pool-best-${game}${game === 'pocket' ? '6' : ''}`, 0)), wins = Number(load(`gukdanbi-pool-wins-${game}`, 0));
+  $('record').textContent = solo ? (best ? `혼자 최고 기록 ${best}${game === 'pocket' ? '번' : '점'}` : (game === 'pocket' ? '6개를 몇 번 만에 넣을까요?' : `${SOLO_SHOTS[game]}번 쳐서 몇 점?`)) : (vs.startsWith('cpu') ? `컴퓨터를 이긴 판 ${wins}번` : '폰 하나로 번갈아 쳐요');
   $('start').hidden = false;
 }
 document.querySelectorAll('#gameOpt button').forEach(b => b.onclick = () => { game = b.dataset.g; save('gukdanbi-pool-game', game); showStart(); });
