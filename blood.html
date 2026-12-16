@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>국단비 놀이터 | 혈액형 이야기</title>
-  <meta name="description" content="국단비 놀이터 — 재미로 보는 혈액형 궁합, 부모·자식 혈액형 참고표(ABO·Rh), 혈액형 퀴즈">
+  <meta name="description" content="국단비 놀이터 — 재미로 보는 혈액형 궁합, 부모·자식 혈액형 참고표, 혈액형 퀴즈">
   <link rel="icon" href="assets/img/etc/heart.png">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#3d2a23">
@@ -104,15 +104,16 @@
   <div class="title-box">
     <div class="sub-top">국단비 놀이터</div>
     <h2>국단비<br>혈액형 이야기</h2>
-    <div class="sub">궁합 · 부모와 자식 · 퀴즈</div>
+    <div class="sub">궁합 · 성격 · 부모와 자식 · 퀴즈</div>
     <div class="drops">🅰️🅱️🅾️🆎</div>
   </div>
   <div class="menu">
     <button data-go="match"><i>💞</i><span>혈액형 궁합 <span class="tag fun">재미로</span><small>나와 그 사람의 혈액형을 고르면 궁합 풀이</small></span></button>
-    <button data-go="family"><i>👨‍👩‍👧</i><span>부모·자식 혈액형 <span class="tag sci">과학</span><small>부모 혈액형(ABO·Rh)으로 자식에게 나올 수 있는 혈액형</small></span></button>
+    <button data-go="trait"><i>📖</i><span>혈액형별 성격 이야기 <span class="tag fun">참고</span><small>일본에서 시작된 "A형은 꼼꼼, B형은 자유" 이야기</small></span></button>
+    <button data-go="family"><i>👨‍👩‍👧</i><span>부모·자식 혈액형 <span class="tag sci">과학</span><small>부모 혈액형으로 자식에게 나올 수 있는 혈액형</small></span></button>
     <button data-go="quiz"><i>❓</i><span>혈액형 퀴즈 <span class="tag sci">과학</span><small>"이 부모에게서 나올 수 없는 혈액형은?" 5문제</small></span></button>
   </div>
-  <p class="notice"><b>궁합</b>은 재미로 보는 이야기이고 과학적 근거는 없습니다.<br><b>부모·자식 혈액형</b>과 <b>퀴즈</b>는 유전 법칙에 따른 참고 자료입니다.</p>
+  <p class="notice"><b>궁합</b>과 <b>성격 이야기</b>는 재미로 보는 이야기이고 과학적 근거는 없습니다.<br><b>부모·자식 혈액형</b>과 <b>퀴즈</b>는 유전 법칙에 따른 참고 자료입니다.</p>
 </section>
 
 <!-- 궁합 -->
@@ -130,17 +131,26 @@
   <p class="foot">혈액형 궁합은 재미로 보는 이야기입니다 · 사람의 마음은 혈액형보다 넓습니다</p>
 </section>
 
+<!-- 성격 이야기 -->
+<section id="trait" hidden>
+  <div class="card" style="animation:none"><h3 style="padding-right:0">📖 이 이야기는 어디서 나왔나요?</h3>
+    <p>1927년 일본의 교육학자 <b>후루카와 다케지</b>가 "혈액형에 따라 기질이 다르다"는 논문을 냈습니다. 그 뒤 잊혔다가 1970년대에 일본 방송인이자 작가 <b>노미 마사히코</b>의 혈액형 책이 크게 유행하면서 일본과 한국에 널리 퍼졌습니다.</p>
+    <p class="tip">⚠️ 그 뒤 여러 나라에서 큰 규모로 조사했지만 <b>혈액형과 성격은 관계가 없다</b>는 결과가 나왔습니다. 아래 내용은 <b>과학이 아니라 세상에 퍼진 이야기</b>로 재미 삼아 보세요. 혈액형으로 사람을 판단하거나 차별하면 안 됩니다.</p>
+  </div>
+  <div class="pick" id="tt"></div>
+  <div id="traitOut"></div>
+  <p class="foot">흔히 전해지는 혈액형 성격 이야기를 이비서가 정리했습니다 · 과학적 근거는 없습니다</p>
+</section>
+
 <!-- 부모·자식 -->
 <section id="family" hidden>
   <div class="panel">
     <h3>👨 아버지</h3>
     <div class="pick" id="fa"></div>
-    <div class="pick rh" id="faRh"></div>
   </div>
   <div class="panel">
     <h3>👩 어머니</h3>
     <div class="pick" id="mo"></div>
-    <div class="pick rh" id="moRh"></div>
   </div>
   <div id="famOut"></div>
   <details class="how">
@@ -157,9 +167,17 @@
         <tr><td>AB</td><td>AB형</td><td>AB형</td></tr>
         <tr><td>OO</td><td>O형</td><td>O형</td></tr>
       </table>
-      병원 검사로는 겉 혈액형만 압니다. AA인지 AO인지는 보통 가족 혈액형으로 짐작합니다.<br>
-      <b>Rh형</b>은 ABO와 따로 정해집니다. 플러스(+)가 마이너스(−)보다 세서 <b>++·+−는 Rh+</b>, <b>−−만 Rh−</b>입니다.
-      그래서 Rh+ 부모에게서도 Rh− 자식이 나올 수 있습니다. 한국인은 대부분 Rh+이고 Rh−는 약 0.1~0.3%입니다.
+      병원 검사로는 겉 혈액형만 압니다. AA인지 AO인지는 보통 가족 혈액형으로 짐작합니다.
+    </div>
+  </details>
+  <details class="how">
+    <summary>🩸 Rh+와 Rh−는 무엇인가요?</summary>
+    <div>
+      혈액형은 ABO 말고도 <b>Rh형</b>으로 한 번 더 나눕니다. 그래서 "A형 Rh+", "O형 Rh−"처럼 부릅니다.<br>
+      Rh형은 ABO와 <b>따로</b> 물려받습니다. 여기서도 유전자 두 개가 한 짝인데, 플러스(+)가 마이너스(−)보다 세서
+      <b>++와 +−는 Rh+</b>, <b>−−만 Rh−</b>가 됩니다. 그래서 Rh+ 부모 두 분에게서도 드물게 Rh− 자식이 나올 수 있습니다.<br>
+      <b>한국인은 99.7% 이상이 Rh+</b>이고 Rh−는 0.1~0.3% 정도로 아주 드뭅니다. 그래서 이 참고표는 <b>모두 Rh+로 보고</b> ABO 혈액형만 다룹니다.<br>
+      Rh−인 분은 수혈이나 출산 때 꼭 미리 병원에 알리세요.
     </div>
   </details>
   <p class="warn">⚠️ 시스-AB형·봄베이형처럼 아주 드물게 이 법칙을 벗어나는 혈액형이 있습니다(시스-AB형은 한국에서 비교적 많이 보고됨). 이 표로 친자 여부를 판단하면 안 됩니다. 수혈·출산 등 의료 판단은 반드시 병원 검사를 따르세요.</p>
@@ -180,7 +198,7 @@ const T = ['A','B','O','AB'];
 const LABEL = {A:'A형',B:'B형',O:'O형',AB:'AB형'};
 
 /* ===== 화면 이동 ===== */
-function show(id){ ['start','match','family','quiz'].forEach(s => $(s).hidden = s !== id); $('backBtn').hidden = id === 'start'; scrollTo(0,0); stopSpeak(); if(id==='quiz') newQuiz(); }
+function show(id){ ['start','match','trait','family','quiz'].forEach(s => $(s).hidden = s !== id); $('backBtn').hidden = id === 'start'; scrollTo(0,0); stopSpeak(); if(id==='quiz') newQuiz(); }
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
 $('backBtn').onclick = () => show('start');
 
@@ -225,15 +243,35 @@ picker($('me'), T, me, v=>v, v=>{me=v; drawMatch();});
 picker($('you'), T, you, v=>v, v=>{you=v; drawMatch();});
 drawMatch();
 
+/* ===== 성격 이야기 (세상에 퍼진 이야기, 과학 아님) ===== */
+const TRAIT = {
+ A:{w:'꼼꼼한 계획파', k:['성실','신중','배려','완벽주의'], g:'약속과 규칙을 잘 지키고 남을 세심하게 배려한다고 합니다. 일을 미리 계획하고 책임감 있게 끝까지 해낸다는 이야기가 많습니다.', c:'속마음을 잘 드러내지 않고 혼자 걱정을 쌓아 두기 쉽다고 합니다.'},
+ B:{w:'자유로운 호기심파', k:['솔직','열정','호기심','마이웨이'], g:'하고 싶은 일에 푹 빠지는 열정이 있고, 생각이 솔직하고 자유롭다고 합니다. 새로운 것을 좋아하고 분위기를 밝게 만든다는 이야기가 많습니다.', c:'관심 없는 일에는 금방 싫증을 내고 제 뜻대로 하려 한다는 말을 듣기도 합니다.'},
+ O:{w:'통 큰 대장파', k:['대범','리더십','정','현실적'], g:'시원시원하고 통이 크며, 사람을 잘 이끌고 정이 많다고 합니다. 목표가 생기면 힘 있게 밀고 나간다는 이야기가 많습니다.', c:'자존심이 강하고 고집이 세다는 말을 듣기도 합니다.'},
+ AB:{w:'독특한 아이디어파', k:['합리','개성','냉철','다재다능'], g:'생각이 합리적이고 남다른 아이디어가 많다고 합니다. 여러 방면에 재주가 있고 상황을 차분하게 본다는 이야기가 많습니다.', c:'속을 알기 어렵다거나 마음이 자주 바뀐다는 말을 듣기도 합니다.'}
+};
+let tt='A';
+function drawTrait(){
+  const t=TRAIT[tt];
+  $('traitOut').innerHTML=`<div class="card"><button class="speak" aria-label="읽어 주기">🔈</button>
+    <h3>${LABEL[tt]} — ${t.w}</h3>
+    <p style="margin:6px 0">${t.k.map(x=>`<span class="tag fun" style="margin:0 4px 4px 0;font-size:15px">${x}</span>`).join('')}</p>
+    <p>👍 ${t.g}</p><p class="tip">🤔 ${t.c}</p></div>`;
+  const b=$('traitOut').querySelector('.speak');
+  b.onclick=()=>speak(b,`${LABEL[tt]}, ${t.w}. ${t.g} ${t.c} 이 이야기는 과학적 근거가 없는 재미 이야기입니다.`);
+}
+picker($('tt'),T,tt,v=>LABEL[v],v=>{tt=v;drawTrait();});
+drawTrait();
+
 /* ===== 부모·자식 (유전 계산) ===== */
 const GENO = {A:['AA','AO'], B:['BB','BO'], AB:['AB'], O:['OO']};
 const RHG = {'+':['++','+-'], '-':['--']};
 function pheno(g){ const s=[...g].sort().join(''); return s.includes('A')&&s.includes('B')?'AB':s.includes('A')?'A':s.includes('B')?'B':'O'; }
 function kidsABO(f,m){ const out=new Set(); GENO[f].forEach(gf=>GENO[m].forEach(gm=>[...gf].forEach(x=>[...gm].forEach(y=>out.add(pheno(x+y)))))); return out; }
 function kidsRh(f,m){ const out=new Set(); RHG[f].forEach(gf=>RHG[m].forEach(gm=>[...gf].forEach(x=>[...gm].forEach(y=>out.add(x==='+'||y==='+'?'+':'-'))))); return out; }
-let fa='A', mo='O', faRh='+', moRh='+';
+let fa='A', mo='O';
 function drawFam(){
-  const k=kidsABO(fa,mo), r=kidsRh(faRh,moRh);
+  const k=kidsABO(fa,mo);
   const yes=T.filter(t=>k.has(t)).map(t=>LABEL[t]), no=T.filter(t=>!k.has(t)).map(t=>LABEL[t]);
   let why='';
   if(fa==='A'&&mo==='A'||fa==='B'&&mo==='B') why=`두 분이 모두 O가 숨은 ${LABEL[fa]}이면 O형 자식도 나올 수 있습니다.`;
@@ -241,11 +279,10 @@ function drawFam(){
   else if(k.has('O')) why='O형 부모 쪽은 O만 물려주므로, 다른 쪽에 O가 숨어 있으면 O형이 나옵니다.';
   if(fa==='AB'||mo==='AB') why += (why?' ':'') + 'AB형 부모는 A나 B 중 하나를 물려줍니다.';
   if(fa==='O'&&mo==='O') why='O형 부모는 O만 물려주므로 자식은 O형만 나옵니다.';
-  const rhWhy = r.size===2 ? (faRh==='+'&&moRh==='+' ? '두 분 모두 마이너스가 숨은 Rh+이면 Rh− 자식이 나올 수 있습니다.' : '플러스 쪽에 마이너스가 숨어 있으면 Rh− 자식도 나옵니다.') : (faRh==='-'&&moRh==='-' ? 'Rh− 부모 두 분은 마이너스만 물려주므로 자식은 Rh−만 나옵니다.' : '');
+  const rhWhy = '';
   $('famOut').innerHTML = `<div class="card"><button class="speak" aria-label="읽어 주기">🔈</button>
-    <h3>${LABEL[fa]} Rh${faRh} × ${LABEL[mo]} Rh${moRh}<br>자식에게 나올 수 있는 혈액형</h3>
+    <h3>아버지 ${LABEL[fa]} × 어머니 ${LABEL[mo]}<br>자식에게 나올 수 있는 혈액형</h3>
     <div class="kids">${T.map(t=>`<div class="kid ${k.has(t)?'yes':'no'}"><b>${t}</b><small>${k.has(t)?'⭕ 나옴':'✕ 안 나옴'}</small></div>`).join('')}</div>
-    <div class="kids rh" style="margin-top:8px">${['+','-'].map(s=>`<div class="kid ${r.has(s)?'yes':'no'}"><b>Rh${s==='+'?'+':'−'}</b><small>${r.has(s)?'⭕ 나옴':'✕ 안 나옴'}</small></div>`).join('')}</div>
     <p class="sum">나올 수 있는 혈액형: <b>${yes.join(', ')}</b>${no.length?`<br>나올 수 없는 혈액형: <b>${no.join(', ')}</b>`:''}</p>
     ${why||rhWhy?`<p class="sum">💡 ${[why,rhWhy].filter(Boolean).join(' ')}</p>`:''}</div>`;
   const b=$('famOut').querySelector('.speak');
@@ -254,8 +291,6 @@ function drawFam(){
 const rhFmt = v => v==='+' ? 'Rh+ (플러스)' : 'Rh− (마이너스)';
 picker($('fa'),T,fa,v=>v,v=>{fa=v;drawFam();});
 picker($('mo'),T,mo,v=>v,v=>{mo=v;drawFam();});
-picker($('faRh'),['+','-'],faRh,rhFmt,v=>{faRh=v;drawFam();});
-picker($('moRh'),['+','-'],moRh,rhFmt,v=>{moRh=v;drawFam();});
 drawFam();
 
 /* ===== 퀴즈 ===== */
