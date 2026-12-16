@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>국단비 놀이터 | 재미로 보는 국단비 운세</title>
+  <meta name="description" content="국단비 놀이터 — 재미로 보는 국단비 운세 · 토정비결(음력 생년월일로 보는 한 해 운세)">
+  <link rel="icon" href="assets/img/etc/heart.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#3d2a23">
+  <link rel="apple-touch-icon" href="assets/img/app/apple-touch-icon.png">
+  <style>
+    :root{
+      --wood:#3d2a23; --wood-dark:#2b231f; --red:#c8102e; --accent:#f0a37b; --gold:#ffd75e;
+      --muted:#e6dcd4; --line:rgba(255,255,255,.18); --purple:#c9a4ff; --violet:#5b34a0; --violet-dark:#46247f; --cream:#fffaf3;
+      --font:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+    }
+    *{margin:0;padding:0;box-sizing:border-box}
+    html,body{min-height:100%}
+    body{font-family:var(--font);background:var(--wood);color:#fff;display:flex;flex-direction:column;align-items:center;
+      -webkit-user-select:none;user-select:none;touch-action:manipulation}
+    a{color:inherit;text-decoration:none}
+    button,input,select{font-family:var(--font)}
+    button{cursor:pointer}
+
+    /* 상단 띠 */
+    .top{width:100%;height:56px;flex:none;display:flex;align-items:center;justify-content:space-between;
+      padding:0 4vw;background:var(--wood-dark);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:6}
+    .top .home{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px}
+    .top .home img{height:26px}
+    .top h1{font-size:18px;font-weight:700;color:var(--purple)}
+    .sound{width:44px;height:38px;border-radius:10px;border:1px solid var(--line);background:none;color:#fff;font-size:20px}
+    .sound.on{border-color:var(--accent);background:rgba(240,163,123,.15)}
+
+    main{width:100%;max-width:640px;display:flex;flex-direction:column;padding:16px 4vw 28px;gap:14px}
+    main[hidden]{display:none}
+
+    /* 덮개 공통 (환영·첫 화면·결과) */
+    .layer{position:fixed;inset:56px 0 0 0;z-index:5;background:var(--wood);display:flex;flex-direction:column;align-items:center;
+      text-align:center;padding:24px 5vw 30px;gap:14px;overflow-y:auto}
+    .layer[hidden]{display:none}
+    .layer p{font-size:18px;color:var(--muted);line-height:1.7;word-break:keep-all}
+
+    /* 환영 장면 */
+    .intro{background:#1a1411;cursor:pointer;justify-content:center}
+    .intro img{width:min(55vw,240px);animation:heartDrop 1.3s cubic-bezier(.3,0,.4,1) both;
+      -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 22%);mask-image:linear-gradient(to bottom,transparent 0,#000 22%)}
+    .intro .welcome{font-size:clamp(22px,5.5vw,30px);font-weight:800;line-height:1.5;color:#fff;opacity:0;animation:fadeUp .8s ease 1.2s forwards}
+    .intro .welcome b{color:var(--purple)}
+    .intro .skip{font-size:14px;color:var(--muted);opacity:0;animation:fadeUp .6s ease 1.8s forwards}
+    .intro.out{animation:fadeOut .5s ease forwards}
+    @keyframes heartDrop{0%{transform:translateY(-140%) rotate(-12deg);opacity:0}15%{opacity:1}60%{transform:translateY(0) rotate(0)}
+      75%{transform:translateY(-14%)}88%{transform:translateY(0)}94%{transform:translateY(-4%)}100%{transform:translateY(0)}}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+    @keyframes fadeOut{to{opacity:0}}
+    @keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.06)}100%{transform:scale(1)}}
+
+    /* 첫 화면 */
+    .title-box{width:100%;max-width:460px;background:linear-gradient(160deg,var(--violet),var(--violet-dark));border:2px solid #2f1560;
+      border-radius:18px;padding:26px 18px 22px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+    .title-box .sub-top{font-size:16px;color:var(--purple);font-weight:700;letter-spacing:.05em}
+    .title-box h2{font-size:clamp(28px,7.6vw,38px);font-weight:800;line-height:1.3;margin:6px 0 8px;word-break:keep-all}
+    .title-box .sub{font-size:clamp(18px,4.8vw,22px);font-weight:700;color:var(--gold)}
+    .menu{display:flex;flex-direction:column;gap:10px;width:100%;max-width:460px}
+    .menu button{padding:16px 18px;border-radius:16px;border:2px solid var(--line);background:var(--wood-dark);color:#fff;text-align:left;
+      font-size:22px;font-weight:800;line-height:1.35;display:flex;gap:14px;align-items:center}
+    .menu button i{font-style:normal;font-size:34px}
+    .menu button small{display:block;font-size:16px;font-weight:600;color:var(--muted)}
+    .menu button.main{border-color:var(--gold);background:rgba(255,215,94,.12)}
+    .notice{font-size:16px !important;color:var(--muted)}
+    .notice b{color:var(--gold)}
+
+    /* 입력 화면 */
+    .panel{background:var(--wood-dark);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+    .panel h3{font-size:20px;color:var(--purple)}
+    .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .seg button{height:56px;border-radius:14px;border:2px solid var(--line);background:none;color:var(--muted);font-size:21px;font-weight:800}
+    .seg button.on{background:var(--violet);border-color:var(--purple);color:#fff}
+    .date{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px}
+    .date label{display:flex;flex-direction:column;gap:4px;font-size:15px;color:var(--muted)}
+    select{height:60px;border-radius:14px;border:2px solid var(--accent);background:#fff;color:var(--wood-dark);font-size:23px;font-weight:800;
+      padding:0 8px;text-align:center;text-align-last:center;-webkit-appearance:none;appearance:none}
+    .leap{display:flex;align-items:center;gap:10px;font-size:19px;color:#fff;cursor:pointer}
+    .leap input{width:26px;height:26px;accent-color:var(--violet)}
+    .leap[hidden]{display:none}
+    .help{font-size:15px;color:var(--muted);line-height:1.5;word-break:keep-all}
+    .year-row{display:flex;gap:8px}
+    .year-row button{flex:1;height:56px;border-radius:14px;border:2px solid var(--line);background:none;color:var(--muted);font-size:19px;font-weight:800}
+    .year-row button.on{background:var(--violet);border-color:var(--purple);color:#fff}
+    .name{height:54px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--wood-dark);font-size:20px;font-weight:700;
+      padding:0 14px;-webkit-user-select:text;user-select:text}
+    .go{height:64px;border-radius:16px;border:none;background:var(--red);color:#fff;font-size:23px;font-weight:800}
+    .err{color:#ff9a9a;font-size:17px;font-weight:700;text-align:center;min-height:0}
+    .saved{display:flex;flex-wrap:wrap;gap:8px}
+    .saved button{padding:10px 14px;border-radius:22px;border:1.5px solid var(--purple);background:rgba(201,164,255,.12);color:#fff;font-size:17px;font-weight:700}
+    .saved .del{border-color:var(--line);background:none;color:var(--muted);font-size:15px}
+
+    /* 결과 화면 */
+    .result{justify-content:flex-start}
+    .who{font-size:18px;color:var(--muted)}
+    .who b{color:#fff}
+    .gwae{width:100%;max-width:520px;background:linear-gradient(160deg,var(--violet),var(--violet-dark));border:2px solid #2f1560;border-radius:18px;
+      padding:18px 16px;animation:pop .5s ease}
+    .gwae .num{font-size:clamp(40px,12vw,56px);font-weight:900;color:var(--gold);line-height:1.1;letter-spacing:.04em}
+    .gwae .num small{font-size:.5em;color:#fff;margin-left:4px}
+    .gwae .han{font-family:"Nanum Myeongjo","AppleMyungjo","Noto Serif KR",serif;font-size:clamp(26px,7.4vw,34px);font-weight:800;margin-top:8px;letter-spacing:.06em}
+    .gwae .read{font-size:17px;color:var(--purple);margin-top:2px}
+    .gwae .say{font-size:clamp(20px,5.4vw,24px);font-weight:800;margin-top:12px;line-height:1.45;word-break:keep-all}
+    .box{width:100%;max-width:520px;background:var(--cream);color:var(--wood-dark);border-radius:16px;padding:16px 16px 14px;text-align:left;position:relative}
+    .box h3{font-size:21px;color:var(--violet);margin-bottom:8px;padding-right:56px}
+    .box p{font-size:19px;line-height:1.75;color:#3b2f27;word-break:keep-all}
+    .speak{position:absolute;right:10px;top:10px;width:48px;height:42px;border-radius:12px;border:1.5px solid #d8c8b8;background:#fff;font-size:21px}
+    .speak.on{background:var(--accent);border-color:var(--accent)}
+    .months{display:flex;flex-direction:column;gap:8px;width:100%;max-width:520px}
+    .mon{background:var(--cream);color:var(--wood-dark);border-radius:14px;text-align:left;overflow:hidden}
+    .mon summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;font-size:20px;font-weight:800;cursor:pointer}
+    .mon summary::-webkit-details-marker{display:none}
+    .mon summary i{font-style:normal;flex:none;min-width:78px;padding:4px 0;border-radius:10px;background:var(--violet);color:#fff;font-size:16px;text-align:center}
+    .mon summary span{flex:1;font-size:17px;font-weight:600;color:#6a5a4e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .mon summary::after{content:'▾';color:#a08c7c}
+    .mon[open] summary::after{content:'▴'}
+    .mon[open] summary span{display:none}
+    .mon.now summary i{background:var(--red)}
+    .mon .body{padding:0 16px 14px;display:flex;gap:10px;align-items:flex-start}
+    .mon .body p{flex:1;font-size:19px;line-height:1.7;color:#3b2f27;word-break:keep-all}
+    .mon .body .speak{position:static;flex:none}
+    .han-line{font-family:"Nanum Myeongjo","AppleMyungjo","Noto Serif KR",serif;font-size:17px;line-height:1.7;color:var(--violet);font-weight:700;letter-spacing:.03em;margin-bottom:6px;word-break:keep-all}
+    .mon .body div{flex:1}
+    .gwae .title{font-size:15px;color:#e6dcd4;margin-top:4px}
+    .how{width:100%;max-width:520px;text-align:left;background:var(--wood-dark);border:1px solid var(--line);border-radius:14px;padding:4px 16px}
+    .how summary{font-size:17px;font-weight:700;color:var(--muted);padding:10px 0;cursor:pointer}
+    .how div{font-size:16px;line-height:1.8;color:var(--muted);padding-bottom:12px}
+    .how b{color:#fff}
+    .prize{width:min(70vw,300px);border-radius:14px;overflow:hidden;border:2px solid var(--purple);background:var(--wood-dark);animation:pop .6s ease}
+    .prize img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
+    .prize figcaption{font-size:18px;font-weight:800;padding:8px 6px;color:#fff}
+    .btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding-bottom:6px}
+    .big{padding:16px 30px;border-radius:40px;border:none;background:var(--red);color:#fff;font-size:20px;font-weight:800}
+    .ghost{padding:14px 24px;border-radius:40px;border:1.5px solid #fff;background:none;color:#fff;font-size:18px;font-weight:700}
+    .foot{font-size:14px !important;color:#b9a99a !important}
+  </style>
+</head>
+<body>
+
+<header class="top">
+  <a class="home" href="play.html"><img src="assets/img/etc/heart.png" alt="">놀이터</a>
+  <h1>🔮 국단비 운세</h1>
+  <button class="sound" id="soundBtn" aria-label="효과음 켜고 끄기">🔇</button>
+</header>
+
+<!-- 입력 화면 -->
+<main id="form" hidden>
+  <div class="panel">
+    <h3>📜 토정비결 · 생년월일 넣기</h3>
+    <div class="seg" id="calSeg">
+      <button data-cal="solar" class="on">양력 생일</button>
+      <button data-cal="lunar">음력 생일</button>
+    </div>
+    <div class="date">
+      <label>태어난 해<select id="by"></select></label>
+      <label>월<select id="bm"></select></label>
+      <label>일<select id="bd"></select></label>
+    </div>
+    <label class="leap" id="leapRow" hidden><input type="checkbox" id="leap"> 윤달에 태어났어요</label>
+    <p class="help" id="calHelp">주민등록증 생일이 양력이면 [양력 생일]을 그대로 고르세요. 음력으로 자동으로 바꿔 계산합니다.</p>
+  </div>
+
+  <div class="panel">
+    <h3>🗓 보는 해</h3>
+    <div class="year-row" id="yearRow"></div>
+  </div>
+
+  <div class="panel">
+    <h3>🙂 누구의 운세인가요? <small style="font-size:15px;color:var(--muted)">(안 써도 됩니다)</small></h3>
+    <input class="name" id="who" maxlength="8" placeholder="예: 나, 아내, 큰딸">
+    <div class="saved" id="saved"></div>
+  </div>
+
+  <p class="err" id="err"></p>
+  <button class="go" id="goBtn">🔮 운세 보기</button>
+</main>
+
+<!-- 환영 장면 -->
+<div class="layer intro" id="intro">
+  <img src="assets/img/etc/heart.png" alt="국단비 하트">
+  <p class="welcome"><b>국단비 놀이터</b>에<br>오신 것을 환영합니다</p>
+  <span class="skip">화면을 누르면 바로 시작</span>
+</div>
+
+<!-- 첫 화면 -->
+<div class="layer" id="start" hidden>
+  <div class="title-box">
+    <div class="sub-top">국단비 놀이터</div>
+    <h2>재미로 보는<br>국단비 운세</h2>
+    <div class="sub" id="subTitle">토정비결 · 2027 정미년</div>
+  </div>
+  <div class="menu">
+    <button class="main" id="tojeongBtn"><i>📜</i><span>토정비결<small>음력 생년월일로 보는 한 해 운세 · 열두 달 풀이</small></span></button>
+  </div>
+  <p class="notice"><b>재미로 보는 전통 운세</b>입니다.<br>좋은 말은 힘으로, 조심하라는 말은 지혜로 받아 주세요.</p>
+</div>
+
+<!-- 결과 화면 -->
+<div class="layer result" id="result" hidden>
+  <p class="who" id="whoLine"></p>
+  <div class="gwae">
+    <div class="num" id="gNum"></div>
+    <div class="han" id="gHan"></div>
+    <div class="read" id="gRead"></div>
+    <div class="title" id="gTitle"></div>
+    <div class="say" id="gSay"></div>
+  </div>
+  <div class="box">
+    <h3 id="totalTitle">한 해 총운</h3>
+    <button class="speak" data-speak="total" aria-label="읽어 주기">🔈</button>
+    <p class="han-line" id="gTotalHan"></p>
+    <p id="gTotal"></p>
+  </div>
+  <div class="months" id="months"></div>
+  <details class="how">
+    <summary>🧮 이 괘는 어떻게 나왔나요?</summary>
+    <div id="howText"></div>
+  </details>
+  <figure class="prize" id="prize" hidden><img id="prizeImg" alt=""><figcaption id="prizeName"></figcaption></figure>
+  <div class="btns">
+    <button class="big" id="familyBtn">👨‍👩‍👧 가족 운세도 보기</button>
+    <button class="ghost" id="homeBtn">처음으로</button>
+  </div>
+  <p class="foot">한문은 전해 오는 토정비결 원문, 풀이는 원문을 바탕으로 한 현대식 풀이입니다<br>재미로 보는 전통 운세 · 월은 모두 음력입니다</p>
+</div>
+
+<script src="assets/js/flowers.js"></script>
+<script src="assets/js/korean-lunar-calendar.min.js"></script>
+<script src="assets/js/tojeong-engine.js"></script>
+<script src="assets/js/tojeong.js"></script>
+<script>
+/* ===== 설정 ===== */
+const IMG_DIR = 'assets/img/flowers/';
+const NEXT_YEAR_FROM = [12, 15];          // 12월 15일부터 다음 해 운세를 기본으로
+const FIRST_BIRTH_YEAR = 1920;
+const KEY = 'gukdanbi-unse-people';       // 저장한 생일(이 폰에만)
+
+const $ = id => document.getElementById(id);
+function load(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
+function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+/* ===== 효과음 ===== */
+let soundOn = load('gukdanbi-sound', 'off') === 'on', actx = null;
+const soundBtn = $('soundBtn');
+function showSoundBtn() { soundBtn.textContent = soundOn ? '🔊' : '🔇'; soundBtn.classList.toggle('on', soundOn); }
+showSoundBtn();
+soundBtn.onclick = () => { soundOn = !soundOn; save('gukdanbi-sound', soundOn ? 'on' : 'off'); showSoundBtn(); soundBtn.blur(); if (soundOn) beep('tick'); };
+const SOUNDS = { tick: [[600, .04]], done: [[523, .12], [659, .12], [784, .12], [1047, .35]] };
+function beep(name) {
+  if (!soundOn) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    let t = actx.currentTime;
+    SOUNDS[name].forEach(([f, d]) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.frequency.value = f; g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+      o.connect(g).connect(actx.destination); o.start(t); o.stop(t + d); t += d;
+    });
+  } catch (e) {}
+}
+
+/* ===== 읽어 주기 (폰 한국어 음성) ===== */
+let speakingBtn = null;
+function speak(text, btn) {
+  if (!('speechSynthesis' in window)) { alert('이 폰에서는 읽어 주기를 쓸 수 없어요'); return; }
+  const same = speakingBtn === btn;
+  speechSynthesis.cancel(); if (speakingBtn) speakingBtn.classList.remove('on'); speakingBtn = null;
+  if (same) return;
+  const u = new SpeechSynthesisUtterance(text); u.lang = 'ko-KR'; u.rate = .9;
+  u.onend = u.onerror = () => { btn.classList.remove('on'); if (speakingBtn === btn) speakingBtn = null; };
+  speakingBtn = btn; btn.classList.add('on'); speechSynthesis.speak(u);
+}
+function stopSpeak() { if ('speechSynthesis' in window) speechSynthesis.cancel(); if (speakingBtn) speakingBtn.classList.remove('on'); speakingBtn = null; }
+
+/* ===== 보는 해 ===== */
+const now = new Date(), thisYear = now.getFullYear();
+const lateDec = (now.getMonth() + 1) * 100 + now.getDate() >= NEXT_YEAR_FROM[0] * 100 + NEXT_YEAR_FROM[1];
+const YEARS = lateDec ? [thisYear, thisYear + 1] : [thisYear];
+let year = lateDec ? thisYear + 1 : thisYear;
+const GAN = '甲乙丙丁戊己庚辛壬癸', JI = '子丑寅卯辰巳午未申酉戌亥';
+const GAN_K = '갑을병정무기경신임계', JI_K = '자축인묘진사오미신유술해';
+function yearName(y) { const g = Tojeong.yearGanji(y); return g ? GAN_K[GAN.indexOf(g[0])] + JI_K[JI.indexOf(g[1])] + '년' : ''; }
+function drawYears() {
+  $('yearRow').innerHTML = YEARS.map(y => `<button data-y="${y}" class="${y === year ? 'on' : ''}">${y} ${yearName(y)}</button>`).join('');
+  [...$('yearRow').children].forEach(b => b.onclick = () => { year = Number(b.dataset.y); beep('tick'); drawYears(); });
+  $('subTitle').textContent = `토정비결 · ${year} ${yearName(year)}`;
+}
+
+/* ===== 생일 고르기 ===== */
+let cal = 'solar';
+function opts(from, to, sel, unit) { let s = ''; for (let i = from; i <= to; i++) s += `<option value="${i}"${i === sel ? ' selected' : ''}>${i}${unit}</option>`; return s; }
+$('by').innerHTML = opts(FIRST_BIRTH_YEAR, thisYear, 1955, '');
+$('bm').innerHTML = opts(1, 12, 1, '월');
+function drawDays() {
+  const keep = Number($('bd').value) || 1;
+  const max = cal === 'solar' ? new Date(Number($('by').value), Number($('bm').value), 0).getDate() : 30;
+  $('bd').innerHTML = opts(1, max, Math.min(keep, max), '일');
+  if (cal === 'lunar') {
+    const hasLeap = Tojeong.isValidLunar(Number($('by').value), Number($('bm').value), 1, true);
+    $('leapRow').hidden = !hasLeap; if (!hasLeap) $('leap').checked = false;
+  } else { $('leapRow').hidden = true; $('leap').checked = false; }
+}
+['by', 'bm'].forEach(id => $(id).onchange = drawDays);
+[...$('calSeg').children].forEach(b => b.onclick = () => {
+  cal = b.dataset.cal; [...$('calSeg').children].forEach(x => x.classList.toggle('on', x === b)); beep('tick');
+  $('calHelp').textContent = cal === 'solar'
+    ? '주민등록증 생일이 양력이면 [양력 생일]을 그대로 고르세요. 음력으로 자동으로 바꿔 계산합니다.'
+    : '음력 생일을 고르세요. 그해에 윤달이 있는 달이면 [윤달] 칸이 나타납니다.';
+  drawDays();
+});
+drawDays();
+
+/* ===== 저장한 생일 (이 폰에만) ===== */
+function people() { try { return JSON.parse(load(KEY, '[]')); } catch (e) { return []; } }
+function drawSaved() {
+  const list = people();
+  $('saved').innerHTML = list.map((p, i) => `<button data-i="${i}">${p.who || '이름 없음'} · ${p.y}.${p.m}.${p.d}${p.cal === 'lunar' ? '(음' + (p.leap ? '·윤' : '') + ')' : '(양)'}</button>`).join('')
+    + (list.length ? '<button class="del" id="delAll">목록 지우기</button>' : '');
+  [...$('saved').querySelectorAll('button[data-i]')].forEach(b => b.onclick = () => {
+    const p = people()[Number(b.dataset.i)]; if (!p) return;
+    cal = p.cal; [...$('calSeg').children].forEach(x => x.classList.toggle('on', x.dataset.cal === cal));
+    $('by').value = p.y; $('bm').value = p.m; drawDays(); $('bd').value = p.d; $('leap').checked = !!p.leap; $('who').value = p.who || '';
+    beep('tick'); show();
+  });
+  const del = $('delAll'); if (del) del.onclick = () => { if (confirm('저장한 생일 목록을 지울까요?')) { save(KEY, '[]'); drawSaved(); } };
+}
+function remember(p) {
+  const list = people().filter(x => !(x.y === p.y && x.m === p.m && x.d === p.d && x.cal === p.cal && x.who === p.who));
+  list.unshift(p); save(KEY, JSON.stringify(list.slice(0, 6)));
+}
+
+/* ===== 운세 보기 ===== */
+$('goBtn').onclick = show;
+function show() {
+  $('err').textContent = '';
+  const y = Number($('by').value), m = Number($('bm').value), d = Number($('bd').value), leap = $('leap').checked;
+  let lunar, note = '';
+  if (cal === 'solar') {
+    lunar = Tojeong.solarToLunar(y, m, d);
+    if (!lunar) { $('err').textContent = '없는 날짜예요. 다시 골라 주세요.'; return; }
+    note = `양력 ${y}.${m}.${d} → 음력 ${lunar.year}.${lunar.month}.${lunar.day}${lunar.leap ? ' (윤달)' : ''}`;
+  } else {
+    if (!Tojeong.isValidLunar(y, m, d, leap)) { $('err').textContent = `음력 ${y}년 ${leap ? '윤' : ''}${m}월에는 ${d}일이 없어요.`; return; }
+    lunar = { year: y, month: m, day: d, leap: leap };
+    note = `음력 ${y}.${m}.${d}${leap ? ' (윤달)' : ''}`;
+  }
+  if (lunar.year > year) { $('err').textContent = '보는 해보다 뒤에 태어난 생일이에요.'; return; }
+  const r = Tojeong.tojeong(lunar, year);
+  if (r.error) { $('err').textContent = r.error; return; }
+  const who = $('who').value.trim();
+  remember({ who, cal, y, m, d, leap: cal === 'lunar' && leap });
+  drawResult(r, who, note, lunar);
+}
+
+function drawResult(r, who, note, lunar) {
+  stopSpeak();
+  const G = (typeof TOJEONG !== 'undefined' && TOJEONG[r.code]) || null;
+  $('whoLine').innerHTML = `${who ? `<b>${who}</b>님 · ` : ''}${year} ${yearName(year)} · 세는나이 <b>${r.age}세</b>`;
+  $('gNum').innerHTML = `${r.code}<small>괘</small>`;
+  $('gHan').textContent = G ? G.won[0] : '';
+  $('gRead').textContent = G ? G.won[1] : '';
+  $('gSay').textContent = G ? G.say : '이 괘의 풀이는 지금 쓰는 중입니다';
+  $('totalTitle').textContent = `${year}년 한 해 총운`;
+  $('gTotal').textContent = G ? G.total : '풀이가 완성되면 이곳에 나옵니다.';
+  $('gTotalHan').textContent = G ? G.totalHan : '';
+  $('gTitle').textContent = G && G.title ? '(' + G.title + ')' : '';
+  // 열두 달
+  const curLunar = Tojeong.solarToLunar(now.getFullYear(), now.getMonth() + 1, now.getDate());
+  const curMonth = curLunar && curLunar.year === year ? curLunar.month : 0;
+  $('months').innerHTML = (G ? G.months : Array(12).fill(['', '준비 중'])).map(([h, t], i) =>
+    `<details class="mon${i + 1 === curMonth ? ' now' : ''}"${i + 1 === curMonth ? ' open' : ''}>
+       <summary><i>음력 ${i + 1}월</i><span>${t}</span></summary>
+       <div class="body"><div><p class="han-line">${h}</p><p>${t}</p></div><button class="speak" data-speak="m${i}" aria-label="읽어 주기">🔈</button></div>
+     </details>`).join('');
+  document.querySelectorAll('#result .speak').forEach(b => b.onclick = e => {
+    e.preventDefault(); const k = b.dataset.speak;
+    speak(k === 'total' ? `${year}년 한 해 총운. ${$('gTotal').textContent}` : `음력 ${Number(k.slice(1)) + 1}월. ${G ? G.months[Number(k.slice(1))][1] : ''}`, b);
+  });
+  // 계산 풀이
+  $('howText').innerHTML = `생일: ${note}${lunar.leap ? '<br>※ 윤달생은 평달로 봅니다' : ''}<br>
+    <b>상괘</b> (세는나이 ${r.age} + 태세수 ${r.taese.value}[${r.taese.ganji}]) ÷ 8 → 나머지 <b>${r.sang}</b><br>
+    <b>중괘</b> (${year}년 음력 ${lunar.month}월 날수 ${r.monthDays} + 월건수 ${r.wolgeon.value}[${r.wolgeon.ganji}]) ÷ 6 → 나머지 <b>${r.jung}</b><br>
+    <b>하괘</b> (생일 ${r.day}${r.dayClamped ? '(작은달이라 29일로)' : ''} + 일진수 ${r.iljin.value}[${r.iljin.ganji}]) ÷ 3 → 나머지 <b>${r.ha}</b><br>
+    나머지가 0이면 8·6·3으로 봅니다. → <b>${r.code}괘</b>`;
+  $('howText').parentElement.open = false;
+  // 꽃 선물
+  if (typeof FLOWERS !== 'undefined' && FLOWERS.length) {
+    const g = FLOWERS[Math.floor(Math.random() * FLOWERS.length)];
+    $('prizeImg').src = IMG_DIR + g.file; $('prizeImg').alt = g.name;
+    $('prizeName').textContent = '🎁 국단비님의 선물 · 🌸 ' + g.name; $('prize').hidden = false;
+  } else $('prize').hidden = true;
+  $('result').hidden = false; $('result').scrollTop = 0; beep('done');
+}
+
+$('familyBtn').onclick = () => { stopSpeak(); $('result').hidden = true; $('who').value = ''; drawSaved(); window.scrollTo(0, 0); };
+$('homeBtn').onclick = () => { stopSpeak(); $('result').hidden = true; $('form').hidden = true; $('start').hidden = false; };
+$('tojeongBtn').onclick = () => { beep('tick'); $('start').hidden = true; $('form').hidden = false; drawSaved(); window.scrollTo(0, 0); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopSpeak(); });
+
+/* ===== 첫 화면 ===== */
+drawYears();
+function showStart() { $('start').hidden = false; }
+
+/* ===== 환영 장면 ===== */
+const intro = $('intro');
+let introDone = false;
+function endIntro() {
+  if (introDone) return;
+  introDone = true; intro.classList.add('out');
+  setTimeout(() => { intro.hidden = true; showStart(); }, 450);
+}
+intro.onclick = endIntro;
+setTimeout(endIntro, 3500);
+</script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
