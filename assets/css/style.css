@@ -247,6 +247,7 @@ html{scroll-snap-type:y proximity;scroll-padding-top:72px}
 .play-card.unse .pc-text small{color:#fff0f5;font-weight:500}
 .play-card.unse .pc-go{background:#8a1840;color:#fff}
 .pc-icon.mbti{width:62px;height:62px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:14px;border:3px solid #8a1840;background:#fff;color:#8a1840;font-weight:900;font-size:17px;letter-spacing:.5px;line-height:1}
+.pc-icon.sparkle{width:62px;height:62px;flex:none;display:flex;align-items:center;justify-content:center;line-height:1}
 .pc-icon.tojeong{width:60px;height:60px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:50%;border:3px solid #d62828;background:#fff;color:#b3121f;font-family:"Noto Serif KR","Nanum Myeongjo","AppleMyungjo",serif;font-weight:700;font-size:21px;line-height:1;letter-spacing:-1px}
 /* 국단비 세 카드 한자 아이콘: 진보라 동그라미 + 흰 글자 (2026-11-23) */
 .play-card.gdb .pc-icon{width:58px;height:58px;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:34px;flex:none;background:#5b34a0;color:#fff;box-shadow:0 0 0 3px #fff inset}
