@@ -66,9 +66,13 @@ th{color:var(--deep);white-space:nowrap}
 
 /* 부채꼴 */
 .fan{position:relative;margin:8px 0 0}
-.fan .back-card{position:absolute;width:62px;height:107px;left:0;top:0;transition:transform .45s ease,opacity .35s;cursor:pointer}
+.fan{touch-action:none;user-select:none;-webkit-user-select:none}
+.fan .back-card{position:absolute;width:62px;height:107px;left:0;top:0;transition:transform .25s ease,opacity .35s,box-shadow .2s;cursor:pointer;pointer-events:none}
+.fan .back-card.sel{box-shadow:inset 0 0 0 3px var(--gold),0 0 0 3px #ffe14d,0 0 18px 6px rgba(255,214,77,.85)}
+.pickbar{text-align:center;margin-top:4px;min-height:96px}
+.pickbar .big{margin-top:6px}
+.pickbar .hint{font-size:16px;color:#7a6a74}
 .fan .back-card.gone{opacity:0;pointer-events:none}
-.fan.done .back-card{pointer-events:none}
 .fan.done .back-card:not(.pick){opacity:.15}
 
 /* 세 장 자리 */
@@ -229,6 +233,7 @@ summary{cursor:pointer;color:var(--deep);font-weight:700}
     <p class="guide" id="fanGuide"></p>
     <div class="slots hide" id="slots"></div>
     <div class="fan" id="fan"></div>
+    <div class="pickbar" id="pickbar"><p class="hint">👆 카드 위를 손가락으로 누르거나 밀어 보세요.<br>고른 카드가 위로 톡 튀어나옵니다.</p></div>
   </div>
 
   <!-- 한 장 결과 -->
@@ -328,42 +333,95 @@ window.startShuffle=function(){
   setTimeout(layFan,1800);
 };
 const POS=['과거','현재','미래'],POSD=['지나온 흐름','지금의 모습','앞으로의 흐름'];
+let fanCards=[],fanGeo=null,sel=-1;
 function layFan(){
   show('st-fan');
   $('fanGuide').innerHTML=mode==='one'?'마음이 가는 카드를<br>한 장 고르세요':'마음이 가는 카드를<br>세 장 고르세요 <small id="cnt">0 / 3</small>';
   const sl=$('slots');sl.classList.toggle('hide',mode==='one');
   sl.innerHTML=POS.map(p=>'<div class="slot">'+p+'<div class="ph">?</div></div>').join('');
-  const f=$('fan');f.innerHTML='';f.classList.remove('done');
+  const f=$('fan');f.innerHTML='';f.classList.remove('done');sel=-1;fanCards=[];hintBar();
   const W=f.clientWidth,cw=62,ch=107,n=deck.length;
   const half=62*Math.PI/180;
   const ext=(cw*Math.cos(half)+ch*Math.sin(half))/2;
   const R=(W/2-ext-4)/Math.sin(half);
-  const cx=W/2,cy=ch/2+10+R;
-  f.style.height=(cy-R*Math.cos(half)+ch/2+30)+'px';
+  const cx=W/2,cy=ch/2+40+R;                      /* 위로 튀어나올 자리 40px */
+  f.style.height=(cy-R*Math.cos(half)+ch/2+20)+'px';
+  fanGeo={cx:cx,cy:cy,half:half,n:n,R:R,ch:ch};
   deck.forEach((d,i)=>{
     const b=document.createElement('div');b.className='back-card';
     const t=n>1?-half+2*half*i/(n-1):0;
     const x=cx+R*Math.sin(t)-cw/2,y=cy-R*Math.cos(t)-ch/2;
     b.style.zIndex=i;
-    b.style.transform='translate('+(cx-cw/2)+'px,'+(ch/2+10)+'px)';
+    b.style.transform='translate('+(cx-cw/2)+'px,'+(ch/2+40)+'px)';
     b.dataset.pos='translate('+x+'px,'+y+'px) rotate('+(t*180/Math.PI)+'deg)';
-    b.onclick=()=>pick(b,d);
-    f.appendChild(b);
+    f.appendChild(b);fanCards.push({el:b,d:d,gone:false});
     setTimeout(()=>{b.style.transform=b.dataset.pos;},30+i*12);
   });
 }
-function pick(el,d){
-  const f=$('fan');if(f.classList.contains('done'))return;
+/* 손가락 자리 → 몇 번째 카드인지 (각도로 계산) */
+function cardAt(e){
+  const r=$('fan').getBoundingClientRect(),g=fanGeo;
+  const x=e.clientX-r.left,y=e.clientY-r.top;
+  const dist=Math.hypot(x-g.cx,y-g.cy);
+  if(dist<g.R-g.ch*0.9||dist>g.R+g.ch*0.9)return -1;      /* 부채 바깥 */
+  const t=Math.atan2(x-g.cx,g.cy-y);
+  let i=Math.round((t+g.half)/(2*g.half)*(g.n-1));
+  i=Math.max(0,Math.min(g.n-1,i));
+  if(!fanCards[i].gone)return i;
+  for(let k=1;k<g.n;k++){if(i-k>=0&&!fanCards[i-k].gone)return i-k;if(i+k<g.n&&!fanCards[i+k].gone)return i+k;}
+  return -1;
+}
+function setSel(i){
+  if(i===sel)return;
+  fanCards.forEach((c,k)=>{
+    if(c.gone)return;
+    const dd=Math.abs(k-i);
+    let up=0,sc=1;
+    if(i>=0&&dd===0){up=34;sc=1.12;}
+    else if(i>=0&&dd===1){up=12;}
+    else if(i>=0&&dd===2){up=5;}
+    c.el.style.transform=c.el.dataset.pos+(up?' translateY(-'+up+'px) scale('+sc+')':'');
+    c.el.classList.toggle('sel',k===i);
+    c.el.style.zIndex=k===i?500:k;
+  });
+  sel=i;
+  if(i>=0){$('pickbar').innerHTML='<p class="hint">이 카드가 맞으면 <b>한 번 더 누르거나</b> 아래 단추를 누르세요.</p><button class="big" id="okPick">✔ 이 카드로 뽑기</button>';$('okPick').onclick=confirmPick;}
+  else hintBar();
+  if(i>=0&&navigator.vibrate)try{navigator.vibrate(8);}catch(_){}
+}
+function hintBar(){$('pickbar').innerHTML='<p class="hint">👆 카드 위를 손가락으로 누르거나 밀어 보세요.<br>고른 카드가 위로 톡 튀어나옵니다.</p>';}
+let downSel=-1,moved=false,dragging=false;
+$('fan').addEventListener('pointerdown',e=>{
+  if($('fan').classList.contains('done'))return;
+  dragging=true;moved=false;downSel=sel;
+  try{$('fan').setPointerCapture(e.pointerId);}catch(_){}
+  const i=cardAt(e);if(i>=0)setSel(i);
+});
+$('fan').addEventListener('pointermove',e=>{
+  if(!dragging)return;const i=cardAt(e);
+  if(i>=0&&i!==sel){moved=true;setSel(i);}
+});
+$('fan').addEventListener('pointerup',e=>{
+  if(!dragging)return;dragging=false;
+  /* 이미 튀어나온 카드를 그대로 한 번 더 누르면 뽑힘 */
+  if(!moved&&sel>=0&&sel===downSel&&cardAt(e)===sel)confirmPick();
+});
+$('fan').addEventListener('pointercancel',()=>{dragging=false;});
+function confirmPick(){
+  if(sel<0||$('fan').classList.contains('done'))return;
+  const c=fanCards[sel],d=c.d,el=c.el;
   if(mode==='one'){
-    f.classList.add('done');el.classList.add('pick');
-    el.style.transform=el.dataset.pos+' translateY(-30px) scale(1.15)';
-    picks=[d];setTimeout(showOne,700);
+    $('fan').classList.add('done');el.classList.add('pick');el.classList.remove('sel');
+    el.style.transform=el.dataset.pos+' translateY(-40px) scale(1.2)';
+    picks=[d];hintBar();setTimeout(showOne,700);
   }else{
-    picks.push(d);el.classList.add('gone');
+    picks.push(d);c.gone=true;el.classList.remove('sel');el.classList.add('gone');
     const ph=$('slots').children[picks.length-1].querySelector('.ph');
     ph.innerHTML='<div class="back-card fade"></div>';ph.style.border='0';
-    const c=document.getElementById('cnt');if(c)c.textContent=picks.length+' / 3';
-    if(picks.length===3){f.classList.add('done');setTimeout(showThree,800);}
+    const cn=document.getElementById('cnt');if(cn)cn.textContent=picks.length+' / 3';
+    sel=-1;hintBar();
+    fanCards.forEach((k,j)=>{if(!k.gone){k.el.style.transform=k.el.dataset.pos;k.el.style.zIndex=j;}});
+    if(picks.length===3){$('fan').classList.add('done');$('pickbar').innerHTML='';setTimeout(showThree,800);}
   }
 }
 function showOne(){
