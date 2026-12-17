@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>국단비 놀이터 | 타로</title>
+<meta name="description" content="국단비 놀이터 — 재미로 보는 국단비 타로: 타로가 뭐예요?, 한 장 뽑기, 세 장 뽑기(과거·현재·미래), 78장 카드 도감">
+<link rel="icon" href="assets/img/etc/heart.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#de4f80">
+<style>
+:root{--pink1:#ec6f9b;--pink2:#de4f80;--line:#b0275a;--deep:#8a1840;--gold:#e9c46a;--ink:#2b2230;--soft:#fff4f8;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#fbf7fa;color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-size:19px;line-height:1.65}
+.wrap{max-width:560px;margin:0 auto;padding:0 14px 40px}
+/* 위 막대 */
+.top{display:flex;align-items:center;gap:8px;padding:10px 0;margin-bottom:6px}
+.top .home{display:flex;align-items:center;gap:6px;font-weight:700;font-size:17px;color:var(--deep);text-decoration:none}
+.top .home img{height:26px}
+.top h1{flex:1;text-align:center;font-size:20px;margin:0;color:var(--deep)}
+.top .back{font-size:16px;color:var(--deep);background:#fff;border:1.5px solid #f0c3d4;border-radius:22px;padding:6px 14px;cursor:pointer;font-family:inherit}
+.top .back[hidden]{visibility:hidden;display:block}
+/* 제목 상자 */
+.titlebox{background:linear-gradient(135deg,var(--pink1),var(--pink2));border:2px solid var(--line);color:#fff;border-radius:20px;padding:20px 16px;text-align:center;box-shadow:0 4px 14px rgba(176,39,90,.25)}
+.titlebox .sub-top{font-size:15px;color:#ffe3ee;font-weight:700}
+.titlebox h2{margin:4px 0;font-size:clamp(26px,7vw,34px);line-height:1.3}
+.titlebox p{margin:4px 0 0;font-size:16px;color:#fff3b0;font-weight:700}
+.menu{display:grid;gap:12px;margin-top:18px}
+.menu button{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border:2px solid #f0c3d4;border-radius:16px;padding:16px;font-size:20px;font-weight:700;color:var(--ink);cursor:pointer;font-family:inherit}
+.menu button small{display:block;font-weight:400;font-size:15px;color:#7a6a74}
+.menu .ic{font-size:30px;width:44px;text-align:center}
+.menu button:active{transform:scale(.98);background:var(--soft)}
+.note{font-size:14px;color:#8a7a84;text-align:center;margin-top:20px;line-height:1.6}
+.view{display:none}.view.on{display:block}
+h2.vt{font-size:23px;margin:6px 0 12px;color:var(--deep)}
+h3{font-size:20px;margin:22px 0 8px;color:var(--deep)}
+.box{background:#fff;border:1.5px solid #f0c3d4;border-radius:16px;padding:14px 16px;margin:12px 0}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.row figure{margin:0;text-align:center;width:22%;font-size:14px}
+.row img{width:100%;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+table{width:100%;border-collapse:collapse;font-size:17px}
+td,th{border-bottom:1px solid #f3d9e3;padding:8px 4px;text-align:left;vertical-align:top}
+th{color:var(--deep);white-space:nowrap}
+.big{display:block;width:100%;margin-top:14px;background:var(--deep);color:#fff;border:0;border-radius:16px;padding:16px;font-size:21px;font-weight:700;cursor:pointer;font-family:inherit}
+.big.sub{background:#fff;color:var(--deep);border:2px solid var(--deep)}
+.big:active{transform:scale(.98)}
+.guide{text-align:center;font-size:20px;font-weight:700;margin:12px 0 6px;color:var(--deep)}
+.guide small{display:block;font-size:16px;font-weight:400;color:#7a6a74}
+
+/* 카드 뒷면 — 국단비 하트 */
+.back-card{position:relative;border-radius:8px;border:2px solid #fff;
+  background:url(assets/img/etc/heart.png) center 42%/82% auto no-repeat,
+  radial-gradient(circle,rgba(255,255,255,.28) 1px,transparent 1.6px) 0 0/11px 11px,
+  linear-gradient(160deg,#a3214f,var(--deep) 60%,#5e0f2b);
+  box-shadow:inset 0 0 0 3px var(--gold),0 2px 6px rgba(0,0,0,.35);
+  container-type:inline-size}
+.back-card::after{content:"국단비";position:absolute;left:0;right:0;bottom:16%;text-align:center;color:#fff;font-weight:800;font-size:15cqw;letter-spacing:.05em;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+
+/* 섞기 */
+.deckzone{position:relative;height:230px;margin:10px 0}
+.deckzone .back-card{position:absolute;width:110px;height:190px;left:50%;top:20px;margin-left:-55px}
+.shuf .back-card:nth-child(odd){animation:sl .5s ease-in-out infinite alternate}
+.shuf .back-card:nth-child(even){animation:sr .5s ease-in-out infinite alternate}
+@keyframes sl{to{transform:translateX(-72px) rotate(-8deg)}}
+@keyframes sr{to{transform:translateX(72px) rotate(8deg)}}
+
+/* 부채꼴 */
+.fan{position:relative;margin:8px 0 0}
+.fan .back-card{position:absolute;width:62px;height:107px;left:0;top:0;transition:transform .45s ease,opacity .35s;cursor:pointer}
+.fan .back-card.gone{opacity:0;pointer-events:none}
+.fan.done .back-card{pointer-events:none}
+.fan.done .back-card:not(.pick){opacity:.15}
+
+/* 세 장 자리 */
+.slots{display:flex;gap:10px;justify-content:center;margin:6px 0 4px}
+.slot{width:31%;text-align:center;font-weight:700;color:var(--deep);font-size:16px}
+.slot .ph{aspect-ratio:348/600;border:2px dashed #e7a9c1;border-radius:8px;margin-top:4px;display:flex;align-items:center;justify-content:center;color:#e7a9c1;font-size:28px;overflow:hidden}
+.slot .ph .back-card{width:100%;height:100%}
+
+/* 카드 뒤집기 */
+.flip{perspective:1200px}
+.flip .inner{position:relative;width:100%;height:100%;transition:transform 1s ease;transform-style:preserve-3d}
+.flip.open .inner{transform:rotateY(180deg)}
+.flip .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:10px}
+.flip .front{transform:rotateY(180deg);overflow:hidden;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.flip .front img{width:100%;height:100%;object-fit:cover;display:block}
+.flip .front.rev img{transform:rotate(180deg)}
+.flip.one{width:210px;height:362px;margin:8px auto 0}
+.result{text-align:center}
+.badge{display:inline-block;margin-top:12px;padding:4px 16px;border-radius:20px;font-size:16px;font-weight:700;color:#fff;background:var(--pink2)}
+.badge.rev{background:#5b4a8a}
+.cname{font-size:25px;font-weight:800;margin:6px 0 0;line-height:1.35}
+.cname small{display:block;font-size:15px;font-weight:400;color:#7a6a74}
+.kw{color:var(--deep);font-weight:700;margin:6px 0}
+.read{text-align:left}
+.tip{background:var(--soft);border-left:5px solid var(--pink2);border-radius:10px;padding:10px 14px;margin:12px 0;text-align:left}
+details{text-align:left;margin-top:10px}
+summary{cursor:pointer;color:var(--deep);font-weight:700}
+.speak{background:#fff;border:2px solid var(--pink2);color:var(--deep);border-radius:22px;padding:6px 16px;font-size:17px;cursor:pointer;font-family:inherit;margin-top:6px}
+.hide{display:none!important}
+.fade{animation:fd .6s ease}
+@keyframes fd{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+.pos{border:2px solid #f0c3d4;border-radius:16px;background:#fff;padding:12px 14px;margin:14px 0;text-align:left}
+.pos h4{margin:0 0 6px;font-size:19px;color:var(--deep)}
+.pos h4 span{font-size:15px;font-weight:400;color:#7a6a74}
+.pos .pk{font-weight:700;color:var(--deep);margin:2px 0}
+.pos .rb{display:inline-block;font-size:14px;color:#fff;background:var(--pink2);border-radius:12px;padding:1px 10px;margin-left:4px;vertical-align:2px}
+.pos .rb.rev{background:#5b4a8a}
+
+/* 도감 */
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.tabs button{flex:none;font-family:inherit;font-size:17px;padding:8px 14px;border-radius:20px;border:2px solid #f0c3d4;background:#fff;color:var(--ink);cursor:pointer}
+.tabs button.on{background:var(--deep);border-color:var(--deep);color:#fff;font-weight:700}
+.suitnote{font-size:16px;color:#7a6a74;margin:8px 0 0}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.grid button{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;color:var(--ink);font-size:15px;line-height:1.3}
+.grid img{width:100%;aspect-ratio:348/600;object-fit:cover;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.2);display:block;margin-bottom:4px}
+.dlg{position:fixed;inset:0;background:rgba(40,10,25,.55);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;z-index:50;padding:14px}
+.dlg .card{background:#fbf7fa;border-radius:20px;max-width:520px;width:100%;padding:14px 16px 20px;text-align:center}
+.dlg .bar{display:flex;justify-content:space-between;gap:8px}
+.dlg .bar button{font-family:inherit;font-size:16px;border:2px solid #f0c3d4;background:#fff;border-radius:20px;padding:6px 14px;cursor:pointer;color:var(--deep)}
+.dlg .bigimg{width:190px;margin:10px auto 0;transition:transform .5s}
+.dlg .bigimg img{width:100%;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.3);display:block}
+.dlg .bigimg.rev{transform:rotate(180deg)}
+.turn{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.turn button{font-family:inherit;font-size:16px;padding:6px 14px;border-radius:20px;border:2px solid var(--pink2);background:#fff;color:var(--deep);cursor:pointer}
+.turn button.on{background:var(--pink2);color:#fff;font-weight:700}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="home" href="play.html"><img src="assets/img/etc/heart.png" alt="">놀이터</a>
+  <h1>타로</h1>
+  <button class="back" id="backBtn" hidden onclick="go('home')">처음</button>
+</header>
+
+<!-- 첫 화면 -->
+<section class="view on" id="v-home">
+  <div class="titlebox">
+    <div class="sub-top">국단비 놀이터</div>
+    <h2>재미로 보는<br>국단비 타로</h2>
+    <p>78장 · 바로 나온 뜻과 거꾸로 나온 뜻</p>
+  </div>
+  <div class="menu">
+    <button onclick="go('about')"><span class="ic">🃏</span><span>타로가 뭐예요?<small>78장의 구성 · 역사 · 보는 법</small></span></button>
+    <button onclick="go('one')"><span class="ic">✨</span><span>한 장 뽑기<small>궁금한 것 하나에 카드 한 장</small></span></button>
+    <button onclick="go('three')"><span class="ic">🔮</span><span>세 장 뽑기<small>과거 · 현재 · 미래</small></span></button>
+    <button onclick="go('book')"><span class="ic">📖</span><span>카드 도감<small>78장 그림과 뜻 공부하기</small></span></button>
+  </div>
+  <p class="note">재미로 보는 놀이입니다. 중요한 일은 스스로 판단하세요.<br>그림: 파멜라 콜먼 스미스(1909, 저작권 만료) · 풀이: 국단비가 새로 씀</p>
+</section>
+
+<!-- 타로가 뭐예요? -->
+<section class="view" id="v-about">
+  <h2 class="vt">🃏 타로가 뭐예요?</h2>
+  <div class="box">타로는 <b>그림이 그려진 카드 78장</b>을 한 묶음으로 쓰는 카드입니다. 카드를 섞어 몇 장을 뽑고, 그 그림과 뜻을 보며 내 마음과 앞일을 생각해 보는 놀이입니다.
+  화투가 48장으로 정해져 있듯이, 타로도 <b>78장의 이름과 뜻은 세계 어디서나 같습니다.</b> 다만 그림은 만든 화가마다 조금씩 다릅니다.</div>
+
+  <h3>78장은 이렇게 나뉩니다</h3>
+  <div class="box">
+    <b>① 메이저 카드 22장</b> — 인생의 큰 흐름을 나타냅니다.<br>
+    0번 '바보'에서 시작해 21번 '세계'로 끝납니다. 한 사람이 길을 떠나 세상을 다 돌고 완성에 이르는 이야기처럼 이어집니다.
+    <div class="row">
+      <figure><img src="assets/tarot/m00.webp" alt="바보"><figcaption>0 바보</figcaption></figure>
+      <figure><img src="assets/tarot/m01.webp" alt="마법사"><figcaption>1 마법사</figcaption></figure>
+      <figure><img src="assets/tarot/m19.webp" alt="태양"><figcaption>19 태양</figcaption></figure>
+      <figure><img src="assets/tarot/m21.webp" alt="세계"><figcaption>21 세계</figcaption></figure>
+    </div>
+    <b>② 마이너 카드 56장</b> — 날마다 겪는 일을 나타냅니다.<br>
+    네 가지 무늬마다 14장씩(에이스·2~10 숫자 카드 10장 + 시종·기사·여왕·왕 인물 카드 4장)입니다.
+  </div>
+
+  <h3>네 가지 무늬</h3>
+  <div class="row">
+    <figure><img src="assets/tarot/w01.webp" alt="완드"><figcaption>완드</figcaption></figure>
+    <figure><img src="assets/tarot/c01.webp" alt="컵"><figcaption>컵</figcaption></figure>
+    <figure><img src="assets/tarot/s01.webp" alt="소드"><figcaption>소드</figcaption></figure>
+    <figure><img src="assets/tarot/p01.webp" alt="펜타클"><figcaption>펜타클</figcaption></figure>
+  </div>
+  <div class="box"><table>
+    <tr><th>완드 (지팡이)</th><td>불 · 열정, 일, 의욕</td></tr>
+    <tr><th>컵 (잔)</th><td>물 · 마음, 사랑, 사람 사이</td></tr>
+    <tr><th>소드 (칼)</th><td>바람 · 생각, 말, 다툼과 결단</td></tr>
+    <tr><th>펜타클 (동전)</th><td>땅 · 돈, 재산, 몸과 살림</td></tr>
+  </table>
+  <p style="margin:10px 0 0;font-size:16px;color:#7a6a74">💡 트럼프 카드의 할아버지뻘입니다. 컵은 ♥하트, 소드는 ♠스페이드, 펜타클은 ♦다이아, 완드는 ♣클로버로 이어졌다고 봅니다.</p></div>
+
+  <h3>타로의 역사</h3>
+  <div class="box">
+    <b>1400년대 이탈리아</b> — 귀족들이 즐기던 카드놀이 '타로키'에서 시작했습니다. 처음에는 점이 아니라 놀이였습니다.<br><br>
+    <b>1700년대 프랑스</b> — 카드 그림에 옛 지혜가 숨어 있다는 주장이 나오면서 점을 보는 도구로 쓰이기 시작했습니다.<br><br>
+    <b>1909년 영국 런던</b> — 아서 웨이트가 뜻을 정리하고, 화가 <b>파멜라 콜먼 스미스</b>가 78장 모두에 장면 그림을 그렸습니다. 오늘날 세계에서 쓰는 타로 대부분이 이 그림을 바탕으로 합니다.<br><br>
+    이 놀이터의 카드가 바로 <b>1909년 원본 그림</b>입니다. 작가가 1951년에 세상을 떠나 저작권 기간이 끝난 그림입니다.
+  </div>
+
+  <h3>바로 나온 카드, 거꾸로 나온 카드</h3>
+  <div class="box">같은 카드라도 <b>바로 나오면(정방향)</b> 그 카드의 본래 뜻을, <b>거꾸로 나오면(역방향)</b> 그 뜻이 막히거나 지나치거나 반대로 흐르는 것을 봅니다.
+    <div class="row">
+      <figure><img src="assets/tarot/m19.webp" alt="태양 정방향"><figcaption>바로: 기쁨·성공</figcaption></figure>
+      <figure><img src="assets/tarot/m19.webp" alt="태양 역방향" style="transform:rotate(180deg)"><figcaption>거꾸로: 잠시 흐림</figcaption></figure>
+    </div>
+  </div>
+
+  <h3>타로 보는 순서</h3>
+  <div class="box">① 마음속으로 궁금한 것 <b>하나</b>를 떠올립니다.<br>② 카드를 섞습니다.<br>③ 마음이 가는 카드를 골라 뒤집습니다.<br>④ 그림과 뜻을 보며 내 상황에 비추어 생각해 봅니다.</div>
+
+  <div class="box" style="background:var(--soft)">🙏 타로는 앞날을 정해 주는 것이 아니라, <b>내 마음을 돌아보게 하는 거울</b>입니다. 재미로 즐기시고, 중요한 결정은 스스로 하세요.</div>
+  <button class="big" onclick="go('one')">✨ 한 장 뽑으러 가기</button>
+</section>
+
+<!-- 한 장 뽑기 / 세 장 뽑기 (같은 무대) -->
+<section class="view" id="v-draw">
+  <h2 class="vt" id="drawTitle">✨ 한 장 뽑기</h2>
+
+  <div id="st-ready">
+    <p class="guide" id="readyGuide"></p>
+    <div class="deckzone"><div class="back-card"></div><div class="back-card" style="top:17px"></div><div class="back-card" style="top:14px"></div></div>
+    <button class="big" onclick="startShuffle()">🔀 카드 섞기</button>
+  </div>
+
+  <div id="st-shuffle" class="hide">
+    <p class="guide">카드를 섞고 있습니다…</p>
+    <div class="deckzone shuf" id="shufzone"></div>
+  </div>
+
+  <div id="st-fan" class="hide">
+    <p class="guide" id="fanGuide"></p>
+    <div class="slots hide" id="slots"></div>
+    <div class="fan" id="fan"></div>
+  </div>
+
+  <!-- 한 장 결과 -->
+  <div id="st-one" class="hide result">
+    <div class="flip one" id="flip"><div class="inner">
+      <div class="face back-card"></div>
+      <div class="face front" id="front"><img id="cardimg" alt=""></div>
+    </div></div>
+    <div id="readout" class="hide fade">
+      <span class="badge" id="badge"></span>
+      <div class="cname" id="cname"></div>
+      <div class="kw" id="kw"></div>
+      <button class="speak" onclick="speakOne()">🔈 읽어 주기</button>
+      <div class="box read" id="txt"></div>
+      <div class="tip" id="tip"></div>
+      <details class="box"><summary>🖼 그림 이야기</summary><p id="pic" style="margin:8px 0 0"></p></details>
+      <button class="big" onclick="resetDraw()">🔁 다시 뽑기</button>
+      <button class="big sub" onclick="go('home')">처음으로</button>
+    </div>
+  </div>
+
+  <!-- 세 장 결과 -->
+  <div id="st-three" class="hide result">
+    <div class="slots" id="slots3"></div>
+    <div id="readout3" class="hide fade">
+      <button class="speak" onclick="speakThree()">🔈 세 장 모두 읽어 주기</button>
+      <div id="pos3"></div>
+      <div class="tip" id="sum3"></div>
+      <button class="big" onclick="resetDraw()">🔁 다시 뽑기</button>
+      <button class="big sub" onclick="go('home')">처음으로</button>
+    </div>
+  </div>
+</section>
+
+<!-- 카드 도감 -->
+<section class="view" id="v-book">
+  <h2 class="vt">📖 카드 도감</h2>
+  <div class="tabs" id="tabs"></div>
+  <p class="suitnote" id="suitnote"></p>
+  <div class="grid" id="grid"></div>
+</section>
+
+<div class="dlg hide" id="dlg" onclick="if(event.target===this)closeDlg()">
+  <div class="card">
+    <div class="bar"><button onclick="stepDlg(-1)">◀ 앞</button><button onclick="closeDlg()">✕ 닫기</button><button onclick="stepDlg(1)">뒤 ▶</button></div>
+    <div class="bigimg" id="dImgWrap"><img id="dImg" alt=""></div>
+    <div class="turn"><button id="tUp" onclick="dlgDir(false)">바로 나왔을 때</button><button id="tRev" onclick="dlgDir(true)">거꾸로 나왔을 때</button></div>
+    <div class="cname" id="dName"></div>
+    <div class="kw" id="dKw"></div>
+    <button class="speak" onclick="speakDlg()">🔈 읽어 주기</button>
+    <div class="box read" id="dTxt"></div>
+    <div class="tip" id="dTip"></div>
+    <details class="box" open><summary>🖼 그림 이야기</summary><p id="dPic" style="margin:8px 0 0"></p></details>
+  </div>
+</div>
+</div>
+
+<script src="assets/js/tarot-data.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const img=c=>'assets/tarot/'+c.id+'.webp';
+const nameOf=c=>(c.no?c.no+' · ':'')+c.ko;
+function rnd(n){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n;}
+function shuffled(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+/* 화면 바꾸기 */
+let mode='one',deck=[],picks=[];
+window.go=function(v){
+  stopSpeak();closeDlg();
+  document.querySelectorAll('.view').forEach(e=>e.classList.remove('on'));
+  const id=(v==='one'||v==='three')?'draw':v;
+  $('v-'+id).classList.add('on');
+  $('backBtn').hidden=(v==='home');
+  if(v==='one'||v==='three'){mode=v;resetDraw();}
+  if(v==='book')showSuit(curSuit);
+  window.scrollTo(0,0);
+};
+
+/* 뽑기 무대 */
+const STAGES=['st-ready','st-shuffle','st-fan','st-one','st-three'];
+function show(id){STAGES.forEach(s=>$(s).classList.toggle('hide',s!==id));}
+window.resetDraw=function(){
+  stopSpeak();picks=[];
+  $('drawTitle').textContent=mode==='one'?'✨ 한 장 뽑기':'🔮 세 장 뽑기';
+  $('readyGuide').innerHTML=mode==='one'
+    ?'마음속으로 궁금한 것<br>하나를 떠올리세요<small>예) 이번 달 나의 운은? · 그 일을 해도 될까?</small>'
+    :'마음속으로 궁금한 일<br>하나를 떠올리세요<small>그 일의 과거 · 현재 · 미래를 세 장으로 봅니다</small>';
+  $('flip').classList.remove('open');$('readout').classList.add('hide');$('readout3').classList.add('hide');
+  show('st-ready');
+};
+window.startShuffle=function(){
+  show('st-shuffle');
+  const z=$('shufzone');z.innerHTML='';
+  for(let i=0;i<8;i++){const b=document.createElement('div');b.className='back-card';b.style.top=(20-i*2)+'px';b.style.animationDelay=(i*0.06)+'s';z.appendChild(b);}
+  deck=shuffled(TAROT).map(c=>({c:c,rev:rnd(2)===1}));
+  setTimeout(layFan,1800);
+};
+const POS=['과거','현재','미래'],POSD=['지나온 흐름','지금의 모습','앞으로의 흐름'];
+function layFan(){
+  show('st-fan');
+  $('fanGuide').innerHTML=mode==='one'?'마음이 가는 카드를<br>한 장 고르세요':'마음이 가는 카드를<br>세 장 고르세요 <small id="cnt">0 / 3</small>';
+  const sl=$('slots');sl.classList.toggle('hide',mode==='one');
+  sl.innerHTML=POS.map(p=>'<div class="slot">'+p+'<div class="ph">?</div></div>').join('');
+  const f=$('fan');f.innerHTML='';f.classList.remove('done');
+  const W=f.clientWidth,cw=62,ch=107,n=deck.length;
+  const half=62*Math.PI/180;
+  const ext=(cw*Math.cos(half)+ch*Math.sin(half))/2;
+  const R=(W/2-ext-4)/Math.sin(half);
+  const cx=W/2,cy=ch/2+10+R;
+  f.style.height=(cy-R*Math.cos(half)+ch/2+30)+'px';
+  deck.forEach((d,i)=>{
+    const b=document.createElement('div');b.className='back-card';
+    const t=n>1?-half+2*half*i/(n-1):0;
+    const x=cx+R*Math.sin(t)-cw/2,y=cy-R*Math.cos(t)-ch/2;
+    b.style.zIndex=i;
+    b.style.transform='translate('+(cx-cw/2)+'px,'+(ch/2+10)+'px)';
+    b.dataset.pos='translate('+x+'px,'+y+'px) rotate('+(t*180/Math.PI)+'deg)';
+    b.onclick=()=>pick(b,d);
+    f.appendChild(b);
+    setTimeout(()=>{b.style.transform=b.dataset.pos;},30+i*12);
+  });
+}
+function pick(el,d){
+  const f=$('fan');if(f.classList.contains('done'))return;
+  if(mode==='one'){
+    f.classList.add('done');el.classList.add('pick');
+    el.style.transform=el.dataset.pos+' translateY(-30px) scale(1.15)';
+    picks=[d];setTimeout(showOne,700);
+  }else{
+    picks.push(d);el.classList.add('gone');
+    const ph=$('slots').children[picks.length-1].querySelector('.ph');
+    ph.innerHTML='<div class="back-card fade"></div>';ph.style.border='0';
+    const c=document.getElementById('cnt');if(c)c.textContent=picks.length+' / 3';
+    if(picks.length===3){f.classList.add('done');setTimeout(showThree,800);}
+  }
+}
+function showOne(){
+  const d=picks[0];show('st-one');
+  $('cardimg').src=img(d.c);$('cardimg').alt=d.c.ko;
+  $('front').classList.toggle('rev',d.rev);
+  const r=d.rev?d.c.rev:d.c.up;
+  $('badge').textContent=d.rev?'거꾸로 나왔습니다':'바로 나왔습니다';
+  $('badge').classList.toggle('rev',d.rev);
+  $('cname').innerHTML='';$('cname').append(nameOf(d.c));
+  const sm=document.createElement('small');sm.textContent=d.c.en;$('cname').append(sm);
+  $('kw').textContent=r[0];$('txt').textContent=r[1];$('tip').textContent='💡 '+r[2];$('pic').textContent=d.c.pic;
+  setTimeout(()=>$('flip').classList.add('open'),400);
+  setTimeout(()=>$('readout').classList.remove('hide'),1500);
+}
+function showThree(){
+  show('st-three');
+  $('slots3').innerHTML=picks.map((d,i)=>'<div class="slot">'+POS[i]+'<div class="flip" style="aspect-ratio:348/600;margin-top:4px"><div class="inner"><div class="face back-card"></div><div class="face front'+(d.rev?' rev':'')+'"><img src="'+img(d.c)+'" alt=""></div></div></div></div>').join('');
+  const fl=$('slots3').querySelectorAll('.flip');
+  fl.forEach((e,i)=>setTimeout(()=>e.classList.add('open'),400+i*700));
+  $('pos3').innerHTML='';
+  picks.forEach((d,i)=>{
+    const r=d.rev?d.c.rev:d.c.up,b=document.createElement('div');b.className='pos';
+    b.innerHTML='<h4></h4><div class="pk"></div><div class="tx"></div>';
+    b.querySelector('h4').innerHTML=(i+1)+'. '+POS[i]+' <span>· '+POSD[i]+'</span>';
+    const pk=b.querySelector('.pk');pk.textContent=nameOf(d.c)+' ';
+    const rb=document.createElement('span');rb.className='rb'+(d.rev?' rev':'');rb.textContent=d.rev?'거꾸로':'바로';pk.append(rb);
+    const kw=document.createElement('div');kw.style.cssText='color:#7a6a74;font-size:16px;margin-bottom:4px';kw.textContent=r[0];
+    b.querySelector('.tx').append(kw,r[1]);
+    $('pos3').append(b);
+  });
+  const last=picks[2],lr=last.rev?last.c.rev:last.c.up;
+  $('sum3').textContent='💡 앞으로를 위한 한마디: '+lr[2];
+  setTimeout(()=>$('readout3').classList.remove('hide'),400+3*700);
+}
+
+/* 읽어 주기 */
+function say(t){if(!window.speechSynthesis)return;stopSpeak();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=0.95;speechSynthesis.speak(u);}
+function stopSpeak(){if(window.speechSynthesis)speechSynthesis.cancel();}
+function cardText(d,lead){const r=d.rev?d.c.rev:d.c.up;return lead+d.c.ko+' 카드가 '+(d.rev?'거꾸로':'바로')+' 나왔습니다. '+r[0].replace(/ · /g,', ')+'. '+r[1];}
+window.speakOne=function(){const d=picks[0];if(!d)return;const r=d.rev?d.c.rev:d.c.up;say(cardText(d,'')+' 한마디. '+r[2]);};
+window.speakThree=function(){if(picks.length<3)return;say(picks.map((d,i)=>cardText(d,POS[i]+'. ')).join(' ')+' '+$('sum3').textContent.replace('💡',''));};
+
+/* 도감 */
+const SUITS=[{k:'m',ko:'메이저',el:'인생의 큰 흐름 · 0번 바보에서 21번 세계까지'}].concat(TAROT_SUITS.map(s=>({k:s.k,ko:s.ko,el:s.el})));
+let curSuit='m',list=[],di=0,drev=false;
+$('tabs').innerHTML=SUITS.map(s=>'<button data-k="'+s.k+'">'+s.ko+'</button>').join('');
+$('tabs').onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(k)showSuit(k);};
+function showSuit(k){
+  curSuit=k;
+  $('tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+  $('suitnote').textContent=SUITS.find(s=>s.k===k).el;
+  list=TAROT.filter(c=>c.id[0]===k);
+  $('grid').innerHTML='';
+  list.forEach((c,i)=>{const b=document.createElement('button');const im=document.createElement('img');im.src=img(c);im.alt='';im.loading='lazy';b.append(im,nameOf(c));b.onclick=()=>openDlg(i);$('grid').append(b);});
+}
+function openDlg(i){di=i;drev=false;fillDlg();$('dlg').classList.remove('hide');$('dlg').scrollTop=0;}
+window.closeDlg=function(){$('dlg').classList.add('hide');stopSpeak();};
+window.stepDlg=function(s){di=(di+s+list.length)%list.length;drev=false;stopSpeak();fillDlg();};
+window.dlgDir=function(r){drev=r;stopSpeak();fillDlg();};
+function fillDlg(){
+  const c=list[di],r=drev?c.rev:c.up;
+  $('dImg').src=img(c);$('dImgWrap').classList.toggle('rev',drev);
+  $('tUp').classList.toggle('on',!drev);$('tRev').classList.toggle('on',drev);
+  $('dName').innerHTML='';$('dName').append(nameOf(c));const sm=document.createElement('small');sm.textContent=c.en;$('dName').append(sm);
+  $('dKw').textContent=r[0];$('dTxt').textContent=r[1];$('dTip').textContent='💡 '+r[2];$('dPic').textContent=c.pic;
+}
+window.speakDlg=function(){const c=list[di];say(cardText({c:c,rev:drev},'')+' 한마디. '+(drev?c.rev:c.up)[2]);};
+}
+</script>
+</body>
+</html>
