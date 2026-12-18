@@ -16,7 +16,7 @@
   #wrap { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
   #stage { position: relative; }
   canvas { display: block; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.2); touch-action: none; }
-  .overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: rgba(255,255,255,.82); border-radius: 12px; text-align: center; padding: 12px; }
+  .overlay { position: fixed; top: 56px; left: 0; right: 0; bottom: 0; z-index: 10; overflow-y: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #fffaf3; text-align: center; padding: 16px; word-break: keep-all; }
   .overlay h1 { font-size: clamp(26px, 6vw, 44px); color: #222; }
   .overlay h1 span { color: #e0202a; }
   .overlay p { font-size: clamp(15px, 3.2vw, 20px); color: #333; line-height: 1.5; }
@@ -24,11 +24,28 @@
   .btn { font-size: clamp(17px, 3.6vw, 22px); font-weight: 700; padding: 10px 22px; border: none; border-radius: 30px; color: #fff; cursor: pointer; }
   .easy { background: #3cb371; } .normal { background: #f39c12; } .hard { background: #e0202a; } .gray { background: #666; }
   .hidden { display: none !important; }
-  #pad { display: flex; justify-content: space-between; align-items: center; touch-action: none; }
-  .pbtn { width: 76px; height: 64px; border-radius: 16px; border: none; background: rgba(255,255,255,.9); font-size: 28px; font-weight: 700; color: #222; box-shadow: 0 3px 0 rgba(0,0,0,.25); touch-action: none; }
-  .pbtn.on { background: #ffd6d8; transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,.25); }
-  #bJump { width: 130px; font-size: 22px; background: #e0202a; color: #fff; }
-  #bJump.on { background: #b0151d; }
+  /* 조작판: 세로 화면은 게임 아래 한 줄, 가로 화면은 게임 양옆 */
+  #ctrl { display: flex; justify-content: space-between; align-items: center; touch-action: none; }
+  .side { width: 160px; display: flex; justify-content: center; align-items: center; }
+  @media (orientation: landscape) {
+    #wrap { flex-direction: row; }
+    #ctrl { display: contents; }
+    #sideL { order: 0; } #stage { order: 1; } #sideR { order: 2; }
+  }
+  /* 십자 키 — 둥근 판 하나, 엄지를 미끄러뜨려도 눌림 */
+  #dpad { position: relative; width: 150px; height: 150px; border-radius: 50%; background: rgba(255,255,255,.18); border: 2px solid rgba(255,255,255,.35); touch-action: none; }
+  #dpad .k { position: absolute; width: 52px; height: 52px; border-radius: 14px; background: rgba(255,255,255,.92); color: #222; font-size: 24px; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 0 rgba(0,0,0,.3); pointer-events: none; }
+  #dpad .k.on { background: #ffd6d8; transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,.3); }
+  #dpad .up { left: 49px; top: 2px; background: #ffe3e4; color: #e0202a; }
+  #dpad .up.on { background: #e0202a; color: #fff; }
+  #dpad .dn { left: 49px; bottom: 2px; }
+  #dpad .lf { left: 2px; top: 49px; }
+  #dpad .rt { right: 2px; top: 49px; }
+  #bJump { width: 110px; height: 80px; border-radius: 20px; border: none; background: #e0202a; color: #fff; font-size: 22px; font-weight: 800; box-shadow: 0 3px 0 rgba(0,0,0,.3); touch-action: none; }
+  #bJump.on { background: #b0151d; transform: translateY(2px); }
+  .hand { display: flex; gap: 8px; align-items: center; font-size: 16px; color: #333; }
+  .hand button { padding: 7px 16px; border-radius: 20px; border: 2px solid #999; background: #fff; font-size: 16px; font-weight: 700; color: #555; cursor: pointer; }
+  .hand button.sel { border-color: #e0202a; background: #ffe3e4; color: #e0202a; }
   .left { display: flex; gap: 10px; }
   a { color: inherit; text-decoration: none; }
   .top { width: 100%; height: 56px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 4vw; background: #2b231f; border-bottom: 1px solid rgba(255,255,255,.18); color: #fff; }
@@ -56,7 +73,10 @@
         <button class="btn normal" data-lv="1">보통</button>
         <button class="btn hard" data-lv="2">어려움</button>
       </div>
-      <p style="font-size:14px;color:#666">폰: ◀ ▶ 이동 · 점프 / 공중에서 한 번 더 누르면 스파이크<br>PC: 방향키 이동 · 스페이스바 점프(공중에서 스파이크)</p>
+      <div class="hand">십자 키 위치:
+        <button data-hand="L">왼손</button><button data-hand="R">오른손</button>
+      </div>
+      <p style="font-size:14px;color:#666">폰: 십자 키 ◀ ▶ 이동 · ▲ 점프 → 공중에서 ▲ 한 번 더 = 스파이크<br>스파이크 때 ▼를 같이 누르면 바닥으로 내리꽂기 · 엄지를 떼지 않고 미끄러뜨려도 됩니다<br>PC: ← → 이동 · ↑ 또는 스페이스바 점프·스파이크 · ↓ 내리꽂기</p>
     </div>
     <div id="endBox" class="overlay hidden">
       <h1 id="endTitle"></h1>
@@ -67,13 +87,12 @@
       </div>
     </div>
   </div>
-  <div id="pad">
-    <div class="left">
-      <button class="pbtn" id="bLeft">◀</button>
-      <button class="pbtn" id="bRight">▶</button>
-    </div>
-    <button class="pbtn" id="bJump">점프</button>
+  <div id="ctrl">
+    <div class="side" id="sideL"></div>
+    <div class="side" id="sideR"></div>
   </div>
+  <div id="dpad"><div class="k up">▲</div><div class="k lf">◀</div><div class="k rt">▶</div><div class="k dn">▼</div></div>
+  <button id="bJump">점프</button>
 </div>
 
 <script>
@@ -106,17 +125,19 @@ let ball = { x: 140, y: 80, vx: 0, vy: 0, ang: 0, trail: [] , spiked: false };
 let aiErr = 0;
 
 // ===== 입력 =====
-const keys = { left: false, right: false };
+const keys = { left: false, right: false, down: false };
 let jumpPressed = false;
 function pressJump() { jumpPressed = true; }
 addEventListener("keydown", e => {
   if (e.key === "ArrowLeft") keys.left = true;
   if (e.key === "ArrowRight") keys.right = true;
+  if (e.key === "ArrowDown") { keys.down = true; e.preventDefault(); }
   if (e.key === " " || e.key === "ArrowUp") { if (!e.repeat) pressJump(); e.preventDefault(); }
 });
 addEventListener("keyup", e => {
   if (e.key === "ArrowLeft") keys.left = false;
   if (e.key === "ArrowRight") keys.right = false;
+  if (e.key === "ArrowDown") keys.down = false;
 });
 function bindHold(id, on, off) {
   const b = document.getElementById(id);
@@ -125,23 +146,58 @@ function bindHold(id, on, off) {
   b.addEventListener("pointerdown", down);
   ["pointerup", "pointerleave", "pointercancel"].forEach(t => b.addEventListener(t, up));
 }
-bindHold("bLeft", () => keys.left = true, () => keys.left = false);
-bindHold("bRight", () => keys.right = true, () => keys.right = false);
 bindHold("bJump", pressJump, null);
+
+// 십자 키: 엄지가 놓인 방향을 읽음 (대각선 가능, 손가락을 떼지 않고 미끄러뜨려도 됨)
+const dpad = document.getElementById("dpad");
+const dk = { up: dpad.querySelector(".up"), lf: dpad.querySelector(".lf"), rt: dpad.querySelector(".rt"), dn: dpad.querySelector(".dn") };
+let padId = null, padUp = false;
+function padRead(e) {
+  const r = dpad.getBoundingClientRect();
+  const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+  const t = r.width * 0.13;                       // 가운데 조금은 '멈춤'
+  setPad(dx < -t, dx > t, dy < -t, dy > t);
+}
+function setPad(l, rgt, up, dn) {
+  keys.left = l; keys.right = rgt; keys.down = dn;
+  if (up && !padUp) pressJump();                  // ▲로 들어오는 순간 점프(공중이면 스파이크)
+  padUp = up;
+  dk.lf.classList.toggle("on", l); dk.rt.classList.toggle("on", rgt);
+  dk.up.classList.toggle("on", up); dk.dn.classList.toggle("on", dn);
+}
+dpad.addEventListener("pointerdown", e => { e.preventDefault(); padId = e.pointerId; dpad.setPointerCapture(e.pointerId); padRead(e); });
+dpad.addEventListener("pointermove", e => { if (e.pointerId === padId) padRead(e); });
+["pointerup", "pointercancel"].forEach(ev => dpad.addEventListener(ev, e => { if (e.pointerId === padId) { padId = null; setPad(false, false, false, false); } }));
+
+// 왼손 / 오른손 — 십자 키 자리 (기억해 둠)
+let hand = "L";
+try { hand = localStorage.getItem("gdb_volley_hand") || "L"; } catch (e) {}
+function placeCtrl() {
+  const L = document.getElementById("sideL"), R = document.getElementById("sideR"), jb = document.getElementById("bJump");
+  if (hand === "L") { L.appendChild(dpad); R.appendChild(jb); jb.style.display = ""; }
+  else { R.appendChild(dpad); L.appendChild(jb); jb.style.display = "none"; }
+  document.querySelectorAll("[data-hand]").forEach(b => b.classList.toggle("sel", b.dataset.hand === hand));
+}
+document.querySelectorAll("[data-hand]").forEach(b => b.onclick = () => {
+  hand = b.dataset.hand; placeCtrl();
+  try { localStorage.setItem("gdb_volley_hand", hand); } catch (e) {}
+});
+placeCtrl();
 document.addEventListener("contextmenu", e => e.preventDefault());
 
 // ===== 화면 크기 맞추기 =====
-const pad = document.getElementById("pad");
 function fit() {
-  const padH = 76;
-  let w = Math.min(innerWidth - 12, (innerHeight - 56 - padH - 20) * W / H); // 56 = 맨 위 띠
+  const land = innerWidth > innerHeight;
+  let w = land
+    ? Math.min(innerWidth - 2 * 160 - 16, (innerHeight - 56 - 16) * W / H)   // 가로: 양옆에 조작판, 56 = 맨 위 띠
+    : Math.min(innerWidth - 12, (innerHeight - 56 - 170 - 20) * W / H);    // 세로: 아래에 조작판
   w = Math.max(w, 280);
   const h = w * H / W, dpr = devicePixelRatio || 1;
   cv.style.width = w + "px"; cv.style.height = h + "px";
   cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
   ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
   document.getElementById("stage").style.width = w + "px";
-  pad.style.width = w + "px";
+  document.getElementById("ctrl").style.width = land ? "" : w + "px";
 }
 addEventListener("resize", fit); fit();
 
@@ -243,7 +299,9 @@ function hitBall(p) {
   const toward = p.side === 0 ? 1 : -1;
   if (!p.ground && p.spikeT > 0) {
     // 스파이크!
-    ball.vx = toward * 13; ball.vy = 2.5 + Math.random() * 2; ball.spiked = true;
+    if (p === me && keys.down) { ball.vx = toward * 8; ball.vy = 11; }          // ▼ 내리꽂기
+    else { ball.vx = toward * 13; ball.vy = 2.5 + Math.random() * 2; }
+    ball.spiked = true;
     SFX.spike(p === com);
   } else {
     ball.vx = nx * 8 + p.vx * 0.5 + toward * 1.5; // 상대 쪽으로 살짝 밀어 줌
