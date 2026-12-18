@@ -175,7 +175,7 @@ try { hand = localStorage.getItem("gdb_volley_hand") || "L"; } catch (e) {}
 function placeCtrl() {
   const L = document.getElementById("sideL"), R = document.getElementById("sideR"), jb = document.getElementById("bJump");
   if (hand === "L") { L.appendChild(dpad); R.appendChild(jb); jb.style.display = ""; }
-  else { R.appendChild(dpad); L.appendChild(jb); jb.style.display = "none"; }
+  else { R.appendChild(dpad); L.appendChild(jb); jb.style.display = ""; }   // 오른손 모드: 점프는 왼쪽 빈자리에
   document.querySelectorAll("[data-hand]").forEach(b => b.classList.toggle("sel", b.dataset.hand === hand));
 }
 document.querySelectorAll("[data-hand]").forEach(b => b.onclick = () => {
