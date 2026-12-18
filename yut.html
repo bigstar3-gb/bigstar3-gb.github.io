@@ -27,9 +27,12 @@
   #panel { width: min(400px, 94vw); display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
   #msg { text-align: center; color: #fff; font-size: 19px; font-weight: 700; min-height: 26px; }
   #msg.me { color: #ffd37a; } #msg.com { color: #cfe6ff; }
-  #stickBox { background: #f6ead2; border-radius: 12px; display: flex; align-items: center; justify-content: center; position: relative; }
+  #stickBox { background: #4a3226; border-radius: 12px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
   #st { display: block; }
-  #big { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 34px; font-weight: 900; color: #c0392b; text-shadow: 0 2px 0 #fff; }
+  #big { position: absolute; right: 12px; top: 8px; font-size: 32px; font-weight: 900; color: #ffd35a; text-shadow: 0 2px 0 #000, 0 0 8px #000; pointer-events: none; }
+  #gauge { position: relative; height: 18px; border-radius: 9px; overflow: hidden; background: linear-gradient(90deg, #8bc34a 0%, #f1c40f 60%, #e67e22 88%, #c0392b 88%, #c0392b 100%); box-shadow: inset 0 0 0 2px rgba(0,0,0,.25); }
+  #gauge .mk { position: absolute; top: -2px; bottom: -2px; width: 6px; margin-left: -3px; background: #fff; border-radius: 3px; box-shadow: 0 0 0 2px #222; left: 0; }
+  #gauge .nak { position: absolute; right: 4px; top: 0; font-size: 12px; font-weight: 800; color: #fff; line-height: 18px; }
   #chips { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; min-height: 40px; }
   .chip { padding: 6px 16px; border-radius: 20px; border: 2px solid #c9a26b; background: #fff8ea; font-size: 19px; font-weight: 800; color: #6b4b2a; cursor: pointer; }
   .chip.sel { background: #c0392b; border-color: #c0392b; color: #fff; }
@@ -54,7 +57,7 @@
   .hidden { display: none !important; }
   @media (orientation: landscape) and (max-height: 480px) {
     #panel { gap: 5px; } #msg { font-size: 17px; min-height: 22px; } #chips { min-height: 34px; }
-    .chip { padding: 3px 14px; font-size: 17px; } #throwBtn { height: 50px; font-size: 21px; }
+      .chip { padding: 3px 14px; font-size: 17px; } #throwBtn { height: 46px; font-size: 18px; } #gauge { height: 14px; } #gauge .nak { line-height: 14px; font-size: 11px; }
     .tray { min-height: 42px; padding: 3px 10px; } .tray .homes img { height: 34px; }
   }
 </style>
@@ -71,6 +74,7 @@
   <div id="panel">
     <div id="msg"></div>
     <div id="stickBox"><canvas id="st"></canvas><div id="big"></div></div>
+    <div id="gauge"><span class="nak">낙!</span><div class="mk"></div></div>
     <div id="chips"></div>
     <button id="throwBtn">윷 던지기</button>
     <div class="tray" id="trayMe"><b>내 말</b><div class="homes"></div><span class="done"></span></div>
@@ -85,9 +89,10 @@
     · <b>윷·모</b>가 나오거나 <b>상대 말을 잡으면</b> 한 번 더 던집니다<br>
     · 내 말끼리 만나면 <b>업고</b> 함께 갑니다<br>
     · 모서리와 한가운데에 <b>멈추면 지름길</b>로 갑니다<br>
-    · <b>빽도</b>(표시된 윷가락 하나만 뒤집힘)는 한 칸 뒤로<br>
+    · <b>빽도</b>: <b style="color:#d61f1f">빨간 곱표</b> 윷가락 하나만 배가 나오면 한 칸 뒤로<br>
     · 출발점(참먹이)에 닿으면 말이 납니다<br>
-    · 던진 뒤 <b>반짝이는 말</b>을 누르고, <b>★ 자리</b>를 누르면 움직입니다
+    · <b>던지기 버튼을 누르고 있다가 떼면</b> 그 세기로 던집니다 — 맨 끝 빨간 칸에서 떼면 <b>낙</b>(윷가락이 멍석 밖으로 나가 그 차례를 잃음)이 날 수 있습니다<br>
+    · 던진 뒤 <b>반짝이는 말</b>을 누르면 갈 자리에 <b>불이 반짝반짝</b> 들어오고, 그곳을 누르면 움직입니다
   </div>
   <button class="btn" id="startBtn">시작하기</button>
 </div>
@@ -173,7 +178,7 @@ function newGame() {
   pieces = [];
   for (let t = 0; t < 2; t++) for (let i = 0; i < 4; i++) pieces.push({ team: t, id: i + 1, node: HOME, prev: null });
   turn = 0; results = []; selRes = 0; selPiece = null; busy = false; over = false; extra = false;
-  sticks = null; bigTxt("");
+  sticks = null; bigTxt(""); initSticksRest();
   setMsg(); draw(); drawSticks(); updateUI();
 }
 const onBoard = n => n !== HOME && n !== END;
@@ -216,6 +221,7 @@ function tone(f1, f2, dur, type = "sine", vol = 0.3, delay = 0) {
 const SFX = {
   clack() { for (let i = 0; i < 4; i++) tone(900 + Math.random() * 500, 300, 0.06, "square", 0.08, i * 0.06 + Math.random() * 0.03); },
   hop()   { tone(500, 700, 0.07, "triangle", 0.2); },
+  whoosh(p) { tone(200, 700 + 600 * p, 0.25 + 0.3 * p, "sawtooth", 0.05); },
   catch() { tone(300, 900, 0.25, "sawtooth", 0.12); tone(900, 1200, 0.2, "triangle", 0.25, 0.2); },
   out()   { [660, 880, 1100].forEach((f, i) => tone(f, f, 0.15, "triangle", 0.25, i * 0.1)); },
   win()   { [523, 659, 784, 1047].forEach((f, i) => tone(f, f, i === 3 ? 0.5 : 0.15, "triangle", 0.3, i * 0.15)); },
@@ -237,13 +243,14 @@ const msgEl = document.getElementById("msg"), chipsEl = document.getElementById(
 let boardPx = 360;
 function fit() {
   const land = innerWidth > innerHeight;
-  boardPx = land ? Math.min(innerHeight - 56 - 24, innerWidth - 440) : Math.min(innerWidth - 16, innerHeight - 56 - 330);
+  boardPx = land ? Math.min(innerHeight - 56 - 24, innerWidth - 440) : Math.min(innerWidth - 16, innerHeight - 56 - 400);
   boardPx = Math.max(240, boardPx);
   const dpr = devicePixelRatio || 1;
   bd.style.width = bd.style.height = boardPx + "px";
   bd.width = bd.height = Math.round(boardPx * dpr);
   bx.setTransform(bd.width / B, 0, 0, bd.height / B, 0, 0);
-  const sw = Math.min(400, land ? 400 : innerWidth - 16), sh = land && innerHeight < 480 ? 72 : 86;
+  makeBoardBg(bd.width);
+  const sw = Math.min(400, land ? 400 : innerWidth - 16), sh = land && innerHeight < 480 ? 96 : 140;
   st.style.width = sw + "px"; st.style.height = sh + "px";
   st.width = Math.round(sw * dpr); st.height = Math.round(sh * dpr);
   sx.setTransform(dpr, 0, 0, dpr, 0, 0); st._w = sw; st._h = sh;
@@ -251,39 +258,80 @@ function fit() {
 }
 addEventListener("resize", fit);
 
+// ===== 말판 바탕 (한 번만 그려 둠) =====
+const END_FLAG = [POS[0][0] - 4, POS[0][1] - 40];
+let bgCv = null;
+const HEART = new Image(); HEART.src = "assets/img/etc/heart.png";
+HEART.onload = () => { if (bd.width) { makeBoardBg(bd.width); draw(); } };
+function heartPath(g, x, y, s) {
+  g.beginPath(); g.moveTo(x, y + s * 0.35);
+  g.bezierCurveTo(x - s * 1.1, y - s * 0.35, x - s * 0.5, y - s * 1.05, x, y - s * 0.45);
+  g.bezierCurveTo(x + s * 0.5, y - s * 1.05, x + s * 1.1, y - s * 0.35, x, y + s * 0.35);
+}
+function makeBoardBg(px) {
+  bgCv = document.createElement("canvas"); bgCv.width = bgCv.height = px;
+  const g = bgCv.getContext("2d"); g.scale(px / B, px / B);
+  // 멍석: 짚을 엮은 무늬
+  g.fillStyle = "#d8b47a"; g.fillRect(0, 0, B, B);
+  for (let row = 0, y = 0; y < B; row++, y += 7) {
+    for (let x = (row % 2) * 6; x < B; x += 12) {
+      g.strokeStyle = row % 2 ? "rgba(150,105,50,.35)" : "rgba(255,240,200,.35)"; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(x, y + 6); g.lineTo(x + 6, y); g.stroke();
+      g.strokeStyle = "rgba(120,80,30,.25)"; g.lineWidth = 1.5;
+      g.beginPath(); g.moveTo(x + 6, y); g.lineTo(x + 12, y + 6); g.stroke();
+    }
+  }
+  // 단청 테두리 띠
+  const bw = 12, cols = ["#c0392b", "#1e8449", "#2457a6", "#e9b628"];
+  g.fillStyle = "#5a3a1e"; g.fillRect(0, 0, B, bw); g.fillRect(0, B - bw, B, bw); g.fillRect(0, 0, bw, B); g.fillRect(B - bw, 0, bw, B);
+  for (let i = 0, x = 2; x < B; i++, x += 16) {
+    g.fillStyle = cols[i % 4];
+    for (const [a, b] of [[x, 3], [x, B - bw + 3]]) { g.beginPath(); g.moveTo(a, b + 3); g.lineTo(a + 6, b); g.lineTo(a + 12, b + 3); g.lineTo(a + 6, b + 6); g.fill(); }
+    for (const [a, b] of [[3, x], [B - bw + 3, x]]) { g.beginPath(); g.moveTo(a + 3, b); g.lineTo(a, b + 6); g.lineTo(a + 3, b + 12); g.lineTo(a + 6, b + 6); g.fill(); }
+  }
+  g.strokeStyle = "#e9b628"; g.lineWidth = 1.5; g.strokeRect(bw + 1, bw + 1, B - 2 * bw - 2, B - 2 * bw - 2);
+  // 길: 굵은 갈색 줄 + 안쪽 점선 (새끼줄 느낌)
+  const lines = g2 => { g2.beginPath(); g2.rect(M, M, L, L); g2.moveTo(...POS[5]); g2.lineTo(...POS[15]); g2.moveTo(...POS[10]); g2.lineTo(...POS[0]); };
+  g.strokeStyle = "#5a3a1e"; g.lineWidth = 7; lines(g); g.stroke();
+  g.strokeStyle = "#a8743a"; g.lineWidth = 3; g.setLineDash([5, 4]); lines(g); g.stroke(); g.setLineDash([]);
+  // 자리: 엽전 모양 (가운데 네모 구멍)
+  for (let n = 0; n <= 28; n++) {
+    const [x, y] = POS[n], big = BIG.has(n), r = big ? 19 : 12;
+    const gr = g.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.2, x, y, r);
+    gr.addColorStop(0, big ? "#f3d27a" : "#efd590"); gr.addColorStop(1, big ? "#a8741f" : "#b98d3a");
+    g.fillStyle = gr; g.strokeStyle = "#5a3a1e"; g.lineWidth = 2.5;
+    g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.stroke();
+    g.strokeStyle = "rgba(90,58,30,.5)"; g.lineWidth = 1; g.beginPath(); g.arc(x, y, r * 0.72, 0, 7); g.stroke();
+    if (n === 22) {   // 가운데 방: 국단비 하트 그림
+      if (HEART.complete && HEART.naturalWidth) { const hw = 32, hh = hw * HEART.naturalHeight / HEART.naturalWidth; g.drawImage(HEART, x - hw / 2, y - hh / 2, hw, hh); }
+    } else {
+      const h = r * 0.32; g.fillStyle = "#5a3a1e"; g.fillRect(x - h, y - h, h * 2, h * 2);
+    }
+  }
+}
+
 let anim = null;   // { group, x, y }
 let flash = 0;
 function draw() {
   const g = bx;
   g.clearRect(0, 0, B, B);
-  // 판 바탕 (멍석)
-  g.fillStyle = "#e9cf9c"; g.fillRect(0, 0, B, B);
-  g.strokeStyle = "rgba(120,80,30,.12)"; g.lineWidth = 1;
-  for (let i = 6; i < B; i += 8) { g.beginPath(); g.moveTo(0, i); g.lineTo(B, i); g.stroke(); }
-  // 선
-  g.strokeStyle = "#8a5a2b"; g.lineWidth = 3;
-  g.strokeRect(M, M, L, L);
-  g.beginPath(); g.moveTo(...POS[5]); g.lineTo(...POS[15]); g.moveTo(...POS[10]); g.lineTo(...POS[0]); g.stroke();
-  // 자리
-  for (let n = 0; n <= 28; n++) {
-    const [x, y] = POS[n], big = BIG.has(n);
-    g.fillStyle = big ? "#c0392b" : "#fff7e6"; g.strokeStyle = "#8a5a2b"; g.lineWidth = 2.5;
-    g.beginPath(); g.arc(x, y, big ? 17 : 11, 0, 7); g.fill(); g.stroke();
-  }
-  g.fillStyle = "#6b3f1a"; g.font = "bold 13px sans-serif"; g.textAlign = "center";
-  g.fillText("출발", POS[0][0] - 2, POS[0][1] + 34);
-  // 갈 자리 미리 보기 (★)
-  if (selPiece && results.length) {
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); if (bgCv) g.drawImage(bgCv, 0, 0); g.restore();
+  // 갈 자리 미리 보기: 엽전 자리에 불이 반짝반짝 (잡을 수 있으면 빨간 불)
+  if (selPiece && results.length && !anim) {
     const pl = plan(selPiece, results[selRes]);
     if (pl) {
-      const pulse = 0.6 + 0.4 * Math.sin(flash);
+      const blink = Math.sin(flash * 1.6) > -0.2 ? 1 : 0.25;          // 켜졌다 꺼졌다
+      const n = pl.dest === END ? 0 : pl.dest, [x, y] = POS[n], r = BIG.has(n) ? 19 : 12;
+      const catchIt = pl.dest !== END && pieces.some(q => q.team !== selPiece.team && q.node === pl.dest);
+      const col = catchIt ? [255, 60, 40] : [255, 220, 60];
+      const glow = g.createRadialGradient(x, y, r * 0.3, x, y, r * 2.6);
+      glow.addColorStop(0, `rgba(${col},${0.95 * blink})`); glow.addColorStop(0.45, `rgba(${col},${0.55 * blink})`); glow.addColorStop(1, `rgba(${col},0)`);
+      g.fillStyle = glow; g.beginPath(); g.arc(x, y, r * 2.6, 0, 7); g.fill();
+      g.fillStyle = `rgba(255,255,230,${0.9 * blink})`; g.beginPath(); g.arc(x, y, r * 0.95, 0, 7); g.fill();   // 불 켜진 엽전
+      g.strokeStyle = `rgba(${col},${blink})`; g.lineWidth = 3; g.beginPath(); g.arc(x, y, r + 3, 0, 7); g.stroke();
       if (pl.dest === END) {
-        g.fillStyle = `rgba(255,200,40,${pulse})`; g.font = "bold 18px sans-serif";
-        g.fillText("★ 나기", POS[0][0] - 30, POS[0][1] - 26);
-      } else {
-        const [x, y] = POS[pl.dest];
-        g.fillStyle = `rgba(255,200,40,${pulse})`; g.beginPath(); g.arc(x, y, 22, 0, 7); g.fill();
-        g.fillStyle = "#c0392b"; g.font = "bold 22px sans-serif"; g.fillText("★", x, y + 8);
+        g.font = "bold 14px sans-serif"; g.textAlign = "center"; g.lineWidth = 4; g.strokeStyle = "#fff";
+        g.strokeText("나기!", x - 34, y - 26); g.fillStyle = "#c0392b"; g.fillText("나기!", x - 34, y - 26);
       }
     }
   }
@@ -304,10 +352,10 @@ function canPick(p) {
   if (turn !== 0 || busy || over || !results.length) return false;
   return movable(0, results[selRes]).some(q => q.node === p.node && q.team === 0);
 }
-function drawPiece(x, y, team, grp, glow) {
+function drawPiece(x, y, team, grp, glow, ghost) {
   const g = bx, img = IMG[team], h = 40, w = img.complete && img.height ? h * img.width / img.height : h;
   if (glow) { g.fillStyle = `rgba(255,215,90,${0.45 + 0.3 * Math.sin(flash)})`; g.beginPath(); g.arc(x, y - 8, 26, 0, 7); g.fill(); }
-  if (selPiece && grp.includes(selPiece)) { g.strokeStyle = "#ffcc00"; g.lineWidth = 4; g.beginPath(); g.arc(x, y - 8, 26, 0, 7); g.stroke(); }
+  if (!ghost && selPiece && grp.includes(selPiece)) { g.strokeStyle = "#ffcc00"; g.lineWidth = 4; g.beginPath(); g.arc(x, y - 8, 26, 0, 7); g.stroke(); }
   g.fillStyle = "rgba(0,0,0,.2)"; g.beginPath(); g.ellipse(x, y + 12, 16, 5, 0, 0, 7); g.fill();
   if (img.complete) g.drawImage(img, x - w / 2, y - h + 10, w, h);
   // 번호 / 업은 수
@@ -318,30 +366,113 @@ function drawPiece(x, y, team, grp, glow) {
   g.fillStyle = "#fff"; g.fillText(label, x + 8 + bw / 2, y - h + 17);
 }
 
-// 윷가락 그리기
-let sticks = null, spinning = false;
-function drawSticks() {
-  const g = sx, W = st._w || 360, H = st._h || 86;
-  g.clearRect(0, 0, W, H);
-  const sw = 26, sh = 70, gap = 16, x0 = (W - 4 * sw - 3 * gap) / 2 - (sticks ? 34 : 0);
-  for (let i = 0; i < 4; i++) {
-    const x = x0 + i * (sw + gap), y = (H - sh) / 2;
-    let flat;
-    if (spinning) flat = Math.random() < 0.5; else flat = sticks ? sticks.up[i] : (i % 2 === 0);
-    g.save();
-    if (spinning) { g.translate(x + sw / 2, y + sh / 2); g.rotate((Math.random() - 0.5) * 0.5); g.translate(-x - sw / 2, -y - sh / 2); }
-    g.fillStyle = flat ? "#f8e6c0" : "#b27a3e"; g.strokeStyle = "#6b3f1a"; g.lineWidth = 2;
-    g.beginPath(); g.roundRect(x, y, sw, sh, 12); g.fill(); g.stroke();
-    if (flat) {   // 배(평평한 면): X 무늬
-      g.strokeStyle = "#8a5a2b"; g.lineWidth = 2;
-      for (const yy of [y + 18, y + sh - 18]) { g.beginPath(); g.moveTo(x + 7, yy - 7); g.lineTo(x + sw - 7, yy + 7); g.moveTo(x + sw - 7, yy - 7); g.lineTo(x + 7, yy + 7); g.stroke(); }
-      if (i === 0) { g.fillStyle = "#c0392b"; g.font = "bold 13px sans-serif"; g.textAlign = "center"; g.fillText("빽", x + sw / 2, y + sh / 2 + 5); }
-    } else {      // 등(둥근 면)
-      g.fillStyle = "rgba(255,255,255,.25)"; g.fillRect(x + 6, y + 8, 4, sh - 16);
-    }
-    g.restore();
-  }
+// ===== 윷가락 던지기 그림 (위에서 내려다본 멍석) =====
+// 세기(0~1)에 따라 높이·도는 횟수·나는 시간이 달라짐. 결과 확률은 세기와 상관없음(낙만 예외)
+let sticks = null;          // 마지막 결과 {v, up, nak}
+let sk = [];                // 윷가락 4개의 자리·높이·뒤집힘
+function matRect() { const W = st._w || 360, H = st._h || 140; return { x: W * 0.12, y: 8, w: W * 0.76, h: H - 16 }; }
+function initSticksRest() {
+  const m = matRect(); sk = [];
+  for (let i = 0; i < 4; i++) sk.push({ x: m.x + m.w * (0.2 + 0.2 * i), y: m.y + m.h * 0.55, a: Math.PI / 2, h: 0, f: i % 2 ? Math.PI : 0 });
 }
+// 나무 결 (윷가락마다 조금씩 다르게, 매번 같은 모양)
+const GRAIN = [0, 1, 2, 3].map(i => { let s = 17 + i * 31; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  return Array.from({ length: 6 }, () => ({ o: rnd() * 2 - 1, a: 0.5 + rnd() * 1.5, k: 2 + rnd() * 4, p: rnd() * 6 })); });
+function drawStick(g, s, i) {
+  const scale = 1 + 0.9 * Math.max(0, s.h), len = Math.min(64, (st._h || 140) * 0.6) * scale, wid = len * 0.28;
+  g.save(); g.translate(s.x + s.h * 26, s.y + s.h * 34); g.rotate(s.a);   // 그림자
+  g.fillStyle = `rgba(0,0,0,${0.35 - 0.2 * s.h})`; g.beginPath(); g.roundRect(-len / 2, -wid / 2, len, wid, wid / 2); g.fill(); g.restore();
+  const c = Math.cos(s.f), flat = c >= 0, w2 = Math.max(3, wid * Math.abs(c));   // 뒤집히는 모습
+  g.save(); g.translate(s.x, s.y); g.rotate(s.a);
+  const shape = () => { g.beginPath(); g.roundRect(-len / 2, -w2 / 2, len, w2, Math.min(w2 / 2, len * 0.12)); };
+  // 바탕: 배(평평한 면)는 밝은 생나무, 등(둥근 면)은 길이 든 진한 나무에 둥근 그늘
+  const gr = g.createLinearGradient(0, -w2 / 2, 0, w2 / 2);
+  if (flat) { gr.addColorStop(0, "#e9c88f"); gr.addColorStop(0.5, "#f3dcae"); gr.addColorStop(1, "#dcb377"); }
+  else { gr.addColorStop(0, "#5b3516"); gr.addColorStop(0.3, "#a9692f"); gr.addColorStop(0.45, "#c98a4a"); gr.addColorStop(0.7, "#8e5424"); gr.addColorStop(1, "#4a2a10"); }
+  shape(); g.fillStyle = gr; g.fill();
+  // 나무 결
+  g.save(); shape(); g.clip();
+  g.strokeStyle = flat ? "rgba(150,100,45,.45)" : "rgba(50,25,8,.45)"; g.lineWidth = Math.max(0.8, wid * 0.05);
+  for (const gl of GRAIN[i]) {
+    g.beginPath();
+    for (let x = -len / 2; x <= len / 2; x += len / 16) { const y = gl.o * w2 * 0.42 + Math.sin(x / len * gl.k + gl.p) * gl.a * (w2 / wid) ; x === -len / 2 ? g.moveTo(x, y) : g.lineTo(x, y); }
+    g.stroke();
+  }
+  if (flat && w2 > wid * 0.35) {   // 옹이 하나
+    g.strokeStyle = "rgba(140,90,40,.5)"; g.lineWidth = 1; g.beginPath(); g.ellipse(len * (i % 2 ? 0.12 : -0.15), w2 * 0.1, len * 0.05, w2 * 0.16, 0, 0, 7); g.stroke();
+  }
+  g.restore();
+  // 양 끝 나뭇결 단면 (조금 진하게)
+  g.fillStyle = flat ? "rgba(160,110,50,.35)" : "rgba(30,15,5,.35)";
+  g.beginPath(); g.ellipse(-len / 2 + 2, 0, 2.5, w2 / 2 - 0.5, 0, 0, 7); g.fill();
+  g.beginPath(); g.ellipse(len / 2 - 2, 0, 2.5, w2 / 2 - 0.5, 0, 0, 7); g.fill();
+  shape(); g.strokeStyle = "#3e230c"; g.lineWidth = 1.5; g.stroke();
+  // 배 쪽 표시: 보통은 지진 갈색 곱표 두 개, 빽도 윷가락(0번)은 빨간 곱표 하나
+  if (flat && w2 > wid * 0.5) {
+    const d = w2 * 0.3;
+    const X = (xx, col, lw, dd) => { g.strokeStyle = col; g.lineWidth = lw; g.lineCap = "round"; g.beginPath(); g.moveTo(xx - dd, -dd); g.lineTo(xx + dd, dd); g.moveTo(xx + dd, -dd); g.lineTo(xx - dd, dd); g.stroke(); };
+    if (i === 0) X(0, "#d61f1f", Math.max(2, wid * 0.13), w2 * 0.36);
+    else for (const xx of [-len * 0.3, len * 0.3]) X(xx, "rgba(90,50,20,.85)", Math.max(1.5, wid * 0.08), d);
+  }
+  g.restore();
+}
+function drawSticks() {
+  const g = sx, W = st._w || 360, H = st._h || 140, m = matRect();
+  g.clearRect(0, 0, W, H);
+  g.fillStyle = "#4a3226"; g.fillRect(0, 0, W, H);                         // 방바닥
+  g.fillStyle = "#d8b47a"; g.beginPath(); g.roundRect(m.x, m.y, m.w, m.h, 10); g.fill();   // 멍석
+  g.save(); g.beginPath(); g.roundRect(m.x, m.y, m.w, m.h, 10); g.clip();
+  for (let y = m.y; y < m.y + m.h; y += 6) { g.strokeStyle = "rgba(140,95,45,.28)"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(m.x, y); g.lineTo(m.x + m.w, y); g.stroke(); }
+  g.restore();
+  g.strokeStyle = "#8a5a2b"; g.lineWidth = 3; g.beginPath(); g.roundRect(m.x, m.y, m.w, m.h, 10); g.stroke();
+  if (!sk.length) initSticksRest();
+  sk.map((s, i) => [s, i]).sort((a, b) => a[0].h - b[0].h).forEach(([s, i]) => drawStick(g, s, i));   // 높은 것을 위에
+}
+// 던지기 애니메이션: 정해진 결과(r)대로 떨어지도록 뒤집는 횟수를 맞춤
+function animateThrow(pw, r) {
+  return new Promise(done => {
+    const m = matRect(), W = st._w || 360, H = st._h || 140;
+    const T = 700 + pw * 1100, peak = 0.35 + 0.65 * pw;   // 나는 시간(ms), 최고 높이
+    const nakIdx = r.nak ? Math.floor(Math.random() * 4) : -1;
+    const plans = sk.map((s, i) => {
+      let tx = m.x + m.w * (0.12 + 0.76 * Math.random()), ty = m.y + m.h * (0.25 + 0.5 * Math.random());
+      if (i === nakIdx) { tx = Math.random() < 0.5 ? m.x * 0.45 : W - m.x * 0.45; ty = H * (0.3 + 0.4 * Math.random()); }   // 멍석 밖으로
+      const turns = 2 + Math.floor(pw * 4) + (Math.random() < 0.5 ? 1 : 0);
+      const f0 = ((s.f % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+      const fEnd = (r.up[i] ? 0 : Math.PI) + 2 * Math.PI * turns;
+      return { x0: s.x, y0: s.y, a0: s.a, f0, tx, ty, aEnd: s.a + (Math.random() - 0.5) * 2 + pw * 6 * (Math.random() < 0.5 ? 1 : -1), fEnd };
+    });
+    const t0 = performance.now(), B1 = 220, B2 = 130;
+    setTimeout(() => SFX.clack(), T);   // 바닥에 닿는 소리
+    function frame() {
+      const t = Math.max(0, performance.now() - t0);
+      sk.forEach((s, i) => {
+        const p = plans[i], u = Math.min(1, t / T), e = 1 - (1 - u) * (1 - u);
+        s.x = p.x0 + (p.tx - p.x0) * e; s.y = p.y0 + (p.ty - p.y0) * e;
+        s.a = p.a0 + (p.aEnd - p.a0) * e; s.f = p.f0 + (p.fEnd - p.f0) * e;
+        if (t < T) s.h = peak * 4 * u * (1 - u);
+        else if (t < T + B1) { const v = (t - T) / B1; s.h = 0.1 * 4 * v * (1 - v); }
+        else if (t < T + B1 + B2) { const v = (t - T - B1) / B2; s.h = 0.035 * 4 * v * (1 - v); }
+        else s.h = 0;
+      });
+      drawSticks();
+      if (t < T + B1 + B2) requestAnimationFrame(frame);
+      else { sk.forEach((s, i) => { s.f = plans[i].fEnd; s.h = 0; }); drawSticks(); done(); }
+    }
+    requestAnimationFrame(frame);
+  });
+}
+
+// ===== 세기 막대 =====
+const gaugeMk = document.querySelector("#gauge .mk");
+let gaugeOn = false, gaugeT0 = 0, power = 0;
+function gaugeVal(t) { const c = (t / 1300) % 2; return c < 1 ? c : 2 - c; }   // 0→1→0 왕복 (1.3초)
+function gaugeLoop() {
+  if (!gaugeOn) return;
+  power = gaugeVal(performance.now() - gaugeT0); gaugeMk.style.left = (power * 100) + "%";
+  requestAnimationFrame(gaugeLoop);
+}
+const NAK_ZONE = 0.88;   // 이 세기 이상(빨간 칸)에서 던지면 낙이 날 수 있음
 const bigEl = document.getElementById("big");
 const bigTxt = t => bigEl.textContent = t;
 
@@ -360,7 +491,7 @@ function updateUI() {
   });
   const mustThrow = !over && !busy && turn === 0 && (results.length === 0 || extra);
   throwBtn.disabled = !mustThrow;
-  throwBtn.textContent = extra && results.length ? "한 번 더 던지기!" : "윷 던지기";
+  if (!gaugeOn) throwBtn.textContent = mustThrow ? (extra && results.length ? "한 번 더! 누르고 있다가 떼기" : "누르고 있다가 떼면 던집니다") : "윷 던지기";
   // 집에 있는 말 · 난 말
   for (const t of [0, 1]) {
     const tray = document.getElementById(t === 0 ? "trayMe" : "trayCom");
@@ -370,7 +501,7 @@ function updateUI() {
     hp.forEach(p => {
       const im = document.createElement("img"); im.src = IMG[t].src;
       if (can) im.className = selPiece && selPiece.node === HOME ? "pick" : "can";
-      im.onclick = () => { if (!can) return; if (selPiece && selPiece.node === HOME) { movePiece(selPiece, results[selRes]); return; } selPiece = hp[0]; setMsg("★ 자리를 누르면 움직입니다"); updateUI(); draw(); };
+      im.onclick = () => { if (!can) return; if (selPiece && selPiece.node === HOME) { movePiece(selPiece, results[selRes]); return; } selPiece = hp[0]; setMsg("불이 반짝이는 자리를 누르면 움직입니다"); updateUI(); draw(); };
       homes.appendChild(im);
     });
     const done = pieces.filter(p => p.team === t && p.node === END).length;
@@ -381,17 +512,26 @@ setInterval(() => { flash += 0.35; if (!anim) draw(); }, 60);
 
 // ===== 진행 =====
 const wait = ms => new Promise(r => setTimeout(r, ms));
-async function doThrow() {
-  busy = true; updateUI(); initAudio();
-  spinning = true; bigTxt(""); SFX.clack();
-  for (let i = 0; i < 10; i++) { drawSticks(); await wait(60); }
-  spinning = false;
-  sticks = throwYut(); drawSticks();
-  const v = sticks.v; bigTxt(NAMES[v] + "!"); say(NAMES[v]);
-  results.push(v);
-  extra = (v === 4 || v === 5);
-  if (extra) setMsg((turn === 0 ? "" : "컴퓨터 ") + NAMES[v] + "! 한 번 더 던집니다");
-  await wait(650);
+async function doThrow(pw) {
+  busy = true; updateUI(); initAudio(); bigTxt("");
+  // 결과는 세기와 상관없이 같은 확률. 빨간 칸에서 던지면 40% 확률로 낙
+  const r = throwYut();
+  r.nak = pw >= NAK_ZONE && Math.random() < 0.4;
+  SFX.whoosh(pw);
+  await animateThrow(pw, r);
+  sticks = r;
+  extra = false;
+  if (r.nak) {
+    bigTxt("낙!"); say("낙"); SFX.lose();
+    setMsg((turn === 0 ? "" : "컴퓨터 ") + "낙! 윷가락이 멍석 밖으로 — 이번 던지기는 무효");
+    await wait(1400);
+  } else {
+    const v = r.v; bigTxt(NAMES[v] + "!"); say(NAMES[v]);
+    results.push(v);
+    extra = (v === 4 || v === 5);
+    if (extra) setMsg((turn === 0 ? "" : "컴퓨터 ") + NAMES[v] + "! 한 번 더 던집니다");
+    await wait(650);
+  }
   busy = false;
   selRes = 0; selPiece = null;
   await afterChange();
@@ -413,7 +553,7 @@ async function afterChange() {
       setMsg(results.length > 1 ? "쓸 윷을 고르고, 반짝이는 말을 누르세요" : "반짝이는 말을 누르세요");
       // 고를 것이 하나뿐이면 자동 선택
       const opts = movable(0, results[selRes]);
-      if (results.length === 1 && opts.length === 1) { selPiece = opts[0]; setMsg("★ 자리를 누르면 움직입니다"); }
+      if (results.length === 1 && opts.length === 1) { selPiece = opts[0]; setMsg("불이 반짝이는 자리를 누르면 움직입니다"); }
     }
   }
   updateUI(); draw();
@@ -471,17 +611,30 @@ function endGame(t) {
 }
 
 // ===== 주인님 조작 =====
-throwBtn.onclick = () => { if (!throwBtn.disabled) { extra = false; doThrow(); } };
+// 던지기: 버튼을 누르고 있으면 세기 막대가 왔다 갔다, 떼는 순간의 세기로 던짐
+throwBtn.addEventListener("pointerdown", e => {
+  if (throwBtn.disabled || gaugeOn) return;
+  e.preventDefault(); initAudio(); try { throwBtn.setPointerCapture(e.pointerId); } catch (er) {}
+  gaugeOn = true; gaugeT0 = performance.now(); throwBtn.textContent = "떼면 던집니다!"; gaugeLoop();
+});
+const releaseThrow = () => {
+  if (!gaugeOn || turn !== 0) return; gaugeOn = false;
+  extra = false; doThrow(power);
+};
+throwBtn.addEventListener("pointerup", releaseThrow);
+throwBtn.addEventListener("pointercancel", releaseThrow);
+throwBtn.addEventListener("contextmenu", e => e.preventDefault());
+
 bd.addEventListener("pointerdown", e => {
   if (turn !== 0 || busy || over || extra || !results.length) return;
   const r = bd.getBoundingClientRect();
   const x = (e.clientX - r.left) * B / r.width, y = (e.clientY - r.top) * B / r.height;
   const v = results[selRes];
-  // ★ 자리를 누르면 이동
+  // 불이 반짝이는 자리를 누르면 이동
   if (selPiece) {
     const pl = plan(selPiece, v);
     if (pl) {
-      const t = pl.dest === END ? [POS[0][0] - 30, POS[0][1] - 30] : POS[pl.dest];
+      const t = pl.dest === END ? POS[0] : POS[pl.dest];
       if (Math.hypot(x - t[0], y - t[1]) < 28) { movePiece(selPiece, v); return; }
     }
   }
@@ -491,7 +644,7 @@ bd.addEventListener("pointerdown", e => {
   for (const p of opts) { const [px, py] = POS[p.node]; const d = Math.hypot(x - px, y - (py - 8)); if (d < bd2) { bd2 = d; best = p; } }
   if (best) {
     if (selPiece && selPiece.node === best.node) { movePiece(selPiece, v); return; }
-    selPiece = best; setMsg("★ 자리를 누르면 움직입니다"); updateUI(); draw();
+    selPiece = best; setMsg("불이 반짝이는 자리를 누르면 움직입니다"); updateUI(); draw();
   }
 });
 
@@ -525,7 +678,14 @@ function scoreMove(p, v) {
 async function comPlay() {
   if (over || turn !== 1 || busy) return;
   await wait(600);
-  if (results.length === 0 || extra) { extra = false; await doThrow(); return; }
+  if (results.length === 0 || extra) {
+    extra = false;
+    const target = 0.25 + Math.random() * 0.72;            // 컴퓨터도 세기를 정해 던짐 (가끔 낙)
+    gaugeOn = true; gaugeT0 = performance.now(); gaugeLoop();
+    await wait(500 + Math.random() * 700); gaugeOn = false;
+    power = target; gaugeMk.style.left = (power * 100) + "%";
+    await doThrow(power); return;
+  }
   let best = null, bs = -1e9;
   results.forEach((v, i) => movable(1, v).forEach(p => { const s = scoreMove(p, v) + Math.random() * 2; if (s > bs) { bs = s; best = { p, v, i }; } }));
   if (!best) { results = []; await nextTurn(); return; }
