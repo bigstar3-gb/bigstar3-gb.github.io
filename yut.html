@@ -36,17 +36,19 @@
   #chips { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; min-height: 40px; }
   .chip { padding: 6px 16px; border-radius: 20px; border: 2px solid #c9a26b; background: #fff8ea; font-size: 19px; font-weight: 800; color: #6b4b2a; cursor: pointer; }
   .chip.sel { background: #c0392b; border-color: #c0392b; color: #fff; }
-  #throwBtn { height: 62px; border: none; border-radius: 16px; background: #c0392b; color: #fff; font-size: 24px; font-weight: 800; box-shadow: 0 4px 0 #7d1f15; cursor: pointer; }
+  #throwBtn { height: 54px; border: none; border-radius: 16px; background: #c0392b; color: #fff; font-size: 24px; font-weight: 800; box-shadow: 0 4px 0 #7d1f15; cursor: pointer; }
   #throwBtn:disabled { background: #8a7a70; box-shadow: 0 4px 0 #5a4c44; color: #ddd; cursor: default; }
   #throwBtn:not(:disabled):active { transform: translateY(3px); box-shadow: 0 1px 0 #7d1f15; }
-  .tray { display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,.08); border-radius: 12px; padding: 6px 10px; color: #fff; font-size: 15px; min-height: 52px; }
-  .tray b { width: 64px; flex: none; }
-  .tray .homes { display: flex; gap: 4px; flex: 1; }
-  .tray .homes img { height: 40px; cursor: pointer; border-radius: 8px; padding: 2px; }
+  #trays { display: flex; gap: 6px; }
+  .tray { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; background: rgba(255,255,255,.08); border-radius: 12px; padding: 4px 8px 6px; color: #fff; font-size: 14px; }
+  .tray .head { display: flex; justify-content: space-between; align-items: center; }
+  .tray b { flex: none; }
+  .tray .homes { display: flex; gap: 2px; min-height: 36px; }
+  .tray .homes img { height: 36px; cursor: pointer; border-radius: 8px; padding: 2px; }
   .tray .homes img.can { background: rgba(255,215,90,.45); animation: glow 1s infinite alternate; }
   .tray .homes img.pick { background: #ffd35a; }
   @keyframes glow { from { background: rgba(255,215,90,.2); } to { background: rgba(255,215,90,.7); } }
-  .tray .done { font-size: 18px; letter-spacing: 1px; color: #ffd35a; }
+  .tray .done { font-size: 15px; letter-spacing: 1px; color: #ffd35a; }
 
   .overlay { position: fixed; top: 56px; left: 0; right: 0; bottom: 0; z-index: 10; overflow-y: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #fffaf3; text-align: center; padding: 18px; word-break: keep-all; }
   .overlay h2 { font-size: clamp(28px, 7vw, 44px); }
@@ -58,7 +60,7 @@
   @media (orientation: landscape) and (max-height: 480px) {
     #panel { gap: 5px; } #msg { font-size: 17px; min-height: 22px; } #chips { min-height: 34px; }
       .chip { padding: 3px 14px; font-size: 17px; } #throwBtn { height: 46px; font-size: 18px; } #gauge { height: 14px; } #gauge .nak { line-height: 14px; font-size: 11px; }
-    .tray { min-height: 42px; padding: 3px 10px; } .tray .homes img { height: 34px; }
+    .tray { padding: 2px 8px 4px; } .tray .homes { min-height: 30px; } .tray .homes img { height: 30px; }
   }
 </style>
 </head>
@@ -77,8 +79,10 @@
     <div id="gauge"><span class="nak">낙!</span><div class="mk"></div></div>
     <div id="chips"></div>
     <button id="throwBtn">윷 던지기</button>
-    <div class="tray" id="trayMe"><b>내 말</b><div class="homes"></div><span class="done"></span></div>
-    <div class="tray" id="trayCom"><b>컴퓨터</b><div class="homes"></div><span class="done"></span></div>
+    <div id="trays">
+      <div class="tray" id="trayMe"><div class="head"><b>내 말</b><span class="done"></span></div><div class="homes"></div></div>
+      <div class="tray" id="trayCom"><div class="head"><b>컴퓨터</b><span class="done"></span></div><div class="homes"></div></div>
+    </div>
   </div>
 </div>
 
@@ -243,14 +247,18 @@ const msgEl = document.getElementById("msg"), chipsEl = document.getElementById(
 let boardPx = 360;
 function fit() {
   const land = innerWidth > innerHeight;
-  boardPx = land ? Math.min(innerHeight - 56 - 24, innerWidth - 440) : Math.min(innerWidth - 16, innerHeight - 56 - 400);
-  boardPx = Math.max(240, boardPx);
+  // 윷 칸 크기를 먼저 정하고, 아래 칸들의 실제 높이를 재서 남는 만큼 판을 키움
+  const sw0 = Math.min(400, land ? 400 : innerWidth - 16), sh0 = land ? (innerHeight < 480 ? 96 : 130) : (innerHeight < 760 ? 100 : 120);
+  st.style.width = sw0 + "px"; st.style.height = sh0 + "px";
+  const panelH = document.getElementById("panel").offsetHeight;
+  boardPx = land ? Math.min(innerHeight - 56 - 24, innerWidth - 440) : Math.min(innerWidth - 16, innerHeight - 56 - panelH - 30);
+  boardPx = Math.max(220, boardPx);
   const dpr = devicePixelRatio || 1;
   bd.style.width = bd.style.height = boardPx + "px";
   bd.width = bd.height = Math.round(boardPx * dpr);
   bx.setTransform(bd.width / B, 0, 0, bd.height / B, 0, 0);
   makeBoardBg(bd.width);
-  const sw = Math.min(400, land ? 400 : innerWidth - 16), sh = land && innerHeight < 480 ? 96 : 140;
+  const sw = sw0, sh = sh0;
   st.style.width = sw + "px"; st.style.height = sh + "px";
   st.width = Math.round(sw * dpr); st.height = Math.round(sh * dpr);
   sx.setTransform(dpr, 0, 0, dpr, 0, 0); st._w = sw; st._h = sh;
@@ -358,12 +366,13 @@ function drawPiece(x, y, team, grp, glow, ghost) {
   if (!ghost && selPiece && grp.includes(selPiece)) { g.strokeStyle = "#ffcc00"; g.lineWidth = 4; g.beginPath(); g.arc(x, y - 8, 26, 0, 7); g.stroke(); }
   g.fillStyle = "rgba(0,0,0,.2)"; g.beginPath(); g.ellipse(x, y + 12, 16, 5, 0, 0, 7); g.fill();
   if (img.complete) g.drawImage(img, x - w / 2, y - h + 10, w, h);
-  // 번호 / 업은 수
-  const label = grp.length > 1 ? "×" + grp.length : String(grp[0].id);
-  g.font = "bold 13px sans-serif"; g.textAlign = "center";
-  const bw = grp.length > 1 ? 26 : 18;
-  g.fillStyle = team === 0 ? "#c0392b" : "#2a6fdb"; g.beginPath(); g.roundRect(x + 8, y - h + 4, bw, 17, 8); g.fill();
-  g.fillStyle = "#fff"; g.fillText(label, x + 8 + bw / 2, y - h + 17);
+  // 말 번호는 붙이지 않음. 업었을 때만 업은 수(2·3·4)를 표시
+  if (grp.length > 1) {
+    g.font = "bold 14px sans-serif"; g.textAlign = "center";
+    g.fillStyle = team === 0 ? "#c0392b" : "#2a6fdb"; g.beginPath(); g.arc(x + 17, y - h + 12, 10, 0, 7); g.fill();
+    g.strokeStyle = "#fff"; g.lineWidth = 2; g.stroke();
+    g.fillStyle = "#fff"; g.fillText(String(grp.length), x + 17, y - h + 17);
+  }
 }
 
 // ===== 윷가락 던지기 그림 (위에서 내려다본 멍석) =====
@@ -662,18 +671,44 @@ function danger(node, team) {
 }
 const remain = n => n === HOME ? 20 : n === END ? 0 : pathFrom(n).length;
 function scoreMove(p, v) {
-  const pl = plan(p, v), grp = groupOf(p), n = grp.length;
-  let s = (remain(p.node) - remain(pl.dest)) * 2 * n;                 // 앞으로 간 만큼
-  if (pl.dest === END) s += 40 * n;                                      // 나기
+  const pl = plan(p, v), grp = groupOf(p), n = grp.length, team = p.team;
+  const mine = pieces.filter(q => q.team === team);
+  const onB = mine.filter(q => onBoard(q.node) && !grp.includes(q)).length;   // 이 말 말고 판 위에 있는 내 말 수
+  const home = mine.filter(q => q.node === HOME).length;
+  let s = (remain(p.node) - remain(pl.dest)) * 1.7 * n;                 // 앞으로 간 만큼
+  if (pl.dest === END) s += 36 * n;                                      // 나기
   else {
-    const en = pieces.filter(q => q.team !== p.team && q.node === pl.dest).length;
-    if (en) s += 60 + 25 * en;                                           // 잡기
-    if ([5, 10, 22].includes(pl.dest)) s += 12;                          // 지름길 자리
-    if (pieces.some(q => q.team === p.team && q.node === pl.dest && !grp.includes(q))) s += 10;  // 업기
-    s -= danger(pl.dest, p.team) * 45 * n * (pieces.filter(q => q.team === p.team && q.node === pl.dest).length + n) / n;
+    const en = pieces.filter(q => q.team !== team && q.node === pl.dest).length;
+    if (en) s += 70 + 25 * en;                                           // 잡기
+    if (pl.dest === 5 || pl.dest === 10) s += 18;                        // 모서리(지름길 입구)에 서기
+    if (pl.dest === 22) s += 14;                                         // 가운데 방
+    const d = danger(pl.dest, team);
+    const friends = mine.filter(q => q.node === pl.dest && !grp.includes(q)).length;
+    if (friends) s += d < 0.2 ? 30 + 6 * friends : 8;                   // 업기 (안전하면 더 좋아함)
+    s -= d * 55 * (n + friends);                                         // 잡힐 위험
+    if (!friends && !en) {                                               // 내 말 바로 뒤에 붙어 서기 (다음에 업기 좋음)
+      const near = mine.some(q => onBoard(q.node) && !grp.includes(q) && [1, 2, 3].some(k => { const pp = pathFrom(pl.dest); return pp[k - 1] === q.node; }));
+      if (near && d < 0.2) s += 6;
+    }
   }
-  if (onBoard(p.node)) s += danger(p.node, p.team) * 30 * n;            // 위험한 자리에서 피하기
+  if (onBoard(p.node)) s += danger(p.node, team) * 35 * n;              // 쫓기는 말 피하기
+  // 새 말 꺼내기: 판에 말이 적을수록, 작은 윷(도·개·걸)일수록 좋아함
+  if (p.node === HOME && home > 0) s += (onB === 0 ? 6 : onB === 1 ? 10 : onB === 2 ? 4 : 0) + (v <= 2 ? 5 : 0);
+  // 혼자 멀리 앞선 말을 작은 윷으로 또 미는 것은 덜 좋아함 (말을 고루 씀)
+  if (onBoard(p.node) && v <= 2 && home > 0 && remain(p.node) < 10) s -= 5;
   return s;
+}
+// 사람처럼: 가장 좋은 수만 고집하지 않고, 비슷하게 좋은 수 중에서 고름
+function pickMove(team) {
+  const opts = [];
+  results.forEach((v, i) => movable(team, v).forEach(p => opts.push({ p, v, i, s: scoreMove(p, v) })));
+  if (!opts.length) return null;
+  const best = Math.max(...opts.map(o => o.s));
+  const good = opts.filter(o => o.s >= best - 6);                       // 가장 좋은 수와 6점 이내
+  const w = good.map(o => Math.exp((o.s - best) / 2.5));
+  let r = Math.random() * w.reduce((a, b) => a + b, 0);
+  for (let k = 0; k < good.length; k++) { r -= w[k]; if (r <= 0) return good[k]; }
+  return good[0];
 }
 async function comPlay() {
   if (over || turn !== 1 || busy) return;
@@ -686,8 +721,7 @@ async function comPlay() {
     power = target; gaugeMk.style.left = (power * 100) + "%";
     await doThrow(power); return;
   }
-  let best = null, bs = -1e9;
-  results.forEach((v, i) => movable(1, v).forEach(p => { const s = scoreMove(p, v) + Math.random() * 2; if (s > bs) { bs = s; best = { p, v, i }; } }));
+  const best = pickMove(1);
   if (!best) { results = []; await nextTurn(); return; }
   selRes = best.i; updateUI();
   await wait(350);
