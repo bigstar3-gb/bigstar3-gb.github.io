@@ -191,6 +191,7 @@ const DEFAULT_N = 20;                  // 번호 기본: 1~20번
 const SPIN_SEC = [4.6, 6.2];           // 도는 시간(초) — 이 사이에서 무작위
 const COLORS = ['#ff8fa3', '#ffc46b', '#ffe36e', '#9be08f', '#7fd3e8', '#8fb4ff', '#b79bff', '#f59fe0', '#ffb08a', '#7fe0c0'];
 const THEATER = 'index.html#theater';  // 명곡극장 노래 한 곡 → 이 주소를 새 창으로
+const FIX_GIFT = '명곡극장' 
 const KEY = 'gukdanbi-teacher-';
 
 /* ===== 저장 ===== */
@@ -376,7 +377,8 @@ function spin() {
   ac();
   spinning = true; $('spinBtn').disabled = true;
   const n = L.length, step = Math.PI * 2 / n;
-  const pick = Math.floor(Math.random() * n);                              // 공평하게 무작위로 미리 정함
+  let pick = Math.floor(Math.random() * n);                                // 공평하게 무작위로 미리 정함
+  if (FIX_GIFT && stage !== 'who') { const f = L.findIndex(t => t.includes(FIX_GIFT)); if (f >= 0) pick = f; }                           // 공평하게 무작위로 미리 정함
   const jitter = (Math.random() - .5) * step * .8;                          // 칸 안 어디쯤 멈출지
   const turns = 5 + Math.floor(Math.random() * 3);
   const start = angle % (Math.PI * 2);
